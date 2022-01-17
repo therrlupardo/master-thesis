@@ -1,5 +1,11 @@
 .idea
 auxil
-out
 !out/service-mesh.pdf
+out/*.aux
+out/*.lof
+out/*.log
+out/*.lot
+out/*.out
+out/*.gz
+out/*.toc
 service-mesh.iml
