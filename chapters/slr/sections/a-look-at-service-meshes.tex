@@ -1,0 +1,17 @@
+\section{A look at Service Meshes}
+Autorzy: Arne Koschel, Kevin Schulze, Marvin Bertram, Marc Schaaf, Richard Bischof, Irina Astrova
+
+\begin{itemize}
+    \item we wstępie do artykułu autorzy krótko opisali historię tworzenia aplikacji sieciowych - rozpoczynając od aplikacji skupiających się na funkcjonalności, przechodząc dalej do tych skupionych bardziej na poza funkcjonalnych aspektach - takich jak na przykład skalowalność czy wysoka dostępność. Wspominali wiele rozwiązań i podejść, które pojawiały się po drodze, jednak pojawienie się kolejno kontenerów (w postaci Dockera), a później orkiestratorów dla tychże kontenerów (jak np. Kubernetes) było prawdziwym game-changerem.
+    \item przy bardziej złożonych architekturach skomplikowane staje się uruchamianie i utrzymywanie środowisk - tutaj z pomocą przychodzą mechanizmy takie jak service discovery, circuit breaking czy latency and fault tolerance. Jednak ich implementacja po stronie samych mikroserwisów ma wiele wad, takich jak zwiększenie objętości kodu mikroserwisów, ograniczenie wyboru technologii, zmniejszona reużywalność komponentów czy trudności przy tworzeniu aplikacji w podziale na wiele zespołów. Podejściem mającym na celu rozwiązanie tego problemu jest właśnie Service Mesh.
+    \item koncept Service Mesh - service mesh jest umiejscowiony między mikroserwisami a orkiestratorem, dzięki czemu przechodzi przez niego cały ruch w środowisku. Dzięki temu może on być obserwowany i modyfikowany. Dzięki temu zapewnia takie funkcjonalności jak:
+    \begin{itemize}
+        \item bezpieczeństwo (szyfrowanie i odszyfrowanie wiadomości)
+        \item zarządzanie ruchem sieciowym (routing, canary deployment)
+        \item autentykacja, wykrywanie błędów
+        \item obserwowalność (logi, metryki)
+    \end{itemize}
+    \item wzorzec sidecar - jest to wzorzec polegający na umieszczeniu drugiej “aplikacji” w kontenerze, która będzie odpowiedzialna za ruch sieciowy do i z kontenera. Dzięki temu faktyczna aplikacja nie będzie musiała implementować wielu mechanizmów “wspólnych” dla wszystkich mikroserwisów (jak przykładowo autentykacja). Warto zauważyć, że proxy sidecar (jakie jest wykorzystywane w service mesh) musi pozwalać na zmianę konfiguracji w czasie rzeczywistym - a więc narzędzia typu nginx się do tego nie nadają. Dlatego service meshe takie jak Istio wykorzystują Envoy
+    \item w kolejnym punkcie autorzy opisali pokrótce czym są Docker i Kubernetes, jako główne “środowiska”, w których wykorzystywany jest Service Mesh.
+    \item następny rozdział skupia się na dokładnym opisaniu przykładu Service Mesh - jakim jest Istio. Dokładnie opisane są 2 części Istio - data plane oraz control plane (w tym także wszystkie ważne komponenty Control Plane : Mixer, Pilot, Citadel oraz Galley). Ponadto autorzy opisują mechanizmy wykorzystywane przez Istio, dzięki którym mogą spełniać wszystkie wymienione wyżej funkcjonalności (bezpieczeństwo, zarządzanie ruchem sieciowym, autentykację, wykrywanie błędów, obserwowalność.
+\end{itemize}

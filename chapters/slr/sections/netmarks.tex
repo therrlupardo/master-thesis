@@ -1,0 +1,8 @@
+\section{NetMARKS: Network metrics-AwaRe kubernetes scheduler powered by service mesh}
+Autorzy: Wojciechowski L., Opasiak K., Latusek J., Wereski M., Morales V., Kim T., Hong M.
+
+\begin{itemize}
+    \item artykuł opisuje narzędzie NetMARKS służące do schedulingu podów w Kubernetesie. Narzędzie wykorzystuje metryki zbierane przez Service Mesh - Istio. Warto zauważyć, że autorzy skupiają się na zastosowaniach wykorzystywanych w sieciach 5G.
+    \item autorzy wskazują trudne do implementacji funkcjonalności skonteneryzowanych aplikacji, takie jak service discovery, traffic monitoring, authentication czy access control (trudne w porównaniu do monolitycznych rozwiązań). Service Mesh jest podejściem do rozwiązania tego problemu poprzez wprowadzenie dodatkowej warstwy infrastruktury.
+    \item Następnie autorzy pokrótce opisują czym jest Kubernetes oraz Service Mesh (na przykładzie Istio). Dla autorów najważniejszym elementem wydaje się obecność tzw. sidecars, czyli dodatkowych kontenerów przypisanych do już istniejących kontenerów - pełniąc rolę proxy i przechwytując cały ruch sieciowy do i z kontenera. Dzięki temu ruch w całym środowisku może być śledzony i monitorowany.
+\end{itemize}
