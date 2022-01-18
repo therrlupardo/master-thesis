@@ -1,1 +1,21 @@
 \section{A Service Mesh-Based Load Balancing and Task Scheduling System for Deep Learning Applications}
+Autorzy: Xie X., Govardhan S.S.
+
+\begin{itemize}
+    \item Autorzy przygotowali aplikację służącą do klasyfikacji obrazów opartą na kontenerach oraz ekosystem Service Mesh
+    \item Kubernetes do orkiestracji, Istio jako Service Mesh
+    \item Service Mesh pozwala na wykonywanie wielu operacji związanych z monitorowaniem oraz kontrolą w bardziej
+    scentralizowany sposób niż sam Kubernetes - między innymi dzięki dołączaniu proxy do każdego kontenera, dzięki czemu
+    może nasłuchiwać na ruchu sieciowym.
+    \item W przypadku zaprezentowanego systemu rolą Service Mesh jest głównie zarządzanie ruchem sieciowym (oparte na load balancingu)
+    oraz kontrola wersji (oparta na task scheduling).
+    \item Autorzy kolejno opisują ich system, rozpoczynając od wyjaśnienia roli konteneryzacji, Kubernetesa i Service Mesh.
+    Główną rolą tego ostatniego jest zarządzanie ruchem sieciowym, do czego głównie wykorzystywane jest \textit{Istio Gateway} -
+    znajdujący się na granicy mesha komponent, zajmujący się obsługą ruchu przychodzącego do klastra.
+    \item Dodatkowym, ciekawym elementem wykorzystywanym przez autorów jest \textit{Kiali} - narzędzie pozwalające na wizualizację
+    komponentów powiązanych w ramach Service Mesh.
+    W połączeniu z innymi narzędziami, takimi jak \textit{Prometheus}, Kiali mogłoby służyć jako narzędzie do moniktorowania klastra.
+    \item Wniosek: Service Mesh jest użytecznym narzędziem służącym do zarządzania ruchem sieciowym, ale umożliwia także monitoring powstałej sieci.
+    Ta druga część jest użyteczna zarówno dla programistów jak i administratorów.
+    Ponadto wykorzystanie Service Mesh znaczenie upraszcza konfigurację.
+\end{itemize}

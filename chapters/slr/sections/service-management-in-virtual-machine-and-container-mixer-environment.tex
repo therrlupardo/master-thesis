@@ -1,1 +1,26 @@
 \section{Service Management in Virtual Machine and Container Mixed Environment using Service Mesh}
+Autorzy: Lim H., Kim Y., Sun K.
+
+\begin{itemize}
+    \item Service Mesh w obecnej postaci wspiera tylko architektury oparte na kontenerach.
+    Celem artykułu jest ukazanie struktury, jaką można wykorzystać aby wdrożyć Service Mesh w połączeniu także z maszynami wirtualnymi.
+    \item Autorzy porównują sposób komunikacji wewnątrz aplikacji monolitycznej a podzielonej na mikroserwisy - między
+    innymi ukazując problem konieczności korzystania z tego samego języka po obu stronach komunikacji.
+    Rozwiązaniem tego problemu może być Service Mesh
+    \item Jednak tu pojawia się problem - Service Mesh domyślnie nie działa na maszynach wirtualnych - trzeba go dodać ręcznie.
+    Autorzy proponują strukturę takiego wdrożenia oraz późniejszego zarządzani komunikacją między serwisami w zintegrowanym
+    środowisku kontenerów i maszyn wirtualnych.
+    \item Podstawowa wersja implementacji opartej na mikroserwisach wymaga utworzenia pewnych mechanizmów bezpośrednio w kodzie
+    mikroserwisu - co dokłada pewien narzut czasowy, ale także jest problematyczne przy ewentualnych zmianach wykorzystywanego podejścia.
+    Narzędziem, które pozwoli na unifikację części z takich operacji jest Service Mesh.
+    \item Kontenery a maszyny wirtualne - kontenery korzystają z tego samego kernela co host, gdy VM korzysta z własnego systemu operacyjnego,
+    przez co wymaga większej liczby zasobów.
+    Dlatego w ostatnim czasie częściej się używa kontenerów.
+    Jednak występują sytuacje, w których nie możemy skorzystać z kontenerów - przykładem mogą być starsze aplikacje, które nie zostały jeszcze przeniesione do kontenerów.
+    \item Proponowane przez autorów rozwiązanie:
+    Kubernetes do obsługi kontenerów (i automatycznego wpięcia ich do Service Mesh), OpenStack do maszyn wirtualnych.
+    OpenStack jest odpowiedzialny za dostarczenie maszyny wirtualnej - za dołączenie do niej proxy (aby podłączyć do Service Mesh) odpowiada Tacker.
+    Po dodaniu proxy Tacker komunikuje się z Istio Plugin, które z kolei przekazuje informację do Istio Control Plane, gdzie rejestrowana jest VM jako kolejny serwis.
+    \item Finalny wniosek: przy odpowiedniej konfiguracji można skorzystać z Service Mesh do połączenia mikroserwisów oraz maszyn wirtualnych w jedno środowisko.
+    Warto też zauważyć, że nie mają tu znaczenia języki, które zostały wykorzystane do stworzenia konkretnego elementu - z perspektywy Service Mesh wszystko jest jednakowe.
+\end{itemize}
