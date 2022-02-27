@@ -1,1 +1,23 @@
-\section{Adaptive and Application-agnostic Caching in Service Meshes for Resilient Cloud Applications}
+\subsection{Adaptive and Application-agnostic Caching in Service Meshes for Resilient Cloud Applications}
+Autorzy: Larsson L., Tarneberg W., Klein C., Kihl M., Elmroth E.
+
+\begin{itemize}
+    \item Celem artykułu jest prezentacja rozwiązania pozwalającego na skuteczne wykorzystanie cache w systemach typu cloud-native.
+    Autorzy wskazują, że ich implementacja pozwala na wykorzystanie cache w 80\% żądań.
+    \item Głównym elementem przez nich wykorzystanych jest Service Mesh - i o ile same cache nie jest niczym nowym, to wykorzystanie go na
+    poziomie Service Mesh (zgodnie z wiedzą autorów) jest zupełną nowością.
+    \item Kluczowe przy wykorzystaniu cache jest wyznaczenie kiedy zapytanie powinno dostać odpowiedź z cache, a kiedy powinno zostać ponownie wykonane -
+    bardzo trudno to przewidzieć zawczasu, chyba że mamy pewność co do stabilności danych zarządzanych przez mikroserwis.
+    Autorzy proponują wykorzystanie algorytmów TTL (time-to-live) znanych z dostarczania treści webowych.
+    \item Zaproponowane rozwiązanie opiera się na utworzeniu dwóch dodatkowych elementów pośredniczących między klientem i serwerem (zazwyczaj mikroserwis) -
+    komponentów nazwanych "Cache" i "Estimator".
+    Zapytanie składane przez klienta do serwera przechodzi kolejno przez oba wspomniane elementy.
+    Z perspektywy klienta niewidoczna jest różnica między kontaktem z Cache a bezpośrednio z serwerem.
+    Zadaniem jest zapisanie odpowiedzi otrzymanej od serwera na określony czas - i przekazywanie jej klientowi jeśli będzie taka potrzeba (klasyczne działanie cache).
+    Komponent "Estimator" ma trudniejsze zadanie - przewidzieć, na jak długi okres zwracana odpowiedź powinna trafić do cache.
+    \item Od strony infrastruktury autorzy proponują skorzystanie z wzorca sidecar do rozmieszczenia ww komponentów - podobnie jak w Service Mesh
+    dokłada się proxy do podów.
+    W tym przypadku Cache będzie dokładany po stronie klienta, a Estimator po stronie serwera (de-facto po jednym dla każdego poda).
+    \item Autorzy podsumowują, że zastosowane przez nich podejście pozwoliło na odczyt 80\% żądań z cache, co zmniejszenie rozmiaru przesyłanych
+    danych o 30\%.
+\end{itemize}

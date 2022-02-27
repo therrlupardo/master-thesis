@@ -1,1 +1,23 @@
-\section{Visualizing Cloud-Native AI+X Applications employing Service Mesh}
+\subsection{Visualizing Cloud-Native AI+X Applications employing Service Mesh}
+Autorzy: Kim E., Han J., Kim J.
+
+\begin{itemize}
+    \item Celem artykułu jest wskazanie wartości wizualizacji informacji jako narzędzia ułatwiającego zarządzanie aplikacjami w środowisku chmurowym
+    \item Autorzy wskazują Service Mesh jako narzędzie, które pozwoli developerom skupić się na tworzeniu mikroserwisów,
+    bardziej niż na obsłudze połączeń między nimi.
+    \item Service Mesh wykorzystywany jako narzędzie do monitorowania komunikacji między mikroserwisami
+    \item Proponowane przez autorów rozwiązanie składa się z kilku części.
+    Pierwszą jest właśnie Service Mesh - a dokładniej wykorzystywane w jego ramach sidecar proxy, których zadaniem jest zbieranie informacji
+    o komunikacji między mikroserwisem (do którego są przyłączone), a "światem zewnętrznym" (w tym innymi mikroserwisami w ramach tego samego systemu).
+    Proxy przekazują zebrane informacje do centralnego systemu logowania, który poza samym zbieraniem logów odgrywa także
+    rolę brokera, ułatwiającego synchronizację zbieranych danych z wielu źródeł i odczytu ich przez inne serwisy wchodzące w skład systemu.
+    Kolejnym etapem jest przetwarzanie danych - w którego skład wchodzi odczyt z centralnego systemu logowania oraz połączenie ich
+    z metadanymi związanymi z ich umiejscowieniem (a więc skąd pochodzą, dokąd zmierzają - w wartościach "przestrzennych", jak położenie geograficzne).
+    Zebrane dane są przekształcane do formatu csv, który jest zrozumiały dla ostatniej warstwy proponowanego systemu - warstwy wizualizacji danych.
+    Proponowane rozwiązanie pozwala na "cofanie się w czasie" (pozwala obserwować stan systemu z przeszłości) oraz wizualizację ruchu sieciowego
+    (graf połączeń między serwisami, zawierający informacje o opóźnieniu itd).
+    \item Z implementacji istotny dla tej pracy jest fakt wykorzystania Istio oraz Envoy - gdzie kluczowe znaczenie ma ten drugi.
+    Jako iż cały ruch przychodzący i wychodzący z mikroserwisu musi przejść przez Envoy, jest on w stanie zbierać wszystkie konieczne informacje.
+    Dodatkową konfiguracją, dołączoną przez autorów do Envoy, jest automatyczne generowanie oraz przesyłanie do specjalnej bazy
+    logów związanych z przechodzącym przez niego ruchem.
+\end{itemize}

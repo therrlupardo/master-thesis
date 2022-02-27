@@ -1,0 +1,92 @@
+\section{Czym jest Service Mesh?}
+Na początek ogólny opis czym jest Service Mesh i do czego można go wykorzystać (ale tak ogólnie, dokładniej będzie opisane w kolejnym rozdziale)
+
+\begin{itemize}
+    \item (https://searchitoperations.techtarget.com/definition/service-mesh)
+    \begin{itemize}
+        \item Dedykowana warstwa infrastruktury kontrolująca komunikację między serwisami
+        \item Zapewniane funkcjonalności: service discovery, load balencing, encryption, failure recovery
+        \item w przeciwieństwie do ApiGateway, programista nie musi ręcznie aktualizować Service Mesh po dodaniu/usunięciu mikroserwisu
+        \item Service Mesh działa w oparciu o sidecar proxy - dodatkowe kontenery doczepione do mikroserwisów.
+        Sidecar proxy stanowią abstrakcję dla części zadań wykonywanych przez mikroserwisy - jak monitoring czy szeroko rozumiane bezpieczeństwo.
+        \item Service Mesh jest podzielony na 2 warstwy - data plane (mikroserwisy + sidecar proxy) oraz control plane
+        (odpowiedzialne za zarządzanie środowiskiem, poprzez tworzenie nowych instancji, monitorowanie ich czy zarządzanie politykami sieciowymi czy bezpieczeństwem)
+        \item Kluczowe cechy Service Mesh:
+        \begin{itemize}
+            \item Niezawodność (reliability) - zwiększenie efektywności i niezawodności przesyłania żądań dzieki obecności sidecar proxy
+            \item Obserwowalność - service mesh zapewnia wgląd w zachowanie i "zdrowie" serwisów.
+            Control Plane pozwala na zbieranie danych telemetrycznych (ruch sieciowy, opóźnienie, logi..).
+            \item Bezpieczeństwo (security) - automatyczne szyfrowanie komunikacji, zapewnienie globalnych polityk bezpieczeństwa.
+            Możliwość centralnego zarządzania - tj jest jedna centrala ustala zasady postępowania, a wszystkie obiekty się
+            automatycznie dostosowują (bez service mesh w każdym mikroserwisie trzebaby oddzielnie wprowadzać poprawki).
+        \end{itemize}
+    \end{itemize}
+    \item (https://linkerd.io/2017/04/25/whats-a-service-mesh-and-why-do-i-need-one/)
+    \begin{itemize}
+        \item Service Mesh a TCP/IP - SM działa jako warstwa abstrakcji powyżej TCP/IP.
+        Podobnie jak TCP/IP, dla SM nie ma znaczenia co jest przesyłane - skupia się na dostarczeniu tego z punktu A do punktu B.
+        Z drugiej strony wprowadza dodatkową funkcjonalność, w postaci zuniformowanego, centralnego modelu zapewniającego
+        dodatkową kontrolę nad aplikacją w czasie rzeczywistym.
+        Celem Service Mesh jest wyciągnięcie komunikacji z "niewidzialnej" infrastruktury, do takiej którą można monitorować, zarządzać i kontrolować.
+        \item
+    \end{itemize}
+\end{itemize}
+
+\subsection{Formalne definicje}
+Mastering Service Mesh cytuje definicje Williama Morgana, Martina Fowlera - można coś tutaj też dorzucić.
+
+\subsection{Notka historyczna}
+Kiedy się pojawiło, kto był pomysłodawcą, może jakieś wstępne założenia, które z czasem się zmieniły.
+Jakie są persepktywy rozwoju?
+
+\subsection{ORASTAR}
+W Mastering Service Mesh wspomniany został zestaw zasad, które musi wspierać każdy service mesh - określany akronimem ORASTAR.
+\begin{itemize}
+    \item Observability
+    \item Routing
+    \item Automatic scaling
+    \item Separation of duties
+    \item Trust
+    \item Automatic service registration and discovery
+    \item Resilient
+\end{itemize}
+
+\subsection{Architektura Service Mesh}
+\textcolor{red}{Narysować jakiś prosty diagram, zawierający Control Plane, Data Plane, Sidecar proxy}
+
+\subsubsection{Control Plane}
+Część Service Mesh odpowiedzialna za kontrolę i konfigurację serwisów, z których składa się Data Plane.
+
+\subsubsection{Data Plane}
+Ogólnie wszystkie mikroserwisy wchodzące w skład systemu.
+
+\subsubsection{Sidecar proxy}
+Dodatkowy "kontener" dokładany do każdego z mikroserwisów uruchomionych w ramach Service Mesh
+- przez niego przechodzi cały ruch wchodzący i wychodzący z mikroserwisu.
+Obecność sidecar proxy jest warunkiem koniecznym działania Service Mesh.
+Konfiguracja Sidecar Proxy jest pobierana z Control Plane - dzięki temu w całym systemie będzie zawsze taka sama.
+Najczęściej wykorzystywane jest proxy od Envoy - można też trochę dokładniej opisać (może osobny rozdział?)
+
+\subsection{Zalety i wady Service Mesh}
+\subsubsection{Zalety}
+\begin{itemize}
+    \item Uproszczenie komunikacji między mikroserwisami i/lub kontenerami
+    \item Uproszczenie znajdowania błędów komunikacji - bo wszystkie będą się pojawiać w dodatkowej infrastrukturze, a nie bezpośrednio w mikroserwisach.
+    \item Wsparcie dla różnych funkcjonalności związanych z bezpieczeństwem.
+    \item Szybsza implementacja, testowanie i wdrażania aplikacji.
+    \item Efektywne zarządzanie ruchem sieciowym dzięki sidecar proxy
+\end{itemize}
+\subsubsection{Wady}
+\begin{itemize}
+    \item Zwiększenie liczby uruchomionych instancji (\textcolor{nie do końca rozumiem o co chodzi w tym punkcie,
+        orig: Runtime instances increase through use of a service mesh})
+    \item Zwiększenie złożoności wykonywanych żądań (bo muszą najpierw przejść przez sidecar proxy)
+    \item Wykorzystanie service mesh pozwala na abstrakcję i centralizację złożoności administracyjnej, ale nie eliminuje jej -
+    zarządzanie konfiguracją będzie musiało być wciąż wykonywane
+    \item Service Mesh nie ułatwia integracji z zewnętrznymi systemami (ułatwia działanie tylko w ramach własnej struktury)
+\end{itemize}
+Literatura:
+Mastering Service Mesh
+\input{chapters/slr/sections/a-look-at-service-meshes.tex}
+\input{chapters/slr/sections/service-mesh-challanges-state-of-art-future.tex}
+
