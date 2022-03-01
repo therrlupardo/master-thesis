@@ -28,18 +28,73 @@ Na początek ogólny opis czym jest Service Mesh i do czego można go wykorzysta
         Z drugiej strony wprowadza dodatkową funkcjonalność, w postaci zuniformowanego, centralnego modelu zapewniającego
         dodatkową kontrolę nad aplikacją w czasie rzeczywistym.
         Celem Service Mesh jest wyciągnięcie komunikacji z "niewidzialnej" infrastruktury, do takiej którą można monitorować, zarządzać i kontrolować.
-        \item
+        \item service mesh nie wprowadza nowej funkcjonalności - jedynie zmienia "lokalizację" już istniejących.
+    \end{itemize}
+    \item (https://dzone.com/articles/comparing-service-mesh-architectures)
+    \begin{itemize}
+        \item Service Mesh nie wprowadza nic nowego - wszystko można osiągnąć stosując implementację po stronie mikroserwisów.
+        Trzeba jednak zauważyć, że zastosowanie Service Mesh powoduje znaczne ułatwienie tychże operacji.
+        \item 3 podejścia do implementacji Service Mesh:
+        \begin{itemize}
+            \item Library - biblioteka importowana przez wszystkie mikroserwisy.
+            Jest to pierwsze podejście, proste i efektywne.
+            Opierały się na nim takie rozwiązania jak Hystrix czy Ribbon. \textcolor{red}{Opisać gdzieś co to jest?}
+            Dobre rozwiązanie dla prostych aplikacji, napisanych w jednym języku - nie wymaga dużej współpracy od pozostałej
+            części infrastruktury.
+            Rozwiązania wielojęzykowe są reimplementacjami tych samych konceptów - praktycznie dla każdego języka musi być napisany taki sam kod.
+            A więc problemem jest wykorzystanie tej metody do połączenia mikroserwisów w różnych językach (szczególnie, że
+            dla niektórych może nie być gotowej implementacji).
+            Z pozytywnych stron tego podejścia należy wyróżnić zwiększone zaufanie i odpowiedzialność - kod znajduje się po stronie
+            mikroserwisu, a więc wykonuje w znanych procesach, i nie wymaga korzystania z zdalnych serwisów "gdzieś w klastrze".
+            Nie trzeba też się przejmować dodatkowymi zasobami - Service Mesh będzie korzystać z tych samych co mikroserwis.
+            \item Node Agent - w tym podejściu w architekturze systemu pojawia się dodatkowy agent, którego zadaniem jest wspieranie
+            mikroserwisów z danego węzła klastra w komunikacji.
+            W przeciwieństwie do podejścia z wykorzystaniem biblioteki, Node Agent nie ma ograniczeń związanych z wykorzystanymi
+            językami programowania - ale musi obsłużyć wiele mikroserwisów jednocześnie.
+            To podejście jest znacznie trudniejsze w implementacji i wymaga znacznej kooperacji między infrastrukturą a wdrożeniem.
+            W tym podejściu utracona jest "lokalność" wykonywanych operacji - wprowadzając mechanizm współdzielonej przestrzeni.
+            Przy odpowiedniej implementacji daje to dużo korzyści - jednak w bardziej specyficznych sytuacjach mogą pojawić się problemy
+            (zbyt duże wymagania jednego serwisu blokują działanie innego, konieczność kolejkowania usług).
+            Z drugiej strony takie podejście znacznie ułatwia globalną konfigurację komunikacji między serwisami - nie trzeba
+            aktualizować każdego mikroserwisu z osobna, wystarczy zaktualizować Node Agent'a.
+            \item Sidecar - nowoczesne podejście do tworzenia systemów wykorzystujących Service Mesh.
+            W tym przypadku obok każdego kontenera z mikroserwisem jest umieszczany dodatkowy kontener - zwany Sidecar Proxy.
+            Jego zadaniem jest obsługa ruchu sieciowego wchodzącego i wychodzącego z kontenera.
+            Ten model jest połączeniem cech obu wyżej wymienionych.
+            Takie podejście zwiększa lokalność wykonywanych operacji (w porównania do Node Agent),
+            a więc każda operacja będzie wykonywana z myślą o konkretnym mikroserwisie.
+            Trzeba jednak zauważyć, że nie jest to tak ścisłe powiązanie jak z bibliotekami
+            - wciąż musi się tu pojawić komunikacja poprzez sieć między mikroserwisem a kontenerem Sidecar.
+            W Istio jest to rozwiązywane poprzez wykorzystanie dodatkowego interfejsu, operującego w ramach przestrzeni nazw dzielonej między nimi -
+            dzięki czemu ta komunikacja pozostaje między nimi - a na zewnątrz trafia tylko to, co przekaże dalej Sidecar.
+            Kolejnym problemem jest także kwestia odpowiedniego rozdzielania konfiguracji -
+            z jednej strony chcemy ją rozdzielić jak najszybciej, z użyciem jak najmniejszej ilości zasobów;
+            z drugiej jednak nie chcemy przekazywać zbędnej konfiguracji do kontenerów, które nie będą z niej korzystać.
+            W przypadku Istio takim podziałem zajmuje się Pilot - co będzie dokładniej opisane w jednym z kolejnych rozdziałów.
+            Kolejną wadą kontenerów Sidecar jest ich rozmiar - najmniejsze różnice wymuszają utworzenie replik kontenerów,
+            a przez to zwiększenie rozmiarów klastra.
+            \item Podsumowując, na ten moment nie można stwierdzić, które z wymienionych wyżej podejść jest najlepsze -
+            jednak rywalizacja zamknie się głównie między modelem Node Agent a Sidecar.
+            Pierwszy z nich znacznie zmniejsza nakład (zwłaszcza pamięciowy) wymagany do operacji, które mogą być współdzielone między mikroserwisami.
+            Ponadto ułatwia dystrybucję konfiguracji między węzłami klastra, a dobra implementacja umożliwia wydajną wymianę zasobów między aplikacjami.
+            Drugi model pozwala na wykonywanie operacji bliżej mikroserwisu, dzięki czemu (między innymi) ułatwione
+            jest zachowanie bezpieczeństwa w systemie.
+            Ponadto dodawanie kontenerów typu Sidecar nie wymaga centralnej koordynacji z infrastrukturą.
+
+        \end{itemize}
     \end{itemize}
 \end{itemize}
 
 \subsection{Formalne definicje}
 Mastering Service Mesh cytuje definicje Williama Morgana, Martina Fowlera - można coś tutaj też dorzucić.
+\textcolor{red}{Myślę, że nie ma potrzeby na osobny podpunkt - to powinno być zawarte gdzieś w poprzednim.}
 
 \subsection{Notka historyczna}
 Kiedy się pojawiło, kto był pomysłodawcą, może jakieś wstępne założenia, które z czasem się zmieniły.
-Jakie są persepktywy rozwoju?
+Jakie są perspektywy rozwoju?
 
 \subsection{ORASTAR}
+\textcolor{red}{Tutaj tylko ogólne stwierdzenie, dokładniej powinno być opisane w rozdziale o analizie wykorzystania}
 W Mastering Service Mesh wspomniany został zestaw zasad, które musi wspierać każdy service mesh - określany akronimem ORASTAR.
 \begin{itemize}
     \item Observability
