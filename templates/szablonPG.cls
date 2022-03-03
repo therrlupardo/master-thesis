@@ -233,15 +233,15 @@
 % Dodatkowe ustawienia
 %--------------------------------------------------------------------
  
-\renewcommand\bibname{Wykaz literatury} % Zamiana na tytu� "Wykaz literatury"
+\renewcommand\bibname{Wykaz literatury} % Zamiana na tytuł "Wykaz literatury"
 
-% Zmiana na tytu� "Wykaz rysunk�w"
-\renewcommand{\listfigurename}{Wykaz rysunk�w}
+% Zmiana na tytuł "Wykaz rysunków"
+\renewcommand{\listfigurename}{Wykaz rysunków}
 
-% Zmiana na tytu� "Wykaz tabel"
+% Zmiana na tytuł "Wykaz tabel"
 \renewcommand{\listtablename}{Wykaz tabel}
 
-% Brak "wd�w" i "sierot"
+% Brak "wdów" i "sierot"
 \widowpenalty10000
 \clubpenalty10000
 
