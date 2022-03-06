@@ -45,20 +45,41 @@ Jakie są perspektywy rozwoju?
 \begin{itemize}
     \item https://thenewstack.io/history-service-mesh/
     \item \textcolor{red}{Poszukać w google jeszcze, pytanie czy ten dział jest w ogóle potrzebny}
+    \item 2016 - wprowadzenie pojęcia Service Mesh na wewnętrznej konferencji w Bouyant.
+    Utworzenie inicjalnej wersji Linkerd
+    \item 2017 - Service Mesh dołączył do CNCF.
+    Wypuszczenie Linkerd 1.0 na rynek.
 \end{itemize}
 
 
 \section{ORASTAR}
 \textcolor{red}{Tutaj tylko ogólne stwierdzenie, dokładniej powinno być opisane w rozdziale o analizie wykorzystania}
-W Mastering Service Mesh wspomniany został zestaw zasad, które musi wspierać każdy service mesh - określany akronimem ORASTAR.
+W ~\cite{mastering-service-mesh} wspomniany został zestaw zasad, które powinien wspierać każdy service mesh - określany akronimem ORASTAR.
 \begin{itemize}
-    \item Observability
-    \item Routing
-    \item Automatic scaling
-    \item Separation of duties
-    \item Trust
-    \item Automatic service registration and discovery
-    \item Resilient
+    \item Obserwowalność (ang\. \emph{Observability}) - z definicji obserwowalność jest możliwością badania wewnętrznego stanu systemu
+    na podstawie danych przez niego udostępnianych na zewnątrz ~\cite{what-is-observability}.
+    W przypadku Service Mesh~\cite{mastering-service-mesh} zazwyczaj skupia się to na zbieraniu metryk (częstotliwość żądań, opóźnienie), logów serwisów oraz ścieżek żądań.
+    Dzięki temu Service Mesh powinien być w stanie zapewnić informację o aktualnym stanie serwisów działających w jego ramach.
+    Dodatkowo często dostępna jest także wizualizacja zbieranych danych, co znacznie ułatwia śledzenie pojawiających się błędów.
+    \item Routing - z definicji jest to proces, którego celem jest ustalenie jaką ścieżką powinno przejść żądanie skierowane do systemu~\cite{what-is-routing}.
+    Service Mesh zazwyczaj zapewnia kontrolę nad ruchem przychodzącym i wychodzącym z serwisów.
+    Oznacza to, że w przypadku żądań wchodzących do systemu może je dowolnie rozdzielać między serwisy -
+    przykładowo przekazywać część żądań do nowej wersji serwisu lub po prostu rozkładać obciążenie między różne instancje tego samego serwisu.
+    Wykorzystanie Service Mesh pozwala także na wstrzykiwanie sztucznego ruchu do systemu w celu przetestowania jego zachowania.
+    \item Automatyczne skalowanie (ang\. \emph{Automatic scaling}) - automatyczne skalowanie liczby instancji konkretnych serwisów (w górę i w dół),
+    w zależności od aktualnego stanu systemu.
+    Może być to mierzone na podstawie przykładowo opóźnienia w wykonaniu żądań czy ilości występujących w systemie błędów.
+    \item Podział obowiązków (ang\. \emph{Separation of duties}) - wykorzystanie Service Mesh powinno umożliwić jasny podział obowiązków między
+    programistów zajmujących się tworzeniem i utrzymaniem serwisów, a działem operacji - zajmującej się ich wdrożeniem i utrzymaniem ich działania na "produkcji".
+    \item Zaufanie (ang\. \emph{Trust}) - Service Mesh powinien zapewnić zaufanie, w postaci zabezpieczenia komunikacji między serwisami.
+    Dotyczy to zarówno jej szyfrowania, jak i zapewnienia podstawowych mechanizmów bezpieczeństwa, takich jak autoryzacja czy autentykacja.
+    Warto podkreślić, że dotyczy to nie tylko komunikacji między światem zewnętrznym a serwisami wewnątrz,
+    ale także komunikacji serwisów wewnątrz systemu między sobą nawzajem.
+    \item Automatyczna rejestracja i odkrywanie serwisów (ang\. \emph{Automatic service registration and discovery}) - dodawanie nowych serwisów do systemu
+    powinno przebiegać automatycznie, bez konieczności ręcznego podłączania wszystkiego przez człowieka.
+    \item Odporność (ang\. \emph{Resiliency}) - Service Mesh powinien zapewnić narzędzia pozwalające na zabezpieczenie systemu przed
+    błędami wynikającymi ze zbyt dużego ruchu sieciowego albo awarii serwisów.
+    Często jest tutaj wykorzystywany mechanizm load balancing'u.
 \end{itemize}
 
 
@@ -158,7 +179,7 @@ Na podstawie
 
 \section{Zalety i wady Service Mesh}
 
-\subsection{Zalety}
+\textbf{Zalety}
 \begin{itemize}
     \item Uproszczenie komunikacji między mikroserwisami i/lub kontenerami
     \item Uproszczenie znajdowania błędów komunikacji - bo wszystkie będą się pojawiać w dodatkowej infrastrukturze, a nie bezpośrednio w mikroserwisach.
@@ -170,7 +191,7 @@ Na podstawie
 
 \end{itemize}
 
-\subsection{Wady}
+\textbf{Wady}
 \begin{itemize}
     \item Zwiększenie liczby uruchomionych instancji (\textcolor{nie do końca rozumiem o co chodzi w tym punkcie,
         orig: Runtime instances increase through use of a service mesh})
@@ -182,6 +203,8 @@ Na podstawie
     to praktycznie jest to zbędna złożoność ~\cite{when-you-do-and-dont-need-sm}.
     \item
 \end{itemize}
+\\
+\\
 Literatura:
 Mastering Service Mesh
 \input{chapters/slr/sections/a-look-at-service-meshes.tex}
