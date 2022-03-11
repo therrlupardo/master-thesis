@@ -1,0 +1,148 @@
+
+
+\textcolor{red}{Na początek ogólny opis czym jest Service Mesh i do czego można go wykorzystać (ale tak ogólnie, dokładniej będzie opisane w kolejnym rozdziale)}
+
+\begin{itemize}
+    \item ~\cite{service-mesh-definition}
+    \begin{itemize}
+        \item Dedykowana warstwa infrastruktury kontrolująca komunikację między serwisami
+        \item Zapewniane funkcjonalności: service discovery, load balencing, encryption, failure recovery
+        \item w przeciwieństwie do ApiGateway, programista nie musi ręcznie aktualizować Service Mesh po dodaniu/usunięciu mikroserwisu
+        \item Service Mesh działa w oparciu o sidecar proxy - dodatkowe kontenery doczepione do mikroserwisów.
+        Sidecar proxy stanowią abstrakcję dla części zadań wykonywanych przez mikroserwisy - jak monitoring czy szeroko rozumiane bezpieczeństwo.
+        \item Service Mesh jest podzielony na 2 warstwy - data plane (mikroserwisy + sidecar proxy) oraz control plane
+        (odpowiedzialne za zarządzanie środowiskiem, poprzez tworzenie nowych instancji, monitorowanie ich czy zarządzanie politykami sieciowymi czy bezpieczeństwem)
+        \item Kluczowe cechy Service Mesh:
+        \begin{itemize}
+            \item Niezawodność (reliability) - zwiększenie efektywności i niezawodności przesyłania żądań dzieki obecności sidecar proxy
+            \item Obserwowalność - service mesh zapewnia wgląd w zachowanie i "zdrowie" serwisów.
+            Control Plane pozwala na zbieranie danych telemetrycznych (ruch sieciowy, opóźnienie, logi..).
+            \item Bezpieczeństwo (security) - automatyczne szyfrowanie komunikacji, zapewnienie globalnych polityk bezpieczeństwa.
+            Możliwość centralnego zarządzania - tj jest jedna centrala ustala zasady postępowania, a wszystkie obiekty się
+            automatycznie dostosowują (bez service mesh w każdym mikroserwisie trzebaby oddzielnie wprowadzać poprawki).
+        \end{itemize}
+    \end{itemize}
+    \item (https://linkerd.io/2017/04/25/whats-a-service-mesh-and-why-do-i-need-one/)~\cite{whats-sm-and-why-need-one}
+    \begin{itemize}
+        \item Service Mesh a TCP/IP - SM działa jako warstwa abstrakcji powyżej TCP/IP.
+        Podobnie jak TCP/IP, dla SM nie ma znaczenia co jest przesyłane - skupia się na dostarczeniu tego z punktu A do punktu B.
+        Z drugiej strony wprowadza dodatkową funkcjonalność, w postaci zuniformowanego, centralnego modelu zapewniającego
+        dodatkową kontrolę nad aplikacją w czasie rzeczywistym.
+        Celem Service Mesh jest wyciągnięcie komunikacji z "niewidzialnej" infrastruktury, do takiej którą można monitorować, zarządzać i kontrolować.
+        \item service mesh nie wprowadza nowej funkcjonalności - jedynie zmienia "lokalizację" już istniejących.
+    \end{itemize}
+    \item (https://dzone.com/articles/comparing-service-mesh-architectures) ~\cite{comparing-sm-architectures}
+    \begin{itemize}
+        \item Service Mesh nie wprowadza nic nowego - wszystko można osiągnąć stosując implementację po stronie mikroserwisów.
+        Trzeba jednak zauważyć, że zastosowanie Service Mesh powoduje znaczne ułatwienie tychże operacji.
+        \item \textcolor{red}{Dokładniejszy opis podejść do implementacji dodatkowej warstwy intfrastruktury, odpowiedzialnej za komunikację (library, node agent, sidecar) - przeniesione niżej}
+    \end{itemize}
+\end{itemize}
+
+
+\section{Notka historyczna}
+Kiedy się pojawiło, kto był pomysłodawcą, może jakieś wstępne założenia, które z czasem się zmieniły.
+Jakie są perspektywy rozwoju?
+\begin{itemize}
+    \item https://thenewstack.io/history-service-mesh/
+    \item \textcolor{red}{Poszukać w google jeszcze, pytanie czy ten dział jest w ogóle potrzebny}
+    \item 2016 - wprowadzenie pojęcia Service Mesh na wewnętrznej konferencji w Bouyant.
+    Utworzenie inicjalnej wersji Linkerd
+    \item 2017 - Service Mesh dołączył do CNCF.
+    Wypuszczenie Linkerd 1.0 na rynek.
+\end{itemize}
+
+
+\section{ORASTAR}
+\textcolor{red}{Tutaj tylko ogólne stwierdzenie, dokładniej powinno być opisane w rozdziale o analizie wykorzystania}
+W ~\cite{mastering-service-mesh} wspomniany został zestaw zasad, które powinien wspierać każdy service mesh - określany akronimem ORASTAR.
+\begin{itemize}
+    \item Obserwowalność (ang\. \emph{Observability}) - z definicji obserwowalność jest możliwością badania wewnętrznego stanu systemu
+    na podstawie danych przez niego udostępnianych na zewnątrz ~\cite{what-is-observability}.
+    W przypadku Service Mesh~\cite{mastering-service-mesh} zazwyczaj skupia się to na zbieraniu metryk (częstotliwość żądań, opóźnienie), logów serwisów oraz ścieżek żądań.
+    Dzięki temu Service Mesh powinien być w stanie zapewnić informację o aktualnym stanie serwisów działających w jego ramach.
+    Dodatkowo często dostępna jest także wizualizacja zbieranych danych, co znacznie ułatwia śledzenie pojawiających się błędów.
+    \item Routing - z definicji jest to proces, którego celem jest ustalenie jaką ścieżką powinno przejść żądanie skierowane do systemu~\cite{what-is-routing}.
+    Service Mesh zazwyczaj zapewnia kontrolę nad ruchem przychodzącym i wychodzącym z serwisów.
+    Oznacza to, że w przypadku żądań wchodzących do systemu może je dowolnie rozdzielać między serwisy -
+    przykładowo przekazywać część żądań do nowej wersji serwisu lub po prostu rozkładać obciążenie między różne instancje tego samego serwisu.
+    Wykorzystanie Service Mesh pozwala także na wstrzykiwanie sztucznego ruchu do systemu w celu przetestowania jego zachowania.
+    \item Automatyczne skalowanie (ang\. \emph{Automatic scaling}) - automatyczne skalowanie liczby instancji konkretnych serwisów (w górę i w dół),
+    w zależności od aktualnego stanu systemu.
+    Może być to mierzone na podstawie przykładowo opóźnienia w wykonaniu żądań czy ilości występujących w systemie błędów.
+    \item Podział obowiązków (ang\. \emph{Separation of duties}) - wykorzystanie Service Mesh powinno umożliwić jasny podział obowiązków między
+    programistów zajmujących się tworzeniem i utrzymaniem serwisów, a działem operacji - zajmującej się ich wdrożeniem i utrzymaniem ich działania na "produkcji".
+    \item Zaufanie (ang\. \emph{Trust}) - Service Mesh powinien zapewnić zaufanie, w postaci zabezpieczenia komunikacji między serwisami.
+    Dotyczy to zarówno jej szyfrowania, jak i zapewnienia podstawowych mechanizmów bezpieczeństwa, takich jak autoryzacja czy autentykacja.
+    Warto podkreślić, że dotyczy to nie tylko komunikacji między światem zewnętrznym a serwisami wewnątrz,
+    ale także komunikacji serwisów wewnątrz systemu między sobą nawzajem.
+    \item Automatyczna rejestracja i odkrywanie serwisów (ang\. \emph{Automatic service registration and discovery}) - dodawanie nowych serwisów do systemu
+    powinno przebiegać automatycznie, bez konieczności ręcznego podłączania wszystkiego przez człowieka.
+    \item Odporność (ang\. \emph{Resiliency}) - Service Mesh powinien zapewnić narzędzia pozwalające na zabezpieczenie systemu przed
+    błędami wynikającymi ze zbyt dużego ruchu sieciowego albo awarii serwisów.
+    Często jest tutaj wykorzystywany mechanizm load balancing'u.
+\end{itemize}
+
+
+\section{Architektura Service Mesh}
+\textcolor{red}{Narysować jakiś prosty diagram, zawierający Control Plane, Data Plane, Sidecar proxy}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics{assets/images/basic-service-mesh-architecture}
+    \caption{Basic service mesh architecture. Source: ~\cite{service-mesh-basic-architecture}}
+    \label{fig:meshArchitecture}
+\end{figure}
+
+\subsection{Control Plane}
+Część Service Mesh odpowiedzialna za kontrolę i konfigurację serwisów, z których składa się Data Plane.
+\cite{mastering-service-mesh}: Control plane jest częścią Service Mesh, której głównym zadaniem jest rozpowszechnianie
+konfiguracji, polityk oraz ogólnie zarządzania serwisami znajdującymi się w Data Plane.
+Control plane jest odpowiedzialne za nawiązanie komunikacji między serwisami, a także obserwowanie ich i zapewnienie
+im bezpieczeństwa (poprzez autentykację, autoryzację itd).
+\\
+\cite{service-mesh-definition}: warstwa odpowiedzialna za zarządzanie zadaniemi, takimi jak: tworzenie instancji,
+monitorowanie, implementacja polityk sieciowych i bezpieczeństwa.
+Może zbierać dane telemetryczne, na podstawie których określany będzie stan systemu.
+Control plane może też zostać wykorzystany jako centrala bezpieczeństwa - zasady będą przekazywane do niej,
+a ona przekaże je do wszystkich podlegających jej serwisów - dzięki czemu nie będzie konieczności ręcznej implementacji
+w każdym z osobna.
+\\
+\cite{sm-data-vs-control-plane}: Control plane pozwala na połączenie zbioru izolowanych sidecar proxy w jeden rozproszony system.
+Nie ma bezpośredniego kontaktu z pakietami czy żądaniami, które przechodzą przez system.
+
+
+
+\section{Zalety i wady Service Mesh}
+
+\textbf{Zalety}
+\begin{itemize}
+    \item Uproszczenie komunikacji między mikroserwisami i/lub kontenerami
+    \item Uproszczenie znajdowania błędów komunikacji - bo wszystkie będą się pojawiać w dodatkowej infrastrukturze, a nie bezpośrednio w mikroserwisach.
+    \item Wsparcie dla różnych funkcjonalności związanych z bezpieczeństwem.
+    \item Szybsza implementacja, testowanie i wdrażania aplikacji.
+    \item Efektywne zarządzanie ruchem sieciowym dzięki sidecar proxy
+    \item Rozproszone śledzenie żądań pozwala na wizualizację warstwy infrastruktury między mikroserwisami~\cite{what-is-sm-redhat}.
+    \item Metryki wydajnościowe zbierane przez Service Mesh mogą zostać wykorzystane do optymalizacji komunikacji między serwisami~\cite{what-is-sm-redhat}.
+
+\end{itemize}
+
+\textbf{Wady}
+\begin{itemize}
+    \item Zwiększenie liczby uruchomionych instancji (\textcolor{nie do końca rozumiem o co chodzi w tym punkcie,
+        orig: Runtime instances increase through use of a service mesh})
+    \item Zwiększenie złożoności wykonywanych żądań (bo muszą najpierw przejść przez sidecar proxy)
+    \item Wykorzystanie service mesh pozwala na abstrakcję i centralizację złożoności administracyjnej, ale nie eliminuje jej -
+    zarządzanie konfiguracją będzie musiało być wciąż wykonywane
+    \item Service Mesh nie ułatwia integracji z zewnętrznymi systemami (ułatwia działanie tylko w ramach własnej struktury).
+    \item Pełnia możliwości Service Mesh pokazuje się dopiero przy większej liczbie mikroserwisów - jak ich jest za mało,
+    to praktycznie jest to zbędna złożoność ~\cite{when-you-do-and-dont-need-sm}.
+    \item
+\end{itemize}
+\\
+\\
+Literatura:
+Mastering Service Mesh
+\input{chapters/slr/sections/a-look-at-service-meshes.tex}
+\input{chapters/slr/sections/service-mesh-challanges-state-of-art-future.tex}
+
