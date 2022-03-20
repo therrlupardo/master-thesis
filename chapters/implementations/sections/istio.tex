@@ -1,3 +1,57 @@
 \section{Istio}
-\lebel{chapter:istio}
-Opis głównych elementów Istio, kilka diagramów, podział na data i control plane itd
+\label{chapter:istio}
+\textcolor{red}{W~\cite{mastering-service-mesh} chyba też coś było na ten temat. Dobrze by było też przeszukać artykuły z SLR dokładniej
+- ze sporym prawdopodobieństwem tam też coś jest na temat Istio}
+\\
+Na podstawie~\cite{istio-up-and-running}:
+\textcolor{red}{Tu jakiś ogólny wstęp o Istio}
+\\
+Istio, podobnie jak inne implementacje Service Mesh składa się z dwóch podstawowych elementów: Data Plane i Control Plane.
+
+\\
+\textbf{Data Plane} to część odpowiedzialna za przechwytywanie wszystkich pakietów i żądań wchodzących i wychodzących z
+serwisów należących do Service Mesh.
+Jest odpowiedzialny za sprawdzanie "zdrowia" serwisów (ang. \emph{Health checking}), odpowiedniego rozkładania i
+rozporowadzania żądań (\emph{Load balancing} i \emph{Routing}), zapewnienie bezpieczeństwa (w postaci między innymi
+autentykacji i autoryzacji), a także zapewnienie obserwowalności serwisu.
+\\
+Główną składową Data Plane jest Service Proxy (domyślnie jest to Envoy, ale Istio pozwala także na wykorzystanie innych
+rodzajów proxy, takich jak na przykład NGINX).
+Data plane jest odpowiedzialne zarówno za ruch wewnątrz systemu (a więc bezpośrednią komunikację między serwisami wchodzącymi
+w skład systemu), jak i za komunikację tychże serwisów ze światem zewnętrznym.
+W obu przypadkach obecność proxy jest niezauważalna - klient wysyłający żądanie nie ma świadomości, że pomiędzy
+nim a serwisem, z którym się próbuje skomunikować istnieje proxy.
+Service proxy jest dołączane do każdego z serwisów jako tzw\. \emph{sidecar} - którego idea została opisana w poprzednim rozdziale.
+W przypadku Istio pozwala to na wyabstraktowanie części informacji związanych z ruchem sieciowym poza serwisy - dzięki czemu Mixer
+(część Control Plane, opisana poniżej) będzie mógł wyegzekwować decyzje wynikające z ustalonych polityk i konfiguracji oraz przesłać odpowiednie
+metryki związane z zachowaniem całego systemu.
+
+\\
+\textbf{Control Plane} jest pojedynczym punktem Service Mesh, pozwalającym na zarządzanie proxy wchodzącymi w skład opisanego wyżej
+Data Plane.
+Control Plane zapewnia zestaw polityk oraz konfiguracji, na podstawie których z pozoru wyizolowane proxy (a wraz z nimi przyłączone do nich serwisy)
+są połączone w mesh.
+Sam w sobie Control Plane nie ma bezpośredniej styczności z żądaniami czy pakietami przechodzącymi przez system.
+Zapewnia jednak mechanizmy, pozwalające na efektywną obsługę data plane (z perspektywy operatora - zazwyczaj jest to interfejs konsolowy lub graficzny),
+a także uproszczenie mechanizmów bezpieczeństwa (przypisywanie tożsamości do serwisów oraz tworzenie i rotację certyfikatów sieciowych).
+\\
+W Istio Control Plane składa się z 4 podstawowych elementów:
+\begin{itemize}
+    \item \textbf{Pilot} - najważniejszy element Control Plane - utrzymuje stały kontakt z platformą, na której jest uruchomiony system (najczęściej
+    jest to Kubernetes).
+    Jego celem jest śledzenie i reprezentacja stanu i lokacji serwisów uruchomionych w ramach Data Plane.
+    Inną rolą Pilota jest zbieranie i przekształcanie konfiguracji do postaci zrozumiałej dla service proxy (zazwyczaj Envoy) - ale
+    za ich rozprwadzenie jest odpowiedzialny inny komponent - Galley.
+    \item \textbf{Galley} - jest to element służący głównie do udostępniania i dystrybucji konfiguracji pomiędzy service proxy.
+    Stanowi swego rodzaju barierę pomiędzy platformą, na której jest uruchomiony system (np. Kubernetes), a serwisami.
+    \item \textbf{Mixer} - komponent pozwalający na abstrację intrastruktury od systemu (jako infrasturkturę można tu rozumieć dodatkowe narzędzia,
+    które umożliwiają przykładowo zbieranie logów z serwisów).
+    W ogólności celem istenienia Mixera jest zapewnienie takich funkcjonalności jak obserwowalność czy bezpieczeństwo (przynajmniej częściowo,
+    w tym aspekcie najważniejszy jest Citadel).
+    Mixer komunikuje się z elementami wchodzącymi w skład infrastruktury poprzez zestaw adapterów (zarówno natywnych, jak i zewnętrznych) -
+    określających co ma być wysyłane, do kogo i kiedy.
+    \item \textbf{Citadel} - komponent odpowiedzialny bezpośrednio za zapewnienie bezpieczeństwa komunikacji między serwisami.
+    Citadel zapewnia mechanizmy nadawania tożsamości serwisom i użytkownikom, a później jej autentykację - a także szeroko pojętą
+    autoryzację serwisów do komunikacji z innymi serwisami.
+    Komponent odpowiada także za generowanie kluczy i certyfikatów wykorzystywanych przy komunikacji, a także za ich rotację czy odwoływanie.
+\end{itemize}

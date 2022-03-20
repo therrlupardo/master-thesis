@@ -1,7 +1,15 @@
 \chapter{Implementacje Service Mesh}
-\include{chapters/implementations/sections/istio}
-\include{chapters/implementations/sections/linkerd}
-\include{chapters/implementations/sections/consul}
-\include{chapters/implementations/sections/amazon-app-mesh}
-\include{chapters/implementations/sections/airbnb-synapse}
-Może coś jeszcze - z tego co kojarzę jest na przykład Kong, ale trzebaby dokładniej doczytać
+Jak wspomniano w poprzednim rozdziale, Service Mesh doczekał się dużej ilości implementacji - różniących się głównie
+wewnętrzną budową, ale także zapewnianymi funkcjonalnościami (także jeśli chodzi o ich konfigurację).
+\\
+W momencie pisania pracy najpopularniejsze wydają się Istio oraz Linkerd, jednak warto zauważyć także
+obecność wielu innych podejść.
+\input{chapters/implementations/sections/istio}
+\input{chapters/implementations/sections/linkerd}
+\input{chapters/implementations/sections/consul}
+\input{chapters/implementations/sections/amazon-app-mesh}
+\input{chapters/implementations/sections/airbnb-synapse}
+\textcolor{red}{W którymś z linków z bibliografii była wymieniona cała lista - może warto dołączyć
+dodatkową sekcję, w której zostaną wspomniane także inne podejścia niż te najpopularniejsze?
+Maciek coś wspominał że korzystał z czegoś na S (chyba nie był to synapse, ale do weryfikacji) - i był raczej zadowolony - w przeciwieństwie do Istio :>
+}
