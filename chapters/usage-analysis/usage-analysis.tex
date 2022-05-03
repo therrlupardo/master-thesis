@@ -1,8 +1,54 @@
 \chapter{Analiza wykorzystania Service Mesh}
-\label{chapter:usage-analysis}
-\include{chapters/usage-analysis/sections/security}
-\include{chapters/usage-analysis/sections/traffic-management}
-\include{chapters/usage-analysis/sections/service-discovery}
-\include{chapters/usage-analysis/sections/monitoring}
-\include{chapters/usage-analysis/sections/fault-tolerance}
-\include{chapters/usage-analysis/sections/circuit-breaking}
+\label{ch:orastar}
+Jak wcześniej wspomniano w rozdziale~\ref{ch:service-mesh}, Service Mesh dostarcza wiele funkcjonalności do działającego systemu.
+Na rynku funkcjonuje także wiele jego implementacji, różniących się budową i działaniem.
+W tym rozdziale ponownie przyjrzymy się zbiorowi zasad ORASTAR oraz czy i w jaki sposób są one implementowane w różnych implementacjach Service Mesh.
+
+\input{chapters/usage-analysis/sections/observability}
+\input{chapters/usage-analysis/sections/routing}
+\input{chapters/usage-analysis/sections/automatic-scalling}
+\input{chapters/usage-analysis/sections/separation-of-duties}
+\input{chapters/usage-analysis/sections/trust}
+\input{chapters/usage-analysis/sections/automatic-service-registration-and-discovery}
+\input{chapters/usage-analysis/sections/resiliency}
+
+
+\section{Inna literatura}\label{sec:inna-literatura}
+\input{chapters/slr/sections/adaptive-and-application-agnostic-caching.tex}
+\input{chapters/slr/sections/circuit-breaker.tex}
+
+
+\section{Podsumowanie analizy}\label{sec:podsumowanie-analizy}
+
+W tabeli poniżej zaprezentowane zostały wyniki jakościowe otrzymane przez każdą z omawianych implementacji
+względem spełniania zasad ORASTAR:
+\begin{table}[h!]
+    \centering
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        \multicolumn{4}{|c|}{Ocena implementacji Service Mesh} \\
+        \hline
+        & Istio & Linkerd & Consul \\
+        \hline
+        Observability                                & 0     & 0       & 0      \\
+        \hline
+        Routing                                      & 0     & 0       & 0      \\
+        \hline
+        Automatic scalling                           & 0     & 0       & 0      \\
+        \hline
+        Separation of duties                         & 0     & 0       & 0      \\
+        \hline
+        Trust                                        & 0     & 0       & 0      \\
+        \hline
+        Automatic service registration and discovery & 0     & 0       & 0      \\
+        \hline
+        Resiliency                                   & 0     & 0       & 0      \\
+        \hline
+        Łączna ocena                                 & 0     & 0       & 0      \\
+        \hline
+    \end{tabular}
+    \caption{Podsumowanie ocen różnych implementacji Service Mesh wzgledem zasad ORASTAR}
+    \label{tab:1}
+\end{table}
+
+Można z tego wyciągnąć wniosek, że ...

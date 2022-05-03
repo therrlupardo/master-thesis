@@ -1,5 +1,7 @@
-\chapter{Service Mesh}
-\section{Kiedy można wykorzystać Service Mesh?}
+\chapter{Service Mesh}\label{ch:service-mesh}
+
+
+\section{Kiedy można wykorzystać Service Mesh?}\label{sec:kiedy-można-wykorzystać-service-mesh?}
 Jak wspomniano \textcolor{red}{(prawdopodobnie)} architektura oparta o mikroserwisy z założenia jest bardzo prosta.
 Tworzymymy system złożony z 'klocków', z których każdy ma jedną odpowiedzialność - wykonuje jedną funkcję.
 Zazwyczaj jednak nie jest w stanie wykonać jej samodzielnie - aby w pełni wykonać swoje zadanie musi się skomunikować
@@ -8,7 +10,8 @@ z innych mikroserwisami - i dopiero poprzez nawiązanie takiej współpracy będ
 Podczas tworzenia mikroserwisu działającego w ramach systemu opartego o MSA programista musi się jednak zatroszczyć
 o wiele elementów, które nie należą bezpośrednio do odpowiedzialności tworzonego przez niego mikroserwisu.
 Połączenie między serwisami powinno być zabezpieczone, a one same powinny przechowywać swój stan na
-potrzeby późniejszego szukania błędów czy analizy wydajności. Ponadto na człowieka, w przypadku MSA czy
+potrzeby późniejszego szukania błędów czy analizy wydajności.
+Ponadto na człowieka, w przypadku MSA czy
 szerokorumianych środowisk opartych o przykładowo Kubernetesa zazwyczaj jest to DevOps czy po prostu
 pracownik z działu "operacji".
 \\
@@ -16,7 +19,8 @@ Zazwyczaj wymienione wyżej funkcjonalności są przygotowywane przez twórców 
 czy też za pośrednictwem specjalnie przygotowanych bibliotek, a więc podłączenie ich w ramach tworzonego mikroserwisu
 nie jest skomplikowane.
 \\
-Co jednak w sytuacji, w której tworzymy dużą liczbę mikroserwisów? Każdy z nich będzie musiał posiadać kopię
+Co jednak w sytuacji, w której tworzymy dużą liczbę mikroserwisów?
+Każdy z nich będzie musiał posiadać kopię
 kodu odpowiedzialnego za daną funkcjonalność, przez co znacznie rośnie złożoność tworzonego oprogramowania
 (nie mówiąc już o łamaniu podstawowej zasady mikroserwisu - pojedynczej odpowiedzialności).
 \\
@@ -30,7 +34,7 @@ Rozwiązaniem w takiej sytuacji może być tytułowy Service Mesh.
 Sam w sobie Service Mesh nie zapewnia nowej funkcjonalności - jednak jego wykorzystywanie pozwala znaczenie
 ułatwić ich wykonanie ~\cite{comparing-sm-architectures}.
 
-\section{Czym jest Service Mesh?}
+\section{Czym jest Service Mesh?}\label{sec:czym-jest-service-mesh?}
 Service Mesh jest dedykowaną warstwą intrastruktury, której zadaniem jest kontrola nad komunikację między
 mikroserwisami \cite{service-mesh-definition}.
 Jego głównym zadaniem jest zapewnienie szeregu funkcjonalności, takich jak między innymi bezpieczeństwo
@@ -43,7 +47,7 @@ Dzięki temu w ramach Service Mesh mogą działać narzędzia zapewniające bezp
 (przykładowo w postaci szyfrowania połączenia czy autoryzacji przesyłanych żądań) czy obserwowalność całego systemu
 (przykładowo poprzez zbieranie logów ze wszystkich mikroserwisów).
 
-\subsection{ORASTAR - zasady określające możliwości Service Mesh}
+\subsection{ORASTAR - zasady określające możliwości Service Mesh}\label{subsec:orastar---zasady-określające-możliwości-service-mesh}
 W \emph{Mastering Service Mesh} (~\cite{mastering-service-mesh}) określono, że każda z implemntacji Service Mesh
 powinna wspierać określony zestaw zasad, określany mianem ORASTAR:
 \begin{itemize}
@@ -75,7 +79,7 @@ powinna wspierać określony zestaw zasad, określany mianem ORASTAR:
     Często jest tutaj wykorzystywany mechanizm load balancing'u.
 \end{itemize}
 
-\section{Budowa Service Mesh}
+\section{Budowa Service Mesh}\label{sec:budowa-service-mesh}
 
 Typowo Service Mesh składa się z 2 części: Control Plane i Data Plane.
 
@@ -86,7 +90,7 @@ Typowo Service Mesh składa się z 2 części: Control Plane i Data Plane.
     \label{fig:meshArchitecture}
 \end{figure}
 
-\subsection{Data Plane}
+\subsection{Data Plane}\label{subsec:data-plane}
 Data Plane jest częścią Service Mesh, w ramach której rezydują mikroserwisy, a także dołączane do nich narzędzia, służace
 jako pośrednicy w komunikacji~\cite{mastering-service-mesh}.
 \\
@@ -144,20 +148,20 @@ z różnych mikroserwisów.
 \\
 Sidecar proxy nie jest jednak tak ściśle powiązane z mikroserwisem jak biblioteka - przez co konieczny jest dodatkowy nakład
 na komunikację między nimi.
-W Istio (które będzie dokdładniej opisane w rozdziale \autoref{chapter:istio}) jest to rozwiązane z wykorzystaniem
+W Istio (które będzie dokdładniej opisane w rozdziale~\autoref{sec:istio}) jest to rozwiązane z wykorzystaniem
 specjalnego interfejsu, operującego w ramach przestrzeni nazw dzielonej między mikroserwisem a sidecar proxy.
 Dzięki temu cała komunikacja pozostaje między nimi - a na zewnątrz wychodzi tylko to, co przepuści sidecar.
 \\
 Trzeba jednak zauważyć, że ponownie pojawia się tutaj problem z udostępnianiem konfiguracji między 'pośrednikami'.
 Z jednej strony chcemy przekazać całą konfigurację jak najszybciej, wykorzystując jak najmniej zasosób.
 Z drugiej strony konfiguracja powinna być przekazywana bezpośrednio do serwisów, których ona dotyczy.
-W przypadku Istio takim podziałem zajmuje się Pivot - co także będzie opisane dalej w \autoref{chapter:Istio}.
+W przypadku Istio takim podziałem zajmuje się Pivot - co także będzie opisane dalej w~\autoref{sec:istio}.
 \\
 Dodatkowo obecność sidecar'ów zwiększa łączną objętość klastra - proporcjonalnie do liczby wykorzystywanych mikroserwisów.
 Niezależnie, czy do obsługi dwóch różnych mikroserwisów będą potrzebne sidecar'y o tej samej lub nie konfiguracji,
 zawsze konieczna będzie obecność osobnego sidecar'u dla każdego z nich.
 
-\subsection{Control Plane}
+\subsection{Control Plane}\label{subsec:control-plane}
 Control Plane pozwala na połączenie wyizolowanych \emph{sidecar proxy} w jeden rozproszony system ~\cite{sm-data-vs-control-plane}.
 Jest to część Service Mesh odpowiedzialna za kontrolę i konfigurację serwisów, z których składa się Data Plane.
 Jego główną cechą jest umożliwienie automatycznego przekazywania konfiguracji do serwisów działających w jego ramach.
