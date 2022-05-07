@@ -1,22 +1,27 @@
 \section{Istio}
 \label{sec:istio}
-\textcolor{red}{W~\cite{mastering-service-mesh} chyba też coś było na ten temat. Dobrze by było też przeszukać artykuły z SLR dokładniej
-- ze sporym prawdopodobieństwem tam też coś jest na temat Istio}
-\\
-Na podstawie~\cite{istio-up-and-running}:
+
 \textcolor{red}{Tu jakiś ogólny wstęp o Istio}
 \\
-Istio, podobnie jak inne implementacje Service Mesh składa się z dwóch podstawowych elementów: Data Plane i Control Plane.
+Istio jest pierwszą implementacją, która działała w oparciu o wstrzykiwaniu Service Proxy w postaci Envoy równolegle do kontenerów z serwisami.
+Początkowo powstała jak połączenie 3 projektów od IBM (algam8 - control plane obsługujące ruch sieciowy), Google (control plane zapewniające autentykację czy zbieranie danych telemetrycznych z żądań przechodzących przez sieć)
+oraz Lyft (Envoy, sidecar dla serwisów, dokładniej opisane w~\ref{subsec:envoy})
+Istio składa się z dwóch głównych części:
+\begin{itemize}
+    \item Control Plane - odpowiedzialnego za zarządzanie i koordynację pracy Sidecar Proxy poprzez zbiór komponentów
+    \item Data Plane - zbioru wyżej wspomnianych Service Proxy oraz sąsiadujących z nimi serwisów
+\end{itemize}
+W ogólności Istio, podobnie jak inne implementacje Service Mesh, jest dodatkową warstwą abstrakcji odpowiedzialną za zarządzanie ruchem sieciowym do i z serwisów~\cite{mastering-service-mesh}.
 
-\\
-\textbf{Data Plane} to część odpowiedzialna za przechwytywanie wszystkich pakietów i żądań wchodzących i wychodzących z
+\subsection{Data Plane}\label{subsec:data-plane2}
+Data Plane to część odpowiedzialna za przechwytywanie wszystkich pakietów i żądań wchodzących i wychodzących z
 serwisów należących do Service Mesh.
 Jest odpowiedzialny za sprawdzanie "zdrowia" serwisów (ang. \emph{Health checking}), odpowiedniego rozkładania i
 rozporowadzania żądań (\emph{Load balancing} i \emph{Routing}), zapewnienie bezpieczeństwa (w postaci między innymi
 autentykacji i autoryzacji), a także zapewnienie obserwowalności serwisu.
 \\
 Główną składową Data Plane jest Service Proxy (domyślnie jest to Envoy, ale Istio pozwala także na wykorzystanie innych
-rodzajów proxy, takich jak na przykład NGINX).
+rodzajów proxy, takich jak na przykład NGINX czy Consul).
 Data plane jest odpowiedzialne zarówno za ruch wewnątrz systemu (a więc bezpośrednią komunikację między serwisami wchodzącymi
 w skład systemu), jak i za komunikację tychże serwisów ze światem zewnętrznym.
 W obu przypadkach obecność proxy jest niezauważalna - klient wysyłający żądanie nie ma świadomości, że pomiędzy
@@ -26,8 +31,8 @@ W przypadku Istio pozwala to na wyabstraktowanie części informacji związanych
 (część Control Plane, opisana poniżej) będzie mógł wyegzekwować decyzje wynikające z ustalonych polityk i konfiguracji oraz przesłać odpowiednie
 metryki związane z zachowaniem całego systemu.
 
-\\
-\textbf{Control Plane} jest pojedynczym punktem Service Mesh, pozwalającym na zarządzanie proxy wchodzącymi w skład opisanego wyżej
+\subsection{Control Plane}\label{subsec:control-plane2}
+Control Plane jest pojedynczym punktem Service Mesh, pozwalającym na zarządzanie proxy wchodzącymi w skład opisanego wyżej
 Data Plane.
 Control Plane zapewnia zestaw polityk oraz konfiguracji, na podstawie których z pozoru wyizolowane proxy (a wraz z nimi przyłączone do nich serwisy)
 są połączone w mesh.
@@ -37,21 +42,91 @@ a także uproszczenie mechanizmów bezpieczeństwa (przypisywanie tożsamości d
 \\
 W Istio Control Plane składa się z 4 podstawowych elementów:
 \begin{itemize}
-    \item \textbf{Pilot} - najważniejszy element Control Plane - utrzymuje stały kontakt z platformą, na której jest uruchomiony system (najczęściej
-    jest to Kubernetes).
-    Jego celem jest śledzenie i reprezentacja stanu i lokacji serwisów uruchomionych w ramach Data Plane.
-    Inną rolą Pilota jest zbieranie i przekształcanie konfiguracji do postaci zrozumiałej dla service proxy (zazwyczaj Envoy) - ale
-    za ich rozprwadzenie jest odpowiedzialny inny komponent - Galley.
-    \item \textbf{Galley} - jest to element służący głównie do udostępniania i dystrybucji konfiguracji pomiędzy service proxy.
-    Stanowi swego rodzaju barierę pomiędzy platformą, na której jest uruchomiony system (np. Kubernetes), a serwisami.
-    \item \textbf{Mixer} - komponent pozwalający na abstrację intrastruktury od systemu (jako infrasturkturę można tu rozumieć dodatkowe narzędzia,
-    które umożliwiają przykładowo zbieranie logów z serwisów).
-    W ogólności celem istenienia Mixera jest zapewnienie takich funkcjonalności jak obserwowalność czy bezpieczeństwo (przynajmniej częściowo,
-    w tym aspekcie najważniejszy jest Citadel).
-    Mixer komunikuje się z elementami wchodzącymi w skład infrastruktury poprzez zestaw adapterów (zarówno natywnych, jak i zewnętrznych) -
-    określających co ma być wysyłane, do kogo i kiedy.
-    \item \textbf{Citadel} - komponent odpowiedzialny bezpośrednio za zapewnienie bezpieczeństwa komunikacji między serwisami.
-    Citadel zapewnia mechanizmy nadawania tożsamości serwisom i użytkownikom, a później jej autentykację - a także szeroko pojętą
-    autoryzację serwisów do komunikacji z innymi serwisami.
-    Komponent odpowiada także za generowanie kluczy i certyfikatów wykorzystywanych przy komunikacji, a także za ich rotację czy odwoływanie.
+    \item Galley
+    \item Pilot
+    \item Mixer
+    \item Citadel
 \end{itemize}
+
+\subsubsection{Galley}
+
+Galley to część Control Plane, której zadaniem jest zbieranie, walidacja, przetwarzanie oraz dystrybucja konfiguracji między Sidecar Proxy.
+Na potrzeby ostatniego elementu Galley wykorzystuje specjalny protokół - Mesh Configuration Protocol (dalej oznaczane jako MCP).
+
+Galley składa się z kilku mniejszych elementów:
+\begin{itemize}
+    \item webhooki walidacyjne pozwalające na poddanie konfiguracji walidacji, zanim zostanie przekazana do Galley
+    \item zbiór CRD (Custom Resource Definition, definicja obiektu zrozumiała dla Kubernetesa) opisujących elementy, które nasłuchują na zmiany konfiguracji w Galley
+    (głównie na potrzeby Pilota i Mixera, które będą opisane w kolejnych punktach)
+    \item implementacji serwera MCP, służącego do rozprowadzania konfiguracji między Sidecar Proxy
+\end{itemize}
+
+Warto zauważyć, że Galley jest odpowiedzialny za konfigurację i zlecenie dystrybucji przetworzonej konfiguracji
+- jednak za samą dystrybucję między Sidecar Proxy odpowiedzialny jest Pilot~\cite{mastering-service-mesh}.
+
+\textcolor{red}{Trochę tu mało w porównaniu do pozostałych punktów, dobrze by było to rozszerzyć jeszcze}
+
+\subsubsection{Pilot}
+Pilot jest najważniejszym elementem Control Plane.
+Jego głównym zadaniem zarządzenie ruchem sieciowym przechodzącym przez Service Mesh, poprzez udostępnianie w czasie rzeczywistym konfiguracji ustalanej przez Galley~\cite{mastering-service-mesh}.
+Pilot odpowiada także za następujące funkcjonalności:
+\begin{itemize}
+    \item Service Discovery
+    \item Traffic management
+    \item Gateway
+    \item Virtual Service
+    \begin{itemize}
+        \item Routing rules
+        \item Fault injection
+    \end{itemize}
+    \item Service entry
+    \item Destination rule
+    \begin{itemize}
+        \item Load balancing
+        \item Circuit breaking
+        \item Blue/Green deployment
+        \item Canary deployment
+    \end{itemize}
+    \item Namespace isolation
+\end{itemize}
+
+\subsubsection{Mixer}
+Mixer to komponent pozwalający na abstrację infrastruktury od systemu (jako infrastrukturę można tu rozumieć dodatkowe narzędzia,
+które umożliwiają przykładowo zbieranie logów z serwisów).
+Mixer komunikuje się z elementami wchodzącymi w skład infrastruktury poprzez zestaw adapterów (zarówno natywnych, jak i zewnętrznych) -
+określających co ma być wysyłane, do kogo i kiedy~\cite{istio-up-and-running}.
+Głównym celem Mixera jest wymuszenie przestrzegania różnego rodzaju polityk przez Service Proxy oraz zbieranie wszelkiego rodzaju metryk (a więc zapewnienie obserwowalności).
+\\
+Sidecar Proxy komunikują się z Mixerem przed każdym żądaniem (w celu potwierdzenia jego zgodności z ustalonymi politykami)
+oraz po każdym żądaniu (w celu raportowania danych telemetrycznych).
+Może to powodować, że Mixer stanie się wąskim gardłem komunikacji sieciowej i będzie powodować opóźnienia.
+Żeby temu zapobiec zazwyczaj wykorzystuje się cache po stronie Sidecar Proxy - zarówno do przechowywania wyników sprawdzenia warunków opartych o polityki,
+jaki i buforowania danych telemetrycznych (aby potem przesłać je zbiorczo do Mixera).
+\\
+Mixer jest elementem sterowanym konfiguracją - a więc operatorzy mają pełną kontrolę nad jego działaniem.
+Jego konfigurację określa się na podstawie poniższych elementów:
+\begin{itemize}
+    \item Handlers
+    \item Instances
+    \item Rules
+    \item Adapters
+    \item Templates
+\end{itemize}
+
+\subsubsection{Citadel}
+Citadel to komponent odpowiedzialny bezpośrednio za zapewnienie bezpieczeństwa komunikacji między serwisami oraz między końcowymi użytkownikami a systemem.
+Zapewnia mechanizmy nadawania tożsamości serwisom i użytkownikom, a później jej autentykację - a także szeroko pojętą autoryzację serwisów do komunikacji z innymi serwisami~\cite{istio-up-and-running}.
+Citadel jest też implementacją Infrastruktury Klucza Publicznego (PKI) oraz odpowiada za generowanie, rotację i odwoływanie kluczy wykorzystywanych podczas komunikacji~\cite{mastering-service-mesh}.
+
+\textcolor{red}{W Mastering Service Mesh jest jeszcze sporo opisane konkretnych przykładów, można z tego też jakieś punkty ułożyć}
+
+\subsection{Envoy}\label{subsec:envoy}
+Jak wcześniej wspomniano, jako Sidecar Proxy dla Istio wykorzystywany jest rozszerzona wersja Envoy proxy, dostarczanego przez firmę Lyft.
+Jest to dobrze przetestowany, bardzo wydajny komponent, zapewniający niewielkie opóźnienia w ruchu sieciowym.
+Jego zadaniem jest zarządzanie ruchem sieciowym oraz zbieranie danych telemetrycznych ze wszystkich żądań wchodzących i wychodzących z serwisów.
+Operuje na 3 i 4 warstwie systemu OSI wykorzystując różne protokoły, takie jak HTTP/1.1, HTTP/2, gRCP czy TCP~\cite{mastering-service-mesh}.
+\\
+Z założenia Envoy funkcjonuje jako Sidecar Proxy - a więc jest dodatkowym kontenerem dołączanym do tego samego poda, co kontener zawierający faktyczny serwis.
+Funkcjonuje on w sposób niezależny od wspomnianego serwisu - modyfikacja jednego z nich nie wymaga zmiany drugiego~\cite{mastering-service-mesh}.
+\\
+\textcolor{red}{Uzupełnić danymi z innych źródeł, książka o Istio? dokumentacja? jakieś blogi? Może jakiś fajny diagram się znajdzie}

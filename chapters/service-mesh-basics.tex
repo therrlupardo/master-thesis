@@ -123,13 +123,13 @@ Wszystkie operacje są wykonywane w 'znanych' procesach, a nie 'gdzieś w klastr
 Nie ma także potrzeby alokacji dodatkowych zasobów - biblioteka wykorzysta te same, które zostały przydzielone do mikroserwisu.
 \\
 \textbf{Node Agent} jest podejściem zupełnie odmiennym od biblioteki.
-W tym przypadku w ramach każdego węzła komunikacji w ramach systemu funkcjonuje dodakowy agent, do którego są kierowane
+W tym przypadku w ramach każdego węzła komunikacji w ramach systemu funkcjonuje dodatkowy agent, do którego są kierowane
 wszystkie żądania i pakiety przychodzące i wychodzące z mikroserwisów.
 \\
 Dzięki odrębności agenta uproszczone jest zachowanie wielojęzykowości w systemie - jednak wprowadza szereg innych problemów.
 Jednym z nich jest znaczne zwiększenie nakładu przypadające na jeden element systemu.
-Node Agnet musi obsłużyć żądania i pakiety dla wielu mikroserwisów jednocześnie,
-z związku z tym kluczowe znaczenie dla wydajności ma jego implementacja.
+Node Agent musi obsłużyć żądania i pakiety dla wielu mikroserwisów jednocześnie,
+w związku z tym kluczowe znaczenie dla wydajności ma jego implementacja.
 Obsługa żądań nie jest już wykonywana 'w pobliżu' mikroserwisu - a w przestrzeni współdzielonej między różnymi mikroserwisami.
 Z tego też powodu implementacja ma tutaj kluczowe znaczenie - konieczna jest obsługa sytuacji nietypowych, takich jak serwis
 korzystający z tak dużych danych, że blokuje komunikację innych serwisów.
@@ -139,21 +139,21 @@ Agentów jest znacznie mniej niż mikroserwisów - a więc czas potrzebny na prz
 znacznie mniejszy niż w przypadku biblioteki - a co za tym idzie wzrasta wydajność i niezawodność całego systemu.
 
 \\
-\textbf{Sidecar} jest najnowszym podejściem, i też wydaje się być napopularniejszy.
-W tym przypadku obok każdego konteneru z mikroserwisem tworzony jest dodatkowy kontener - sidecar.
-Jego zadaniem będzie obsługa ruchu sieciowego wychodzącego i przychodzącego do tego mikroserwisu.
-Wszystkie operacje są wykonywane 'lokalnie', a więc każda operacja jest wykonywana z myślą o konkretnym mikroserwisie.
+\textbf{Sidecar} jest najnowszym podejściem, i też wydaje się być najpopularniejszy.
+W tym przypadku obok każdego kontenera z serwisem tworzony jest dodatkowy kontener - sidecar.
+Jego zadaniem będzie obsługa ruchu sieciowego wychodzącego i przychodzącego do tego serwisu.
+Wszystkie operacje są wykonywane 'lokalnie', a więc każda operacja jest wykonywana z myślą o konkretnym serwisie.
 Z tego samego powodu nie ma także problemów z wymogiem specjalnej implementacji rozkładającej obciążenie ruchu
-z różnych mikroserwisów.
+z różnych serwisów.
 \\
 Sidecar proxy nie jest jednak tak ściśle powiązane z mikroserwisem jak biblioteka - przez co konieczny jest dodatkowy nakład
 na komunikację między nimi.
-W Istio (które będzie dokdładniej opisane w rozdziale~\autoref{sec:istio}) jest to rozwiązane z wykorzystaniem
+W Istio (które będzie dokładniej opisane w rozdziale~\autoref{sec:istio}) jest to rozwiązane z wykorzystaniem
 specjalnego interfejsu, operującego w ramach przestrzeni nazw dzielonej między mikroserwisem a sidecar proxy.
 Dzięki temu cała komunikacja pozostaje między nimi - a na zewnątrz wychodzi tylko to, co przepuści sidecar.
 \\
 Trzeba jednak zauważyć, że ponownie pojawia się tutaj problem z udostępnianiem konfiguracji między 'pośrednikami'.
-Z jednej strony chcemy przekazać całą konfigurację jak najszybciej, wykorzystując jak najmniej zasosób.
+Z jednej strony chcemy przekazać całą konfigurację jak najszybciej, wykorzystując jak najmniej zasobów.
 Z drugiej strony konfiguracja powinna być przekazywana bezpośrednio do serwisów, których ona dotyczy.
 W przypadku Istio takim podziałem zajmuje się Pivot - co także będzie opisane dalej w~\autoref{sec:istio}.
 \\
