@@ -6,7 +6,8 @@ Jak wspomniano \textcolor{red}{(prawdopodobnie)} architektura oparta o mikroserw
 Tworzymymy system złożony z 'klocków', z których każdy ma jedną odpowiedzialność - wykonuje jedną funkcję.
 Zazwyczaj jednak nie jest w stanie wykonać jej samodzielnie - aby w pełni wykonać swoje zadanie musi się skomunikować
 z innych mikroserwisami - i dopiero poprzez nawiązanie takiej współpracy będzie w stanie wykonać swoje zadanie.
-\\
+\bigskip
+
 Podczas tworzenia mikroserwisu działającego w ramach systemu opartego o MSA programista musi się jednak zatroszczyć
 o wiele elementów, które nie należą bezpośrednio do odpowiedzialności tworzonego przez niego mikroserwisu.
 Połączenie między serwisami powinno być zabezpieczone, a one same powinny przechowywać swój stan na
@@ -14,22 +15,26 @@ potrzeby późniejszego szukania błędów czy analizy wydajności.
 Ponadto na człowieka, w przypadku MSA czy
 szerokorumianych środowisk opartych o przykładowo Kubernetesa zazwyczaj jest to DevOps czy po prostu
 pracownik z działu "operacji".
-\\
+\bigskip
+
 Zazwyczaj wymienione wyżej funkcjonalności są przygotowywane przez twórców języka programowania, frameworka
 czy też za pośrednictwem specjalnie przygotowanych bibliotek, a więc podłączenie ich w ramach tworzonego mikroserwisu
 nie jest skomplikowane.
-\\
+\bigskip
+
 Co jednak w sytuacji, w której tworzymy dużą liczbę mikroserwisów?
 Każdy z nich będzie musiał posiadać kopię
 kodu odpowiedzialnego za daną funkcjonalność, przez co znacznie rośnie złożoność tworzonego oprogramowania
 (nie mówiąc już o łamaniu podstawowej zasady mikroserwisu - pojedynczej odpowiedzialności).
-\\
+\bigskip
+
 Kolejnym potencjalnym problemem jest brak kompatybilności między wykorzystywanymi technologiami.
 Mimo powszechnego podejścia do wykorzystywania jednakowych interfejsów, nie zawsze to wystarcza aby
 połączenie między zupełnie różnymi technologiami nie wymagało dodatkowego nakładu pracy programisty.
 Analogicznie, nie dla każdej technologii musi istnieć implementacja danego interfejsu czy wersja konkretnej
 biblioteki.
-\\
+\bigskip
+
 Rozwiązaniem w takiej sytuacji może być tytułowy Service Mesh.
 Sam w sobie Service Mesh nie zapewnia nowej funkcjonalności - jednak jego wykorzystywanie pozwala znaczenie
 ułatwić ich wykonanie ~\cite{comparing-sm-architectures}.
@@ -40,7 +45,8 @@ mikroserwisami \cite{service-mesh-definition}.
 Jego głównym zadaniem jest zapewnienie szeregu funkcjonalności, takich jak między innymi bezpieczeństwo
 i obserwowalność komunikacji, ale także \emph{service discovery} czy \emph{load balnce'ing} - a więc zapewnienie
 wydajności oraz niezawodnonści systemowi, w ramach którego działa.
-\\
+\bigskip
+
 Jest on umieszczony pomiędzy mikroserwisami a orkiestratorem (zazwyczaj Kubernetesem) - dzięki czemu przechodzi
 przez niego praktycznie cały ruch sieciowy w ramach systemu.
 Dzięki temu w ramach Service Mesh mogą działać narzędzia zapewniające bezpiczeństwo komunikacji
@@ -85,7 +91,7 @@ Typowo Service Mesh składa się z 2 części: Control Plane i Data Plane.
 
 \begin{figure}[h]
     \centering
-    \includegraphics{assets/images/basic-service-mesh-architecture}
+    \includegraphics[width=16cm]{assets/images/basic-service-mesh-architecture}
     \caption{Podstawowy schemat architektury Service Mesh. Źródło: ~\cite{service-mesh-basic-architecture}}
     \label{fig:meshArchitecture}
 \end{figure}
@@ -93,39 +99,47 @@ Typowo Service Mesh składa się z 2 części: Control Plane i Data Plane.
 \subsection{Data Plane}\label{subsec:data-plane}
 Data Plane jest częścią Service Mesh, w ramach której rezydują mikroserwisy, a także dołączane do nich narzędzia, służace
 jako pośrednicy w komunikacji~\cite{mastering-service-mesh}.
-\\
+\bigskip
+
 W przeciwieństwie do Control Plane, ta część systemu ma bepośrednią styczność z żądaniami i pakietami przechodzącymi przez
 system.
 Jest bezpośrednio odpowiedzialny za wykonywanie wszystkich opearacji zleconych przez Control Plane, w tym także za wszystkie
 funkcjonalności wymienione w poprzedniej sekcji~\cite{sm-data-vs-control-plane}.
-\\
+\bigskip
+
 Kluczowym elementem Data Plane są wspomniani wyżej 'pośrednicy' w komunikacji między mikroserwisami.
 Przechodzi przez nie cały ruch sieciowy do i z mikroserwisu.
 Każdy z tych 'pośredników' jest konfigurowany przez Control Plane - dzięki czemu konfiguracja jest jednolita w całym systemie.
-\\
+\bigskip
+
 W artykule~\cite{whats-sm-and-why-need-one} autor wymienia 3 podejścia do implementacji tychże 'pośredników':
 \begin{itemize}
     \item Biblioteka
     \item Node Agent
     \item Sidecar proxy
 \end{itemize}
-\\
+\bigskip
+
 \textbf{Biblioteka} jest najprostszym podejściem, często wykorzystywanym także w klasycznych mikroserwisach.
 Taka biblioteka zawiera pełną implementację funkcjonalności wymaganych przez system.
 Idealnie nadaje się do prostych systemów, napisanych w jednej technologii.
-\\
+\bigskip
+
 Wykorzystanie tego podejścia jednak nie zawsze jest najlepszym rozwiażaniem.
 Typowym problemem jest znaczne utrudnienie tworzenia wielojęzykowych systemów - gdyż dla każdego z jezyków konieczna
 będzie osobna implementacja, zachowująca ten sam interfejs i działająca dokładnie w ten sam sposób.
-\\
+\bigskip
+
 Z drugiej jednak strony to podejście podejście jest bardzo 'blisko' mikroserwisów, co pozwala zwiększyć zaufanie.
 Wszystkie operacje są wykonywane w 'znanych' procesach, a nie 'gdzieś w klastrze'.
 Nie ma także potrzeby alokacji dodatkowych zasobów - biblioteka wykorzysta te same, które zostały przydzielone do mikroserwisu.
-\\
+\bigskip
+
 \textbf{Node Agent} jest podejściem zupełnie odmiennym od biblioteki.
 W tym przypadku w ramach każdego węzła komunikacji w ramach systemu funkcjonuje dodatkowy agent, do którego są kierowane
 wszystkie żądania i pakiety przychodzące i wychodzące z mikroserwisów.
-\\
+\bigskip
+
 Dzięki odrębności agenta uproszczone jest zachowanie wielojęzykowości w systemie - jednak wprowadza szereg innych problemów.
 Jednym z nich jest znaczne zwiększenie nakładu przypadające na jeden element systemu.
 Node Agent musi obsłużyć żądania i pakiety dla wielu mikroserwisów jednocześnie,
@@ -133,30 +147,34 @@ w związku z tym kluczowe znaczenie dla wydajności ma jego implementacja.
 Obsługa żądań nie jest już wykonywana 'w pobliżu' mikroserwisu - a w przestrzeni współdzielonej między różnymi mikroserwisami.
 Z tego też powodu implementacja ma tutaj kluczowe znaczenie - konieczna jest obsługa sytuacji nietypowych, takich jak serwis
 korzystający z tak dużych danych, że blokuje komunikację innych serwisów.
-\\
+\bigskip
+
 Z drugiej strony takie podejście znacznie ułatwia zachowanie wspólnej konfiguracji pośredników dla całego systemu.
 Agentów jest znacznie mniej niż mikroserwisów - a więc czas potrzebny na przekazanie konfiguracji do wszystkich jest
-znacznie mniejszy niż w przypadku biblioteki - a co za tym idzie wzrasta wydajność i niezawodność całego systemu.
+znacznie mniejszy niż w przypadku biblioteki - a co za tym idzie wzrasta wydajność i niezawodność całego systemu
+\bigskip
 
-\\
 \textbf{Sidecar} jest najnowszym podejściem, i też wydaje się być najpopularniejszy.
 W tym przypadku obok każdego kontenera z serwisem tworzony jest dodatkowy kontener - sidecar.
 Jego zadaniem będzie obsługa ruchu sieciowego wychodzącego i przychodzącego do tego serwisu.
 Wszystkie operacje są wykonywane 'lokalnie', a więc każda operacja jest wykonywana z myślą o konkretnym serwisie.
 Z tego samego powodu nie ma także problemów z wymogiem specjalnej implementacji rozkładającej obciążenie ruchu
 z różnych serwisów.
-\\
+\bigskip
+
 Sidecar proxy nie jest jednak tak ściśle powiązane z mikroserwisem jak biblioteka - przez co konieczny jest dodatkowy nakład
 na komunikację między nimi.
 W Istio (które będzie dokładniej opisane w rozdziale~\autoref{sec:istio}) jest to rozwiązane z wykorzystaniem
 specjalnego interfejsu, operującego w ramach przestrzeni nazw dzielonej między mikroserwisem a sidecar proxy.
 Dzięki temu cała komunikacja pozostaje między nimi - a na zewnątrz wychodzi tylko to, co przepuści sidecar.
-\\
+\bigskip
+
 Trzeba jednak zauważyć, że ponownie pojawia się tutaj problem z udostępnianiem konfiguracji między 'pośrednikami'.
 Z jednej strony chcemy przekazać całą konfigurację jak najszybciej, wykorzystując jak najmniej zasobów.
 Z drugiej strony konfiguracja powinna być przekazywana bezpośrednio do serwisów, których ona dotyczy.
 W przypadku Istio takim podziałem zajmuje się Pivot - co także będzie opisane dalej w~\autoref{sec:istio}.
-\\
+\bigskip
+
 Dodatkowo obecność sidecar'ów zwiększa łączną objętość klastra - proporcjonalnie do liczby wykorzystywanych mikroserwisów.
 Niezależnie, czy do obsługi dwóch różnych mikroserwisów będą potrzebne sidecar'y o tej samej lub nie konfiguracji,
 zawsze konieczna będzie obecność osobnego sidecar'u dla każdego z nich.
@@ -170,12 +188,14 @@ W typowym przypadku architektury mikroserwisowej konieczne byłoby wprowadzenie 
 albo przynajmniej wgrania nowej wersji biblioteki - co jest mniejszym nakładem pracy, ale wciąż wymusza dodatkowy nakład pracy na programiście.
 Przy wykorzystaniu Service Mesh nowa konfiguracja musi zostać przekazana jedynie do punktu wejściowego Control Plane -
 który zajmie się przekazaniem jej do pozostałych serwisów \cite{mastering-service-mesh}.
-\\
+\bigskip
+
 Kolejnym zadaniem Control Plane jest nawiązanie komunikacji między serwisami, a także obserwowanie ich i zapewnienie
 im bezpieczeństwa.
 Działa on jednak bardziej jako pośrednik niż aktywny element tej komunikacji - Control Plane rozprowadza reguły, na których
 podstawie Data Plane wykonuje wszystkie te operacje.
-\\
+\bigskip
+
 Aktywnym zadaniem Control Plane jest udział w budowaniu struktury całego systemu w postaci tworzenia nowych oraz niszczeniu
 starych instancji mikroserwisów, w zależności od aktualnych potrzeb (przykładowo aktualnego obciążenia systemu)~\cite{service-mesh-definition}.
 

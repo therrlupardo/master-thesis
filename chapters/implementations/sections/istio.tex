@@ -195,8 +195,10 @@ Jak wcześniej wspomniano, jako Sidecar Proxy dla Istio wykorzystywany jest rozs
 Jest to dobrze przetestowany, bardzo wydajny komponent, zapewniający niewielkie opóźnienia w ruchu sieciowym.
 Jego zadaniem jest zarządzanie ruchem sieciowym oraz zbieranie danych telemetrycznych ze wszystkich żądań wchodzących i wychodzących z serwisów.
 Operuje na 3 i 4 warstwie systemu OSI wykorzystując różne protokoły, takie jak HTTP/1.1, HTTP/2, gRCP czy TCP~\cite{mastering-service-mesh}.
-\\
+\bigskip
+
 Z założenia Envoy funkcjonuje jako Sidecar Proxy - a więc jest dodatkowym kontenerem dołączanym do tego samego poda, co kontener zawierający faktyczny serwis.
 Funkcjonuje on w sposób niezależny od wspomnianego serwisu - modyfikacja jednego z nich nie wymaga zmiany drugiego~\cite{mastering-service-mesh}.
-\\
+\bigskip
+
 \textcolor{red}{Uzupełnić danymi z innych źródeł, książka o Istio? dokumentacja? jakieś blogi? Może jakiś fajny diagram się znajdzie}
