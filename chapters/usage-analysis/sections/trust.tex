@@ -1,7 +1,24 @@
 \section{Trust}\label{sec:trust}
 
-Tu można dokładniej opisać mechanizmy bezpieczeństwa proponowane przez Service Mesh, poprzeć przykładami z różnych przedstawionych wcześniej implementacji.
-Może wskazać jakieś konkretne przykłady jak to wygląda, jakiś diagram
+\textcolor{red}{Tu można dokładniej opisać mechanizmy bezpieczeństwa proponowane przez Service Mesh, poprzeć przykładami z różnych przedstawionych wcześniej implementacji.
+Może wskazać jakieś konkretne przykłady jak to wygląda, jakiś diagram}
+
+\subsection{Istio}\label{subsec:trust-istio}
+Jednym z najbardziej wyróżniających elementów Istio na tle innych implementacji Service Mesh są oferowane przez nie mechanizmy bezpieczeństwa (identyfikacja serwisów, szyfrowanie komunikacji end-to-end),
+przy czym zapewnienie tych elementów nie wymusza wprowadzenia żadnych zmian bezpośrednio po stronie serwisów~\cite{mastering-service-mesh}.
+Model bezpieczeństwa w Istio jest podzielony pomiędzy 4 jego elementy:
+\begin{itemize}
+    \item Citadel - centralny element Control Plane, odpowiedzialny za zarządzanie (w tym rotację) kluczy i certyfikatów
+    \item Pilot - odpowiada za dystrybucję polityk bezpieczeństwa oraz zapewnienie \textcolor{red}{serwisów nazw (?)}
+    \item Mixer - odpowiada za zarządzanie konfiguracją i politykami
+    \item Envoy - odpowiada za bezpieczeństwo komunikacji między klientami a serwerami.
+\end{itemize}
+
+\subsection{Linkerd}\label{subsec:trust-linkerd}
+
+\subsection{Consul}\label{subsec:trust-consul}
+
+\subsection{Podsumowanie}\label{subsec:trust-summary}
 
 Literatura:
 \input{chapters/slr/sections/performance-analysis-of-zero-trust-mutli-cloud.tex}

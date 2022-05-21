@@ -11,6 +11,14 @@ Istio składa się z dwóch głównych części:
     \item Control Plane - odpowiedzialnego za zarządzanie i koordynację pracy Sidecar Proxy poprzez zbiór komponentów
     \item Data Plane - zbioru wyżej wspomnianych Service Proxy oraz sąsiadujących z nimi serwisów
 \end{itemize}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=16cm]{assets/images/istio-architecture}
+    \caption{Schemat architektury Istio. Źródło: ~\cite{istio-docs}}
+    \label{fig:istioArchitecture}
+\end{figure}
+
 W ogólności Istio, podobnie jak inne implementacje Service Mesh, jest dodatkową warstwą abstrakcji odpowiedzialną za zarządzanie ruchem sieciowym do i z serwisów~\cite{mastering-service-mesh}.
 
 \subsection{Data Plane}\label{subsec:istio-data-plane}
@@ -71,6 +79,13 @@ Galley jest zbudowane z kilku mniejszych elementów:
 \subsubsection{Pilot}
 Pilot jest najważniejszym elementem Control Plane.
 Jego głównym zadaniem zarządzenie ruchem sieciowym przechodzącym przez Service Mesh, poprzez udostępnianie w czasie rzeczywistym konfiguracji ustalanej przez Galley~\cite{mastering-service-mesh}.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=16cm]{assets/images/pilot-topology}
+    \caption{Schemat topologii Pilot . Źródło: ~\cite{istio-docs}}
+    \label{fig:pilotTopology}
+\end{figure}
 
 Istio ściśle współpracuje z mechanizmami rejestracji serwisów dostarczanymi przez platformę, na której jest uruchomiony (np. Kubernetes).
 Jego zadanie polega na odebraniu informacji o nowo zarejestrowanym serwisie, przetworzeniu jej do uniwersalnego formatu, zrozumiałego dla serwisów,
@@ -141,21 +156,32 @@ które umożliwiają przykładowo zbieranie logów z serwisów).
 Mixer komunikuje się z elementami wchodzącymi w skład infrastruktury poprzez zestaw adapterów (zarówno natywnych, jak i zewnętrznych) -
 określających co ma być wysyłane, do kogo i kiedy~\cite{istio-up-and-running}.
 Głównym celem Mixera jest wymuszenie przestrzegania różnego rodzaju polityk przez Service Proxy oraz zbieranie wszelkiego rodzaju metryk (a więc zapewnienie obserwowalności).
-\\
-Sidecar Proxy komunikują się z Mixerem przed każdym żądaniem (w celu potwierdzenia jego zgodności z ustalonymi politykami)
-oraz po każdym żądaniu (w celu raportowania danych telemetrycznych).
+\bigskip
+
+Sidecar Proxy komunikują się z Mixerem przed każdym żądaniem (w celu potwierdzenia jego zgodności z ustalonymi politykami) oraz po każdym żądaniu (w celu raportowania danych telemetrycznych).
 Może to powodować, że Mixer stanie się wąskim gardłem komunikacji sieciowej i będzie powodować opóźnienia.
 Żeby temu zapobiec zazwyczaj wykorzystuje się cache po stronie Sidecar Proxy - zarówno do przechowywania wyników sprawdzenia warunków opartych o polityki,
-jaki i buforowania danych telemetrycznych (aby potem przesłać je zbiorczo do Mixera).
-\\
+jaki i buforowania danych telemetrycznych (aby potem przesłać je zbiorczo do Mixera)~\cite{mastering-service-mesh}.
+\bigskip
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=16cm]{assets/images/mixer-topology}
+    \caption{Schemat topologii Mixera . Źródło: ~\cite{istio-docs}}
+    \label{fig:mixerTopology}
+\end{figure}
+
 Mixer jest elementem sterowanym konfiguracją - a więc operatorzy mają pełną kontrolę nad jego działaniem.
-Jego konfigurację określa się na podstawie poniższych elementów:
+Konfigurację Mixera określa się za pomocą poniższego zbioru elementeów~\cite{istio-docs}:
 \begin{itemize}
-    \item Handlers
-    \item Instances
-    \item Rules
-    \item Adapters
-    \item Templates
+    \item Atrybuty - kluczowy element Mixera.
+    Pozwala na opisanie konkretnego żądania czy serwisu, na postawie których Mixer będzie w stanie wybrać i wyegzekwować odpowiednie polityki.
+    Przechowywany w postaci klucz-wartość.
+    \item Adapters - zestaw wtyczek do Mixera, pozwalających na podłączenie zewnętrznych usług, zapewniających takie funkcjonalności jak logowanie czy monitoring (np. Prometheus czy AWS).
+    \item Templates - schematy informujące, w jaki sposób atrybuty powinny zostać przekształcone do postaci zrozumiałej dla Adapterów
+    \item Handlers - elementy Mixera odpowiedzialne za przechowywanie konfiguracji adapterów (przykładowo adres ip usługi odpowiedzialnej za przechowywanie logów)
+    \item Instances - instancje są konkretnymi implementacjami szablonów
+    \item Rules - reguły określają, kiedy dany handler jest wywoływany z konkretną instancją konfiguracji.
 \end{itemize}
 
 \subsubsection{Citadel}
@@ -163,7 +189,6 @@ Citadel to komponent odpowiedzialny bezpośrednio za zapewnienie bezpieczeństwa
 Zapewnia mechanizmy nadawania tożsamości serwisom i użytkownikom, a później jej autentykację - a także szeroko pojętą autoryzację serwisów do komunikacji z innymi serwisami~\cite{istio-up-and-running}.
 Citadel jest też implementacją Infrastruktury Klucza Publicznego (PKI) oraz odpowiada za generowanie, rotację i odwoływanie kluczy wykorzystywanych podczas komunikacji~\cite{mastering-service-mesh}.
 
-\textcolor{red}{W Mastering Service Mesh jest jeszcze sporo opisane konkretnych przykładów, można z tego też jakieś punkty ułożyć}
 
 \subsection{Envoy}\label{subsec:envoy}
 Jak wcześniej wspomniano, jako Sidecar Proxy dla Istio wykorzystywany jest rozszerzona wersja Envoy proxy, dostarczanego przez firmę Lyft.
