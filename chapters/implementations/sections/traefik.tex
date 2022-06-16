@@ -1,1 +1,84 @@
-\section{Traefik Service Mesh}\label{sec:traefik-service-mesh}
+\section{Traefik}\label{sec:traefik}
+Traefik Mesh, znany wcześniej jako Maesh, jest otwarto-źródłową implementacją Service Mesh,
+zbudowaną w oparciu o wykorzystanie Traefik Proxy.
+W przeciwieństwie do rozwiązań omawianych w poprzednich rozdziałach, Traefik Mesh jest rozwiązaniem nieinwazyjnym
+- jak to określają jego autorzy -
+a więc nie wymusza stosowania Service Proxy dołączonego do każdego serwisu z osobna,
+ale do każdego węzła w ramach klastra Kubernetes.
+Takie podejście jest nazywane architekturą host/node proxy~\cite{traefik-docs}.
+\bigskip
+
+Traefik Mesh działa w oparciu o Kubernetesa - nie można do niego podłączyć maszyn wirtualnych ani serwisów znajdujących się poza klastrem.
+Traefik Proxy, uruchamiane jest równolegle do serwisów w ramach węzła Kubernetes i jest opcjonalne w wykorzystaniu.
+Oznacza to, że możliwe jest podłączenie części funkcjonalności Traefika do systemu i istniejących serwisów,
+ale nie ma konieczności wykorzystywania bezpośredniej funkcjonalności Service Mesh.
+Pozwala to na wdrażanie Service Mesh stopniowo do systemu, dzięki czemu proces może być bardziej przystępny (ale prawdopodobnie dłuższy).
+
+\subsection{Architektura Traefik Mesh}\label{subsec:architektura-traefik-mesh}
+Architektura Traefik Mesh jest znacznie prostsza niż ta z omawianych wcześniej rozwiązań.
+Wykorzystanie podejścia host/node proxy zamiast service proxy w znaczny sposób uproszcza zarządzanie konfiguracją
+- z samego faktu mniejszej liczby elementów, które takiej potrzebują.
+Zmniejsza to także ilość zasobów konieczną do przetworzenia żądań - a co za tym idzie ogólny koszt przetwarzania.
+Trzeba jednak zauważyć, że zmniejsza to możliwości konfiguracji systemu traktowanego jako całość.
+\bigskip
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=10cm]{assets/images/after-traefik-mesh-graphic}
+    \caption{Schemat architektury Traefik Mesh. Źródło: ~\cite{traefik-docs}}
+    \label{fig:traefikArchitecture}
+\end{figure}
+
+\subsection{Traefik Proxy}\label{subsec:traefik-proxy}
+
+Traefik Proxy, znane też po prostu pod nazwą Traefik, jest kluczowym elementem w oparciu o który działa Traefik Mesh.
+Jego wykorzystanie pozwala na znaczne uproszczenie wielu operacji wykonywanych w architekturze mikroserwisowej.
+W przypadku omawianego wyżej Traefik Mesh, Traefik Proxy odgrywa rolę Ingress Gateway - a więc bramy, przez którą przechodzi cały ruch sieciowy
+wchodzący do klastra (na diagramie podpisane jako Traefik Ingress)~\cite{traefik-docs}.
+
+Traefik Proxy pozwala na zapewnienie poniższych funkcjonalności:
+\begin{itemize}
+    \item Service Discovery - pozwalające na dynamiczne dołączanie serwisów, bez konieczności ręcznej ich konfiguracji przez operatora
+    \item Load Balancing - rozprowadzanie żądań pomiędzy różne instancje serwisów
+    \item API Gateway - przechwytywanie ruchu sieciowego, zapewnianie takich mechanizmów jak uwierzytelnienie czy ograniczenie ilości żądań
+    \item Zarządzanie certyfikatami - wbudowane wsparcie dla Let's Encrypt, wsparcie dla mechanizmów bezpieczeństwa mikroserwisów
+    \item Kubernetes Ingress - możliwość uruchomienia Traefik Proxy jako punkt wejściowy do Kubernetesa (zastosowane w Traefik Mesh)
+    \item Obserwowalność - wbudowany dashboard, możliwość połączenia z narzędziami monitorującymi (jak Jaeger czy Zipkin) czy wizualizacyjnymi (jak Grafana)
+\end{itemize}
+
+\subsection{Traefik Pilot}\label{subsec:traefik-pilot}
+Traefik Pilot jest centrum kontroli dla Traefik Proxy - ułatwiającym zarządzanie i monitoring serwisów działających w ramach systemu.
+Pilot jest także punktem integracyjnym dla wszelkiego rodzaju pluginów, dzięki którym może się zwiększyć funkcjonalność całego systemu~\cite{traefik-docs}.
+
+Funkcjonalności zapewniane przez Traefik Pilot:
+\begin{itemize}
+    \item Ujednolicony monitoring Treafik Proxy i serwisów
+    \item Możliwość przeprowadzania audytów bezpieczeństwa, notyfikacje o problemach związanych z bezpieczeństwem
+    \item Możliwość tworzenia własnych pluginów rozszerzających funkcjonalność Pilota
+\end{itemize}
+
+\subsection{Treafik Enterprise}\label{subsec:treafik-enterprise}
+Traefik Mesh jest bardzo prostym rozwiązaniem, zapewniającym relatywnie niewielką funkcjonalność w porównaniu do Istio czy Linkerd.
+Jednak firma TraefikLabs dostarcza także komercyjne rozwiązanie - Traefik Enterprise - będące narzędziem służącym do
+komunikacji, zabezpieczania oraz monitorowania mikroserwisów w dużej skali - a Traefik Mesh jest jego bardzo ważnym elementem~\cite{traefik-docs}.
+\bigskip
+
+Funkcjonalności zapewniane przez Traefik Enterprise:
+\begin{itemize}
+    \item Jednoczesne zapewnienie funkcjonalności Api Gateway, Service Mesh, zarządzenie ruchem sieciowym przychodzącym do klastra
+    \item Zarządzanie ruchem sieciowym (Canary Deployment, Health Checks, Circuit breaking, cache ..)
+    \item Dostępność i skalowalność (w tym automatyczne backupy)
+    \item Bezpieczeństwo (LDAP, JWT, HTTPS, obsługa certyfikatów oparta o Let's Encrypt)
+    \item Obserwowalność (dashboard, health checks, śledzenie logów, wizualizacja metryk)
+    \item Wsparcie migracji do chmury (połączenie rozwiązań typowo chmurowych ze rozwiązaniami 'Legacy')
+\end{itemize}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=16cm]{assets/images/traefikee-arch-overview-white}
+    \caption{Schemat architektury Traefik Enterprise. Źródło: ~\cite{traefik-docs}}
+    \label{fig:traefikEnterpriseArchitecture}
+\end{figure}
+
+\bigskip
+
