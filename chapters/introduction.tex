@@ -1,17 +1,37 @@
 \chapter{Wprowadzenie}\label{ch:wprowadzenie}
-\textcolor{red}{W kilku słowach dlaczego to ważny temat i jakie są możliwości wykorzystania tej wiedzy.
-Dodatkowo do poruszenia czym jest Docker i Kubernetes, bo bez tego ani rusz}
 
+Wraz z rozwojem społeczeństwa informacyjnego coraz istotniejsze stają się systemy pozwalające na szybki dostęp do mediów
+i informacji dla każdego użytkownika podłączonego do Internetu.
+Dotyczy to zarówno osób prywatnych, dla których dostęp do takich danych stanowi ścieżkę rozwoju wiedzy, umiejętności czy zainteresowań,
+szeroko rozumianej rozrywki czy po prostu komunikacji z innymi ludźmi, jak i osób korzystających z narzędzi informatycznych w ramach
+swojej kariery zawodowej.
+Tego typu narzędzia mają ogromną wartość, ponieważ ich wykorzystanie pozwala na usprawnienie przeprowadzanego procesu,
+a często także na podejmowanie lepszych, bardziej opłacalnych decyzji - czy też po prostu popełniania mniejszej ilości błędów.
+\bigskip
 
-\section{Konteneryzacja}\label{sec:konteneryzacja}
+Architektura takich systemów informatycznych nieustannie się rozwija, dostosowując swoje możliwości do warunków narzucanych przez rynek konsumencki.
+Obecnie do najbardziej istotnych elementów szeroko rozumianego przetwarzania informacji należy zaliczyć jego szybkość, ale także
+niezawodność, bezpieczeństwo czy dostępność.
+Te aspekty, a także wiele innych przyczyniły się do gwałtownego rozwoju technologii informatycznych, który jest obserwowany w ciągu wielu
+ostatnich lat.
+\bigskip
 
+Społeczeństwo oczekuje, że system informatyczny z którego korzysta będzie działał bezbłędnie, szybko - i będzie dostępny
+wszędzie tam, gdzie akurat się znajdą.
+Wymusiło to zmianę podejścia do tworzenia tego typu systemów - na wartości zaczęły tracić systemy możliwe do odpalenia lokalnie,
+korzystanie z których wymaga dostępu do konkretnej maszyny, bądź obecności w konkretnej fizycznej lokalizacji.
+Obecnie podejście cieszące się największą popularnością charakteryzuje się wykorzystaniem architektury chmurowej, w której
+dane z perspektywy użytkownika dostępne są zawsze i wszędzie, kiedykolwiek ich potrzebuje.
+\bigskip
 
-\section{Docker}\label{sec:docker}
+Trzeba jednak zwrócić uwagę, że wygoda użytkownika nie jest jedynym istotnym aspektem tworzenia systemów komputerowych.
+Kluczowe znaczenie ma tutaj sam proces wytwarzania i wdrażania tego typu systemów na środowiska produkcyjne,
+ale także jego późniejszego monitorowania czy też szeroko rozumianego szybkiego reagowania na pojawiające się problemy.
+Dlatego też rozwój narzędzi dostępnych dla programistów czy operatorów staje się kluczowym elementem rozwoju całej branży informatycznej.
+\bigskip
 
-
-\section{Kubernetes}\label{sec:kubernetes}
-
-
-\section{Apache Mesos?}\label{sec:apache-mesos?}
-
-
+Celem tej pracy będzie analiza wykorzystania jednego z najnowszych narzędzi pozwalających na tworzenie systemów
+opartych na architekturze chmurowej (i nie tylko) - Service Mesh.
+W kolejnych rozdziałach zostanie dokładniej omówiony ogólny koncept tego rozwiązania (\ref{ch:service-mesh}),
+dokładniej przedstawione 4 jego implementacje (Istio, Linkerd, Consul i Traefik -~\ref{ch:implementacje-service-mesh})
+oraz szeroko przeanalizowana użyteczność tychże podejść w procesie wdrażania usług na środowiska chmurowe (\ref{ch:orastar}).

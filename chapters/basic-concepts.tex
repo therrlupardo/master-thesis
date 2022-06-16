@@ -1,0 +1,58 @@
+\chapter{Podstawowe pojęcia}\label{ch:podstawowe-pojecia}
+
+W tym rozdziale omówione zostaną podstawowe pojęcia, zrozumienie których umożliwi lepsze zrozumienie konceptów przedstawionych w dalszych rozdziałach tej pracy.
+
+\section{Środowisko chmurowe}\label{sec:srodowisko-chmurowe}
+
+Środowisko chmurowe jest dostępnym na żądanie zbiorem zasobów komputerowych, najczęściej danych (lub miejsca do ich przechowywania)
+oraz mocy obliczeniowej, pozwalającej na ich przetwarzanie.
+Zazwyczaj są to środowiska charakteryzujące się wysoką dostępnością - użytkownik, czy też klient, powinien mieć możliwość
+do udostępnianych przez nie zasobów z możliwie każdego miejsca na Ziemi, w dowolnie wybranym przez siebie momencie.
+\bigskip
+
+Wyróżnia się kilka podstawowych modeli przetwarzania opartych na środowiskach chmurowych:
+\begin{itemize}
+    \item Infrastruktura jako serwis (\textit{IaaS - Infrastructure as a Service}) - w środowisku chmurowym udostępniana
+    jest jedynie infrastruktura, a więc fizyczne serwery, pozwalające klientowi uruchomić dowolne oprogramowanie i/lub przechowywać
+    dowolne dane, a także umożliwienie dostępu do nich w sposób zdalny wraz z jego zabezpieczeniem.
+    Wykorzystanie tego podejścia pozwala klientowi na ograniczenie wydatków związanych z zakupem własnych maszyn
+    czy ich utrzymania - kosztem wynajęcia ich wtedy, kiedy są faktycznie potrzebne~\cite{azure-iaas}.
+    \item Platforma jako serwis (\textit{PaaS - Platform as a Service}) - jest to pełne środowisko deweloperskie udostępnione
+    w ramach środowiska chmurowego.
+    Poza fizycznymi maszynami, dostępnymi w ramach modelu IaaS, dla klienta dostępny tutaj jest także system operacyjny,
+    czy inne oprogramowanie umożliwiające tworzenie własnych systemów informatycznych (silniki bazodanowe, narzędzia deweloperskie).
+    PaaS jest zaprojektowany w taki sposób, aby możliwe było wsparcie dla każdego elementu w łańcuchu tworzenia aplikacji internetowych:
+    ich budowania, testowania, wdrażania, zarządzania czy aktualizowania~\cite{azure-paas}.
+    \item Oprogramowanie jako serwis (\textit{SaaS - Software as a Service}) - rozszerzenie modelu PaaS, w którym finalny użytkownik
+    ma dostęp do tylko do konkretnego oprogramowania, wytworzonego przez dostawcę usługi.
+    Zazwyczaj z perspektywy usługodawcy wykorzystywany jest model PaaS, na którym uruchamiana jest tworzona przez niego usługa -
+    natomiast z perspektywy usługobiorcy na sama usługa będzie dostępna w modelu SaaS~\cite{azure-saas}.
+\end{itemize}
+
+W tej pracy skupiać się będziemy na tworzeniu usług, zazwyczaj na przygotowane wcześniej infrastruktury chmurowe - a więc na modelu PaaS.
+
+\section{Wirtualizacja, Konteneryzacja}\label{sec:wirtualizacja-konteneryzacja}
+
+Wirtualizacja i konteneryzacja to bardzo ważne pojęcia związane z wdrożeniem usług na środowiska produkcyjne, w tym także chmurowe.
+Oba charakteryzują się tym, że uruchamiany system, bądź jego część, nie jest uruchamiana bezpośrednio na fizycznej maszynie,
+a na jej specyficznym wycinku.
+Pozwala to na wydzielenie konkretnych zasobów dla konkretnej usługi, przez co różne usługi uruchomione na tej samej fizycznej maszynie
+nie konkurują między sobą o jej zasoby.
+\bigskip
+
+Wirtualizacja jest procesem, w którym z jednej fizycznej maszyny jest wydzielana część zasobów i przydzielana do konkretnego procesu
+(czy też w tym przypadku usługi, serwisu).
+Dla uruchamianej usługi nie różni się to od uruchomienia na fizycznej maszynie - a z perspektywy osoby wdrażającej możliwa jest
+szybka zmiana parametrów przypisanych do utworzonej maszyny wirtualnej, co w przypadku maszyn fizycznych nie byłoby takie proste.
+Dodatkowo tworzenie maszyn wirtualnych pozwala na izolację procesów na nich uruchomionych, przez co zredukowany jest wspomniany
+problem konkurencji o zasoby.
+\bigskip
+
+Konteneryzację można w uproszczony sposób przedstawić jako wirtualizację, która wymaga znacznie mniejszej liczby zasobów.
+Konteneryzacja zachowuje najważniejsze cechy maszyn wirtualnych (a więc skalowalność, przenośność i separację poszczególnych instancji),
+zyskując przy tym inną ważną cechę - współdzielą system operacyjny z hostem.
+Dzięki temu aplikacje uruchomione w kontenerach mogą komunikować się między sobą za pomocą specjalnie określonych kanałów wymiany informacji.
+
+\section{Docker}\label{sec:docker}
+
+\section{Kubernetes}\label{sec:kubernetes}
