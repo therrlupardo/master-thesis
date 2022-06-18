@@ -133,13 +133,13 @@ W Consulu rozróżniane są 2 poziomy komunikacji wykorzystujące protokół gos
 
 \subsection{Consul jako Service Mesh}\label{subsec:consul-jako-service-mesh}
 
-Consul, podobnie jak opisane w poprzednich rozdziałach Istio i Linkerd, składa się z 2 części: Control Plane i Data Plane.
-Elementy konsula opisane w poprzedniej sekcji, a więc Serwery i Klienci tworzą Control Plane.
-Z kolei po stronie Data Plane znajdują się bezpośrednio serwisy, oraz umieszczone obok nich Service Proxy (domyślnie jest to Envoy, opisany wcześniej w~\ref{subsec:envoy}).
-
-\begin{figure}[h]
+\begin{figure}[h!]
     \centering
-    \includegraphics[width=16cm]{assets/images/consul_service_mesh_architecture}
+    \includegraphics[width=14cm]{assets/images/consul_service_mesh_architecture}
     \caption{Schemat architektury Consul jako Service Mesh. Źródło: ~\cite{haproxy-docs}}
     \label{fig:consulServiceMeshArchitecture}
 \end{figure}
+
+Consul, podobnie jak opisane w poprzednich rozdziałach Istio i Linkerd, składa się z 2 części: Control Plane i Data Plane.
+Elementy konsula opisane w poprzedniej sekcji, a więc Serwery i Klienci tworzą Control Plane.
+Z kolei po stronie Data Plane znajdują się bezpośrednio serwisy, oraz umieszczone obok nich Service Proxy (domyślnie jest to Envoy, opisany wcześniej w~\ref{subsec:envoy}).

@@ -2,6 +2,7 @@
 
 W tym rozdziale omówione zostaną podstawowe pojęcia, zrozumienie których umożliwi lepsze zrozumienie konceptów przedstawionych w dalszych rozdziałach tej pracy.
 
+
 \section{Środowisko chmurowe}\label{sec:srodowisko-chmurowe}
 
 Środowisko chmurowe jest dostępnym na żądanie zbiorem zasobów komputerowych, najczęściej danych (lub miejsca do ich przechowywania)
@@ -29,7 +30,8 @@ Wyróżnia się kilka podstawowych modeli przetwarzania opartych na środowiskac
     natomiast z perspektywy usługobiorcy na sama usługa będzie dostępna w modelu SaaS~\cite{azure-saas}.
 \end{itemize}
 
-W tej pracy skupiać się będziemy na tworzeniu usług, zazwyczaj na przygotowane wcześniej infrastruktury chmurowe - a więc na modelu PaaS.
+W tej pracy skupiać się będziemy na tworzeniu usług, zazwyczaj na przygotowane wcześniej infrastruktury chmurowe - a więc na modelu PaaS .
+
 
 \section{Wirtualizacja, Konteneryzacja}\label{sec:wirtualizacja-konteneryzacja}
 
@@ -53,6 +55,108 @@ Konteneryzacja zachowuje najważniejsze cechy maszyn wirtualnych (a więc skalow
 zyskując przy tym inną ważną cechę - współdzielą system operacyjny z hostem.
 Dzięki temu aplikacje uruchomione w kontenerach mogą komunikować się między sobą za pomocą specjalnie określonych kanałów wymiany informacji.
 
+
 \section{Docker}\label{sec:docker}
 
+Docker jest otwarto-źródłowym narzędziem, którego zadaniem jest wsparcie procesów tworzenia, wdrażania i uruchamiania aplikacji.
+Jego architektura pozwala na szybkie przekształcenie środowiska deweloperskiego w produkcyjne, z jednoczesnym upewnieniem się,
+że gdziekolwiek zostanie on odpalony, będzie działać dokładnie w taki sam sposób.
+Opiera się on na wykorzystaniu opisanych wyżej kontenerów jako pudełek, w które może być zapakowana aplikacja bądź jej część~\cite{docker-docs}.
+\bigskip
+
+Wykorzystanie Dockera pozwala na znaczne uproszczenie procesu wdrożenia aplikacji na środowiska produkcyjne.
+Dzięki jego możliwościom wszystkie aplikacje mogą być traktowane w taki sam sposób - przez co proces ich wdrażania staje się znacznie uproszczony.
+Jak wcześniej wspomniano, każda aplikacja jest zamykana w osobnym kontenerze.
+Opis zawartości kontenera - a więc źródło kodu aplikacji, kroki opisujące w jaki sposób powinna być ona zbudowana i uruchomiona -
+jest opisywany typowo w pliku Dockerfile.
+Dzięki wykorzystaniu spójnego formatu utworzenie kontenerów staje się bardzo proste - a wraz z nim cały proces wdrożenia~\cite{docker-praktyczne-zastosowania}.
+\bigskip
+
+Architektura Dockera opiera się na wykorzystaniu architektury typu klient-serwer.
+Serwerem określany jest \textit{Daemon Dockera}, czyli proces zarządzający obiektami Dockera, takimi jak:
+\begin{itemize}
+    \item Obrazy - schematy określające instrukcję uruchomienia konkretnego kontenera.
+    Tego typu instrukcje są zapisywane we wspomnianym wcześniej Dockerfile
+    \item Kontenery - uruchomione instancje obrazów.
+    Z definicji kontenery są niezależne od siebie, jednak zależności można zwiększyć wykorzystując sieci i/lub wolumeny
+    \item Sieci - obiekty opisujące komunikację pomiędzy kontenerami uruchomionymi w ramach Dockera
+    \item Wolumeny - obiekty opisujące dane tworzone/zbierane przez kontenery
+\end{itemize}
+\bigskip
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=16cm]{assets/images/docker-architecture}
+    \caption{Schemat architektury Dockera. Źródło: ~\cite{docker-docs}}
+    \label{fig:dockerArchitecture}
+\end{figure}
+
+Klientem Dockera można określić dowolne narzędzie, które komunikuje się z \textit{deamonami} za pomocą API REST .
+Klient odgrywa rolę zleceniodawcy - przykładowo wskazując serwerowi kontener, który powinien być uruchomiony (czy też raczej wskazując obraz,
+na podstawie którego daemon powinien taki kontener stworzyć), a także w jaki sposób powinien on być dodatkowo skonfigurowany (sieci, wolumeny, wyeksportowane porty..)
+\bigskip
+
+Kolejnym ważnym elementem Dockera jest \textbf{rejestr}.
+Jest to swego rodzaju baza danych, pozwalająca na przechowywanie gotowych obrazów Dockera.
+Dzięki jego obecności możliwe jest proste uruchomienie większości znanych narzędzi (wystarczy wskazać daemonowi odpowiedni adres obrazu w rejestrze).
+Dostępny jest publiczny rejestr Dockera - Docker Hub, jednak w środowiskach produkcyjnych popularne jest także tworzenie prywatnych rejestrów.
+
+
 \section{Kubernetes}\label{sec:kubernetes}
+
+Kubernetes jest otwarto-źródłowym orkiestratorem służącym do uruchomienia skonteneryzowanych aplikacji.
+Jest to jedna z najpopularniejszych, jeśli nie najpopularniejsza, platform pozwalających na uruchomienie rozproszonych systemów
+opartych na wykorzystaniu architektury chmurowej~\cite{kubernetes-up-and-running}.
+Zadaniem Kubernetesa jest zapewnienie automatycznego wdrażania, skalowania i opcjonalnie zarządzania przepływem danych przez klaster.
+\bigskip
+
+Jedną z podstawowych funkcjonalności, które zapewnia Kubernetes, jest możliwość automatycznej detekcji nowych serwisów oraz
+odpowiednie rozkładanie ruchu sieciowego pomiędzy różne ich instancje.
+Oznacza to, że dzięki Kubernetesowi klient systemu nie musi wiedzieć w jaki sposób uruchomione są usługi, z których chce skorzystać.
+Jest to szczególnie istotne w dynamicznych systemach, w których liczba instancji konkretnego serwisu ulega częstym zmianom,
+przykładowo w odpowiedzi na zwiększające lub zmniejszające się zapotrzebowanie na daną usługę.
+Klient usługi nie musi mieć świadomości, że dana usługa jest uruchomiona w wielu egzemplarzach - za skierowanie ruchu do odpowiedniej instancji
+będzie odpowiedzialny sam Kubernetes.
+\bigskip
+
+Kubernetes w znaczy sposób upraszcza też wdrażanie systemów oraz zarządzanie ich stanem po wdrożeniu.
+Utworzenie odpowiednich plików konfiguracyjnych pozwala na wskazanie platformie, jaki jest oczekiwany stan systemu -
+a po stronie platformy zaczną działać odpowiednie mechanizmy, które dany stan będą próbowały utrzymać.
+Oznacza to, że przykładowo w sytuacji, w której jeden z podów z bliżej nieokreślonego powodu przestanie odpowiadać, to Kubernetes
+samoistnie uruchomi kolejną jego instancję.
+W analogiczny sposób można zlecać wdrożenie nowych wersji aplikacji, czy też usuwać je z klastra.
+\bigskip
+
+Architektonicznie, Kubernetes składa się z zestawu maszyn fizycznych, zwanych węzłami, na których rozmieszczone są pody -
+składowe części aplikacji, zazwyczaj składające się z jednego lub więcej kontenerów aplikacyjnych.
+Za zarządzanie działaniem całego klastra odpowiedzialna jest warstwa sterująca.
+Rozłożenie klastra na wiele maszyn ma na celu zwiększenie niezawodności i odporności na awarie uruchomionych na nim systemów~\cite{kubernetes-docs}.
+\bigskip
+
+Warstwa sterująca w Kubernetesie skłąda się z poniższych elementów:
+\begin{itemize}
+    \item kube-apiserver - element warstwy sterującej, odpowiedzialny za wyeksportowanie API służącego do zarządzania klastrem
+    \item etcd - baza danych typu klucz-wartość, w której przechowywane są dane powiązane z klastrem Kubernetes.
+    Z definicji zapewnia elementy CA z teorii CAP (a więc spójność i dostępność, kosztem odporności na partycjonowanie).
+    \item kube scheduler - narzędzie odpowiedzialne za zarządzanie stanem i ilością podów, w tym rozłożeniem ich na konkretne węzły
+    \item kube-controller-manager - element warstwy sterującej odpowiedzialny za obserwację i zarządzanie stanem obiektów wchodzących
+    w skład klastra (węzłów, jobów, endpointów, serwisów i tokenów)
+    \item cloud-controller-manager - element odpowiedzialny za połączenie klastra Kubernetes z operatorem usług chmurowych i odpowiednie rozdzielenie
+    obiektów Kubernetesa na zasoby dostarczane przez tego dostawcę.
+\end{itemize}
+\bigskip
+
+Węzły wchodzące w skład klastra Kubernetes składają się z:
+\begin{itemize}
+    \item kubelet - agent uruchomiony wewnątrz każdego poda, odpowiedzialny za uruchomienie kontenerów w jego wnętrzu
+    \item kube-proxy - element uruchomiony wewnątrz każdego poda, odpowiedzialny za zapewnienie komunikacji między wnętrzem poda a światem zewnętrznym
+    \item container-runtime - oprogramowanie odpowiedzialne za uruchomienie kontenerów
+\end{itemize}
+\bigskip
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=16cm]{assets/images/components-of-kubernetes}
+    \caption{Komponenty wchodzące w skład Kubernetesa. Źródło: ~\cite{kubernetes-docs}}
+    \label{fig:componentsOfKubernetes}
+\end{figure}
