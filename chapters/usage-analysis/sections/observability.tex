@@ -5,10 +5,86 @@ Service Mesh zarówno jako narzędzie monitorujące, jak i takie, które zbiera 
 \bigskip
 
 \subsection{Czym jest obserwowalność? Na jakiej podstawie będzie wystawiona ocena?}\label{subsec:observability-definition}
+
+Pierwszą z zasad ORASTAR - czyli zbioru cech, które powinien spełniać dobry Service Mesh - jest \textbf{obserwowalność}.
+Jest to cecha określająca przystosowanie czegoś, w tym przypadku serwisu, do umożliwienia komuś obserwacji swojego wewnętrznego stanu.
+W przypadku systemów komputerowych, zazwyczaj sprowadza się to do udostępnienia szeregu metryk oraz logów z systemu w formie
+zrozumiałej dla odbiorcy - oraz umożliwienie mu ich analizy.
+\bigskip
+
+W przypadku Service Mesh zazwyczaj rozważamy zbiór komunikujących się ze sobą serwisów, często liczonych w dziesiątkach, jeśli nie setkach instancji.
+W przypadku takiego procesu, stan serwisów jest bardzo istotny - przykładowo w razie awarii jednego z serwisów, operator powinien zostać o tym poinformowany,
+wraz z dodatkową informacją o przyczynach błędu.
+System poza udzieleniem informacji powinien także w jakiś sposób zareagować na tego typu usterkę - jednak za tą część odpowiedzialna jest
+zasada \textit{Resiliency}, która zostanie opisana w jednej z następnych sekcji.
+\bigskip
+
+Stan serwisu nie ogranicza się jednak do opcji \textit{poprawnie} i \textit{niepoprawnie} działający.
+Obserwowalność serwisu pozwala na weryfikację nie tyle czy on działa, ale także \textit{jak dobrze} działa.
+W tym celu zazwyczaj wykorzystywane są różnego rodzaju metryki, takie jak między innymi:
+\begin{itemize}
+    \item Przepustowość - ilość żądań, które system jest w stanie przetworzyć w określonym czasie.
+    Przykładowo obserwacja tej metryki może pozwolić na stwierdzenie, czy ilość instancji jest wystarczająca do obsłużenia
+    wszystkich użytkowników, którzy w danym momencie chcą skorzystać z systemu.
+    \item Opóźnienie - jest to czas upływający między złożeniem żądania, a jego faktycznym przetworzeniem.
+    Zwiększone opóźnienie może wynikać na przykład z liczby oczekujących żądań przekraczającej możliwości przetwarzania systemu.
+    \item Błędy - metryka określająca ilość błędów pojawiających się w serwisie
+    \item Nasycenie - metryka określająca poziom przepełnienia zasobów systemu (pamięci operacyjnej, przestrzeni dyskowej).
+\end{itemize}
+
+Wykorzystanie metryk pozwala na dokładne określenie stanu w jakim znajduje się serwis i potencjalne podjęcie decyzji,
+które mogą wspomóc działanie serwisu i/lub funkcjonalności, którą on zapewnia.
+\bigskip
+
+Ważnym elementem określającym stan serwisów w czasie są logi oraz ślady (ang. \textit{trace}).
+Logi pozwalają na określenie jakie zdarzenia wystąpiły w danej instancji serwisu.
+Ślady z kolei pozwalają na przeanalizowanie ścieżki, jaka została wykonana przez żądanie w systemie.
+Oba elementy pozwalają na analizę zachowania systemu - co jest przydatne szczególnie przy poszukiwaniu przyczyn błędów oraz analizie wydajności systemu.
+W celu uproszczenia analizy, logi z różnych systemów mogą być łączone (dzięki czemu możliwa jest analiza zdarzeń występujących w systemie jako całości),
+natomiast ślady mogą być przedstawione w sposób graficzny, przykładowo jako ścieżka w grafie, w którym węzłami są serwisy, a gałęziami są połączenia między nimi.
+\bigskip
+
+\textcolor{red}{Dopisać sposób oceny}
+
 \subsection{Zapewnienie obserwowalności w ISTIO}\label{subsec:observability-istio}
+
+Obserwowalność w Istio jest utworzona przez 3 główne elementy:
+\begin{itemize}
+    \item Metryki - pozwalające na obserwację serwisów wchodzących w skład mesha, ale także jego samego.
+    Wyróżnia się 3 rodzaje metryk:
+    \begin{itemize}
+        \item Metryki na poziomie Service Proxy - metryki zbierane przez Service Proxy, związane z ruchem sieciowym
+        przez nie przechodzącym, ale także z samą instancją Proxy.
+        Konfiguracja Envoy pozwala operatorowi na zdecydowanie, które z szerokiej gamy metryk zbieranych przez proxy
+        powinny być generowane - domyślnie większość z nich jest wyłączona, żeby uniknąć nadmiernego zużycia zasobów.
+        \item Metryki na poziomie serwisu - Istio pozwala na generowanie zbioru metryk umożliwiających obserwację komunikacji między serwisami.
+        Metryki te określane są mianem \textit{złotych sygnałów} - a są to opóźnienie, ruch sieciowy, błędy oraz nasycenie.
+        Domyślnie, metryki te są eksportowane do powiązanej z Istio instancji Prometheusa.
+        Sam fakt generowania tych danych jest jednak opcjonalny - operator ma możliwość dokładnego skonfigurowania, które z nich powinny być generowane.
+        \item Metryki Control Plane - metryki pozwalające na obserwację działania samego Istio.
+    \end{itemize}
+    \item Rozproszone ślady - są to zbiór informacji, pozwalający na prześledzenie ścieżki, którą przebyło żądanie wewnątrz Service Mesh.
+    Odpowiednia analiza śladów może pozwolić operatorom na analizę zależności między serwisami, a także zlokalizowanie potencjalnych wąskich gardeł w komunikacji między nimi.
+    Za zbieranie danych powiązanych ze śladami odpowiedzialne są Service Proxy, które automatycznie generują odpowiednie dane po otrzymaniu dowolnego żądania.
+    Istio jest bezpośrednio odpowiedzialne tylko za zbieranie danych - za ich prezentację dla użytkownika odpowiedzialne muszą być zewnętrzne narzędzia,
+    takie jak na przykład Jaeger czy Zipkin - dla których jednak istnieje wsparcie ze strony Istio.
+    \item Logi dostępu - jest to zbiór danych, pozwalający na określenie kto i kiedy chciał uzyskać dostęp do konkretnego zasobu czy serwisu.
+\end{itemize}
+\bigskip
+
+Pod względem implementacji zasady Obserwowalności, Istio sprawdza się bardzo dobrze.
+Dużym atutem jest fakt, iż znaczna część narzędzi wspierających przetwarzanie danych powiązanych z obserwowalnością jest wbudowana w Istio.
+Do takich narzędzi należą między innymi Prometheus oraz Grafana.
+Ponadto Istio jest kompatybilne z wieloma serwisami pozwalającymi na analizę rozproszonych śladów (Jaeger, Zipkin, Solarwinds..).
+
 \subsection{Zapewnienie obserwowalności w Linkerd}\label{subsec:observability-linkerd}
+
+
+
 \subsection{Zapewnienie obserwowalności w Consul}\label{subsec:observability-consul}
+
 \subsection{Zapewnienie obserwowalności w Traefik}\label{subsec:observability-traefik}
+
 \subsection{Podsumowanie zapewnienia obserwowalności w różnych implementacjach Service Mesh}\label{subsec:observability-summary}
 
 Można się oprzeć na przykładach:
