@@ -1,10 +1,6 @@
 \section{Observability}\label{sec:observability}
 
-\textcolor{red}{Rozdział opisujący możliwość wykorzystania Service Mesh jako narzędzia do monitorowania aplikacji uruchomionych w środowisku Kubernetes.
-Service Mesh zarówno jako narzędzie monitorujące, jak i takie, które zbiera dane i przekazuje je do przetworzenia w innej aplikacji/rozwiązaniu.}
-\bigskip
-
-\subsection{Czym jest obserwowalność? Na jakiej podstawie będzie wystawiona ocena?}\label{subsec:observability-definition}
+\subsection{Czym jest obserwowalność?}\label{subsec:observability-definition}
 
 Pierwszą z zasad ORASTAR - czyli zbioru cech, które powinien spełniać dobry Service Mesh - jest \textbf{obserwowalność}.
 Jest to cecha określająca przystosowanie czegoś, w tym przypadku serwisu, do umożliwienia komuś obserwacji swojego wewnętrznego stanu.
@@ -76,17 +72,75 @@ Pod względem implementacji zasady Obserwowalności, Istio sprawdza się bardzo 
 Dużym atutem jest fakt, iż znaczna część narzędzi wspierających przetwarzanie danych powiązanych z obserwowalnością jest wbudowana w Istio.
 Do takich narzędzi należą między innymi Prometheus oraz Grafana.
 Ponadto Istio jest kompatybilne z wieloma serwisami pozwalającymi na analizę rozproszonych śladów (Jaeger, Zipkin, Solarwinds..).
+Trzeba jednak zwrócić uwagę, iż obsługa rozproszonych śladów wymusza wprowadzenie zmian bezpośrednio w kodzie serwisów (wymuszenie propagacji odpowiednich nagłówków żądania)
 
 \subsection{Zapewnienie obserwowalności w Linkerd}\label{subsec:observability-linkerd}
 
+Linkerd w swojej domyślnej postaci posiada bardzo ograniczoną ilość funkcjonalności - domyślnie włączone są tylko te opcje,
+które są faktycznie potrzebne do zapewnienia minimum wymaganej funkcjonalności.
+Elementy odpowiadające za zapewnienie obserwowalności w Linkerd nie należą do wyjątków.
+Włączenie tej funkcjonalności ogranicza się jednak do zainstalowania jednego rozszerzenia - \textit{Viz}.
+Bez wymogu żadnej dodatkowej konfiguracji ze strony programisty, Viz pozwoli na zbieranie takich danych jak między innymi:
+\begin{itemize}
+    \item \textit{Złote metryki}
+    \item Metryki powiązane bezpośrednio z TCP (jak ilość przesyłanych bajtów)
+    \item Metryki dedykowane dla każdej ścieżki routingu (wymaga dodatkowej konfiguracji)
+\end{itemize}
+Ponadto Viz zapewnia także narzędzia budujące grafy topologii sieci wewnątrz mesha oraz pozwala na testowanie żądań w czasie rzeczywistym.
+\bigskip
 
+Dostęp do zbieranych metryk można uzyskać za pomocą CLI, ale także w wersji wizualnej za pośrednictwem dashboardu Linkerd
+czy też wbudowanej Grafany.
+Wraz z rozszerzeniem Viz do Linkerd instalowana jest także instancja Prometheusa - a więc dostęp do metryk można uzyskać także
+poprzez to narzędzie.
+\bigskip
+
+Trzeba jednak zwrócić uwagę, że Viz jest narzędziem pozwalającym na analizę bieżących wydarzeń w systemie - obecna konfiguracja
+pozwala na zapisywanie danych tylko przez 6 godzin.
+Jeśli wymagane jest przechowywanie ich przez dłuższy czas (przykładowo w celu analizy wydajności systemu w czasie), konieczne
+będzie wyeksportowanie danych do zewnętrznego narzędzia.
+\bigskip
+
+Śledzenie żądań w Linkerd wymaga instalacji kolejnego pluginu, ale także wprowadzenia modyfikacji bezpośrednio do kodu serwisu.
+Jest to wymuszone faktem, iż Linkerd do tworzenia wizualizacji rozproszonego śledzenia żądań wykorzystuje specjalne nagłówki w żądaniach,
+więc serwis musi je w odpowiedni sposób prepagować dalej.
+Linkerd pozwala na wykorzystanie dowolnego narzędzia związanego ze zbieraniem rozproszonych śladów - o ile wpiera ono OpenTelemetry.
 
 \subsection{Zapewnienie obserwowalności w Consul}\label{subsec:observability-consul}
+
+Consul, podobnie jak omówione wcześniej implementacje, opiera się na integracji mesha z Prometheusem.
+W tym przypadku źródła metryk dzieli się na cztery części:
+\begin{itemize}
+    \item Metryki powiązane z serwisami
+    \item Metryki powiązane z Sidecar Proxy
+    \item Metryki powiązane z agentami Consula
+    \item Metryki pochodzące z Ingress, Terminating i Mesh Gateway
+\end{itemize}
+\bigskip
+
+Zbieranie metryk w Prometheusie opiera się na odpytywaniu kolejno każdego poda uruchomionego w Kubernetesie o jego aktualny stan.
+W związku z tym każdy z podów musi wystawiać odpowiedni endpoint - zawsze jeden dla każdego poda.
+Ze względu na to, iż w ramach jednego poda uruchomione są 2 kontenery (serwis oraz odpowiadające mu Sidecar proxy) konieczne jest zapewnienie mechanizmu
+łączenia metryk z obu źródeł.
+Domyślna konfiguracja Consula pozwala na wykonanie takiej operacji bez konieczności wykonywania dodatkowych operacji przez operatora lub programistę.
+Warto jednak zauważyć, że w przypadku braku konieczności zbierania metryk z obu źródeł, może ona zostać wyłączona.
+\bigskip
+
+Wizualizacja metryk w Consulu opiera się na wykorzystaniu interfejsu użytkownika dostarczanego przez Consul.
+Domyślnie pozwala on na wyświetlenie topologii sieci występującej w meshu.
+Jak zauważają jednak twórcy narzędzia w swojej dokumentacji~\cite{consul-docs}, ten interfejs ma pozwalać jedynie na szybki przegląd
+aktualnego stanu serwisów i połączeń między nimi - w celu uzyskania bardziej szczegółowych informacji należy korzystać bezpośrednio z Prometheusa/Grafany.
+Należy jednak zauważyć, że poprzez zapewnienie odpowiedniej konfiguracji możliwe jest częściowe personalizowanie UI, dzięki czemu poza
+topologią wyświetlone zostaną także podstawowe metryki dla danego serwisu / połączenia.
+\bigskip
+
+Zbieranie rozproszonych śladów w Consulu, podobnie jak w Istio i Linkerd, wymaga wprowadzenia minimalnych zmian w kodzie źródłowym serwisu (propagacja nagłówków żądania).
+Consul wspiera szeroki zbiór narzędzi związanych ze zbieraniem śladów, między innymi z Jaeger, Datadog, Zipkin czy Honeycomb.
 
 \subsection{Zapewnienie obserwowalności w Traefik}\label{subsec:observability-traefik}
 
 \subsection{Podsumowanie zapewnienia obserwowalności w różnych implementacjach Service Mesh}\label{subsec:observability-summary}
 
-Można się oprzeć na przykładach:
-\input{chapters/slr/sections/harmonia.tex}
-\input{chapters/slr/sections/visualizing-cloud-native-al-x-applications.tex}
+%Można się oprzeć na przykładach:
+%\input{chapters/slr/sections/harmonia.tex}
+%\input{chapters/slr/sections/visualizing-cloud-native-al-x-applications.tex}
