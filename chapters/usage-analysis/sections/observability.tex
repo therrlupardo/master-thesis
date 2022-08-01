@@ -139,7 +139,89 @@ Consul wspiera szeroki zbiór narzędzi związanych ze zbieraniem śladów, mię
 
 \subsection{Zapewnienie obserwowalności w Traefik}\label{subsec:observability-traefik}
 
+W przypadku Traefika za zbieranie danych telemetrycznych odpowiedzialne są Traefik Proxy, które zbierają dane o przechodzących przez nie
+żądaniach, po czym cyklicznie przesyłają je do Traefik Pilot (domyślnie ta operacja jest wykonywana co 5 minut).
+Metryki zbierane przez Traefik można podzielić na 4 grupy:
+\begin{itemize}
+    \item Metryki globalne - związane ze zmianami konfiguracji mesha oraz wygasaniem certyfikatów TLS
+    \item Metryki typu EntryPoint - określające liczbę żądań przychodzących do systemu, czas ich trwania oraz liczbę aktywnych połączeń z systemem
+    \item Metryki routera - podobnie jak wyżej, jednak zamiast z punktu wejściowego metryki są zbierane z instancji routera
+    \item Metryki serwisu - jak w dwóch powyższych, tylko dotyczące żądań przetworzonych przez konkretną instancję serwisu.
+    Ponadto serwis zbiera także informacje o ilości ponowionych żądań oraz binarnie określonym stanie serwisu (działa lub nie działa)
+\end{itemize}
+Traefik jest zintegrowany z szeregiem narzędzi służacych do przetwarzania metryk: Datadog, InfluxDB (także w 2 wersji), Prometheus czy StatsD~.
+
+\bigskip
+
+Traefik pozwala także na grupowanie logów z systemu.
+Wśród tych informacji można znaleźć przede wszystkim wiedzę związaną ze zdarzeniami, które wystąpiły w samym Traefiku -
+nie są zbierane ani łączone logi bezpośrednio z serwisów.
+Zbierane są jednak logi dostępu do systemu, dzięki czemu możliwe jest określenie kto miał dostęp do systemu, kiedy i w jakim celu.
+\bigskip
+
+Zbieranie rozproszonych śladów w Traefiku opiera sie o wykorzystaniu standardu OpenTracing.
+Domyślnie zainstalowana jest instancja Jaegera, jednak możliwe jest skorzystanie także z Zipkina, Datadoga, Instany, Haystacka oraz Elastica.
+Warto zauważyć, że w przeciwieństwie do pozostałych implementacji, Traefik nie wymusza wprowadzania modyfikacji w kodzie źródłowym serwisu,
+aby uzyskać funkcjonalność zbierania rozproszonych śladów.
+\bigskip
+
 \subsection{Podsumowanie zapewnienia obserwowalności w różnych implementacjach Service Mesh}\label{subsec:observability-summary}
+
+Obserwowalność jest funkcjonalnością dostępną dla każdej z opisywanych wyżej implementacji Service Mesh.
+Każda z nich pozwala na zbieranie metryk - niekoniecznie takich samych, jednak dla każdej z nich dostępne są tak zwane \textit{Złote sygnały}
+(opóźnienie, przepustowość, liczba występujących błędów oraz nasycenie) oraz ich wizualizację.
+\bigskip
+
+W przypadku zbierania logów żadna z implementacji nie pozwala domyślnie na zbieranie logów bezpośrednio z serwisów -
+konieczne do tego jest ręczne połączenie zewnętrznych narzędzi, takich jak na przykład Elastic Stack.
+Popularne jest jednak zbieranie logów dostępu do systemu jako całości - a więc informacji kto próbuje skorzystać z dostępnego zasobu,
+kiedy oraz do jakiego zasobu (jest to funkcjonalność niedostępna jedynie dla Linkerd).
+\bigskip
+
+Zbieranie rozproszonych śladów jest kolejną atrakcyjną funkcjonalnością, która wspiera programistów w analizowaniu potencjalnych
+wąskich gardeł w systemach, czy też po prostu w znajdowaniu błędów w rozproszonych systemach.
+W większości opisywanych implementacji jest to jednak funkcjonalność, której wykorzystanie wymaga wprowadzenia ręcznych modyfikacji
+do kodu źródłowego aplikacji - opierającej się na wymuszeniu propagacji odpowiednich nagłówków, pozwalających na identyfikację żądania
+we wspieranych narzędziach.
+Wyjątkiem od tej reguły jest Traefik.
+\bigskip
+
+Podsumowując, pod względem spełniania zasady Obserwowalności najlepszą implementacją wydaje się być Traefik.
+W porównaniu do innych implementacji charakteryzuje się szeroką gamą kompatybilnych narzędzi wspierających zbieranie metryk czy rozproszonych śladów.
+Jego domyślna konfiguracja pozwala też na skorzystanie z większości funkcjonalności - a te brakujące są dokładnie opisane w dokumentacji.
+Najważniejszym jednak wyróżnikiem jest brak konieczności modyfikowania kodu źródłowego serwisów w celu umożliwienia zbierania danych
+powiązanych z rozproszonym śladem żądania.
+\bigskip
+
+Z pozostałych implementacji na wyróżnienie zasługuje Istio - ze względu na to, iż znaczna większość opisywanych funkcjonalności jest dostępna
+od razu po domyślnej instalacji mesha - wymaga jedynie określenia odpowiednich parametrów w jego konfiguracji.
+Zapewnienie obserwowalności w Linkerd wymusza na operatorze instalację szzeregu dodatkowych pluginów.
+Po ich instalacji dostępna jest szeroka gama funkcjonalności związanych z metrykami.
+Consul z kolei nie wydaje się wyróżniać w żadnym z analizowanych aspektów
+- jedynym zauważalnym szczegółem jest brak zintegrowanego Prometheusa dla rozwiązań produkcyjnych (co wymusza jego ręczną instalację).
+\bigskip
+
+W celu finalnego porównania implementacji, zostaną im przydzielone następujące oceny:
+
+\begin{table}[h]
+    \centering
+    \begin{tabular}{|c|c|c|}
+        \hline
+        Lp. & Implementacja & Ocena \\
+        \hline
+        1. & Treafik & 3 \\
+        \hline
+        2. & Istio & 2 \\
+        \hline
+        3. & Linkerd & 1 \\
+        \hline
+        4. & Consul & 0 \\
+        \hline
+    \end{tabular}
+    \caption{Oceny omawianych implementacji Service Mesh względem spełniania zasady obserwowalności}
+    \label{tab:observability-score-table}
+\end{table}
+
 
 %Można się oprzeć na przykładach:
 %\input{chapters/slr/sections/harmonia.tex}

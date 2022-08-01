@@ -9,7 +9,10 @@ Można też dorzucić coś o przykładach z literatury (na zasadzie że np Istio
 
 W każdej z sekcji w ramach tego rozdziału zostanie dokładniej omówiona dana zasada należąca do zbioru ORASTAR oraz
 dla każdej z implementacji omówionych w rozdziale~\ref{ch:implementacje-service-mesh} przedstawione zostaną elementy odpowiedzialne za obsługę danej funkcjonalności (o ile została zaimplementowana).
-
+Finalnie, dla każdej z implementacji przyznana zostanie ocena w skali od 0 do 3, określająca stopień spełnienia danej zasady przez daną implementację
+(większa ocena oznacza większe spełnienie danej zasady).
+Następnie oceny zostaną podsumowane, i na ich podstawie wybrana zostanie implementacja zapewniająca największe wsparcie dla procesu
+wdrażania usług w środowiskach chmurowych.
 
 
 \input{chapters/usage-analysis/sections/observability}
@@ -32,7 +35,7 @@ względem spełniania zasad ORASTAR:
         \hline
         & Istio & Linkerd & Consul & Traefik \\
         \hline
-        Observability                                & 0     & 0       & 0      & 0     \\
+        Observability                                & 2     & 3       & 0      & 1     \\
         \hline
         Routing                                      & 0     & 0       & 0      & 0      \\
         \hline
@@ -51,7 +54,7 @@ względem spełniania zasad ORASTAR:
         \hline
     \end{tabular}
     \caption{Podsumowanie ocen różnych implementacji Service Mesh wzgledem zasad ORASTAR}
-    \label{tab:1}
+    \label{tab:orastar-summary-table}
 \end{table}
 
-Można z tego wyciągnąć wniosek, że ...
+Można z tego wyciągnąć wniosek, że ..
