@@ -1,9 +1,43 @@
 \section{Separation of duties}
 \label{sec:separation-of-duties}
 
-\subsection{Czym jest równy podział obowiązków? Na jakiej podstawie będzie wystawiona ocena?}\label{subsec:separation-of-duties-definition}
-\subsection{Zapewnienie równego podziału obowiązków w ISTIO}\label{subsec:separation-of-duties-istio}
-\subsection{Zapewnienie równego podziału obowiązków w Linkerd}\label{subsec:separation-of-duties-linkerd}
-\subsection{Zapewnienie równego podziału obowiązków w Consul}\label{subsec:separation-of-duties-consul}
-\subsection{Zapewnienie równego podziału obowiązków w Traefik}\label{subsec:separation-of-duties-traefik}
-\subsection{Podsumowanie zapewnienia równego podziału obowiązków w różnych implementacjach Service Mesh}\label{subsec:separation-of-duties-summary}
+%\subsection{Czym jest równy podział obowiązków?}\label{subsec:separation-of-duties-definition}
+
+Ta zasada z modelu ORASTAR odpowiada za ustalenie jawnego podziału obowiązków między programistę a operatora.
+W klasycznym modelu wytwarzania i wdrażania aplikacji w systemach chmurowych te role bardzo często się przeplatają
+Przykładowo w celu ustalenia metody autoryzacji dla wszystkich serwisów, operator konfiguruje globalny serwis
+autoryzujący żądania, a programista wprowadza w kodzie źródłowym odpowiednie wpisy, pozwalające na
+skomunikowanie się z wyżej wspomnianym serwisem i przeprowadzenie autoryzacji użytkownika.
+\bigskip
+
+Jednym z najważniejszych celów ustalanych przez service mesh jest zapewnienie jasnego podziału między tymi dwiema rolami.
+Programiści powinni mieć możliwość skupienia się na rozwijaniu funkcjonalności systemu w kontekście biznesowym.
+Operatorzy powinni zajmować się wyłącznie szeroko rozumianą infrastrukturą rozwiązania, jego konfiguracją
+i zapewnieniu w jego ramach funkcjonalności takich jak bezpieczeństwo, obserwowalność czy nakładanie odpowiednich
+polityk na żądania przychodzące i wychodzące z systemu.
+Sytuacje, w których wprowadzenie modyfikacji do systemu wymaga pracy przedstawicieli obu grup powinno być
+zredukowane do minimum - a najlepiej nie występować w ogóle.
+\bigskip
+
+Z założenia wprowadzenie dowolnej implementacji service mesh ustanawia wskazany podział obowiązków.
+Oczywiście trzeba tutaj rozważyć nakład pracy potrzebny do doprowadzenia istniejących serwisów do stanu,
+w którym wybrana implementacja service mesh będzie funkcjonować w poprawny sposób, a co za tym idzie
+umożliwi jasny podział obowiązków.
+\bigskip
+
+Występują jednak sytuacje, w których zapewnienie danej funkcjonalności przez service mesh wymusi
+wprowadzenie zmian w kodzie źródłowym serwisu.
+Może to być na przykład zapewnienie śledzenia rozproszonego śladu żądań, opierające się w większości
+przypadków na umieszczeniu w nagłówkach żądania odpowiednich wpisów - po stronie serwisu konieczne
+będzie dodanie mechanizmów odpowiedzialnych za ich propagację do kolejnych żądań i/lub odpowiedzi.
+\bigskip
+
+Zapewnienie podziału obowiązków między programistę i operatora jest na tyle kluczowym elementem service mesh,
+że nie ma żadnych różnic pomiędzy różnymi jego implementacjami.
+Z tego też powodu dla każdej z nich zostanie wystawiona dokładnie taka sama ocena - 0.
+
+%\subsection{Zapewnienie równego podziału obowiązków w ISTIO}\label{subsec:separation-of-duties-istio}
+%\subsection{Zapewnienie równego podziału obowiązków w Linkerd}\label{subsec:separation-of-duties-linkerd}
+%\subsection{Zapewnienie równego podziału obowiązków w Consul}\label{subsec:separation-of-duties-consul}
+%\subsection{Zapewnienie równego podziału obowiązków w Traefik}\label{subsec:separation-of-duties-traefik}
+%\subsection{Podsumowanie zapewnienia równego podziału obowiązków w różnych implementacjach Service Mesh}\label{subsec:separation-of-duties-summary}
