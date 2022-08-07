@@ -160,7 +160,76 @@ o tę właśnie implementację service mesh.
 Trzeba jednak zauważyć, że brakuje możliwości symulacji zwiększonego ruchu sieciowego czy też występowania błędów w sieci.
 
 \subsection{Zapewnienie routingu w Traefik}\label{subsec:routing-traefik}
+
+Traefik Mesh, analogicznie jak Linkerd, jest kompatybilny z SMI - z tą różnicą, iż Traefik obsługuje to
+wsparcie domyślnie, bez konieczności instalacji dodatkowych pluginów.
+W związku z tym jedynym wymogiem koniecznym do osiągnięcia \textit{traffic split} czy \textit{traffic shift} jest ustawienie
+odpowiedniej konfiguracji.
+\bigskip
+
+Treafik może być także wdrożony jako nakładka na Kubernetesowy Ingress Controller - dzięki temu możliwa
+jest częściowa konfiguracja ruchu przychodzącego do systemu.
+Nie wspiera on jednak bramy wyjściowej z systemu, co ogranicza możliwość konfiguracji routingu dla połączeń wychodzących z systemu.
+\bigskip
+
+Mechanizm \textit{circuit breaking} w Treafiku jest domyślnie wyłączony, jego uruchomienie wymaga
+jednak minimalnych zmian w konfiguracji mesha.
+Dla każdego serwisu tworzona jest osobna instancja \textit{circuit breakera} - która dba o jego stan.
+Sam breaker może przyjąć 3 stany:
+\begin{itemize}
+    \item Closed - gdy serwis działa w normalny sposób
+    \item Open - gdy serwis nie działa i breaker przejmuje nad nim kontrolę
+    \item Recovering - gdy breaker próbuje wznowić działanie serwisu, poprzez wysyłanie żądań i sprawdzanie,
+    czy serwis odpowiada w poprawny sposób.
+\end{itemize}
+\bigskip
+
+Treafik Mesh wydaje się mieć relatywnie ubogą ilość funkcjonalności związaną z zarządzaniem ruchem sieciowym.
+\textit{Traffic split}, \textit{traffic shift} oraz \textit{circuit break} wydają się być na wysokim poziomie,
+jednak brak konfiguracji dla ruchu wychodzącego z systemu czy brak mechanizmów \textit{fault/latency injection}
+znacznie obniżają ocenę implementacji względem spełniania zasady routingu.
+
 \subsection{Podsumowanie zapewnienia routingu w różnych implementacjach Service Mesh}\label{subsec:routing-summary}
+
+Zarządzanie ruchem sieciowym w service mesh jest jednym z podstawowych aspektów, na który patrzą operatorzy
+i programiści przed podjęciem decyzji o skorzystaniu z service mesh czy też później o wyborze konkretnej jego implementacji.
+W każdym z opisywanych przykładów można bez większych problemów skonfigurować \textit{traffic split} czy \textit{traffic shift}.
+Pozostałe jednak funkcjonalności są dostępne tylko w części implementacji - stąd na decyzję o wyborze konkretnej
+z nich musi wpłynąć faktyczne zapotrzebowanie.
+Wyjątkiem od tej sytuacji byłby wybór Istio - które pozwala na skorzystanie ze wszystkich analizowanych elementów
+konfiguracyjnych zarządzania ruchem sieciowym.
+\bigskip
+
+\textit{Traffic split} i \textif{traffic shift} są dostępne dla wszystkich implementacji.
+Różnice polegają jedynie na sposobie konfiguracji każdego z nich.
+W Linkerd \textit{traffic shift} nie jest dostępne domyślnie - wymaga instalacji dodatkowego rozszerzenia.
+\bigskip
+
+Kontrola nad ruchem przychodzącym i wychodzącym wyróżnia się najbardziej w Consulu - w którym do dyspozycji
+są brama wejściowa i wyjściowa z systemu, ale także brama typu Mesh Gateway, pozwalająca w uproszczony sposób łączyć
+różne klastry działające w oparciu o Consul.
+W przypadku Treafika funkcjonuje tylko brama wejściowa, a w Linkerd nie istnieje domyślnie żadna z bram
+(należy je ręcznie zainstalować, co wykracza poza zakres analizy).
+\bigskip
+
+\textit{Circuit breaking} wyróżnia się w Traefiku - ze względu na uwzględnienie funkcjonalności
+ustawicznego sprawdzania, czy serwis wrócił do sprawności.
+W Consulu implementacja tej funkcjonalności wymaga wprowadzenia dodatkowej konfiguracji do Envoya.
+\bigskip
+
+\textit{Fault injection} i \textit{Latency injection} jako para są dostępne jedynie w Istio.
+Samo \textit{fault injection} jest dostępne także w Linkerd.
+Consul oraz Treafik nie wspierają żadnego z nich.
+\bigskip
+
+Finalnie, na wyróżnienie w kategorii zarządzania ruchem sieciowym zdecydowanie zasługuje Istio - ze względu na
+wsparcie dla największej liczby funkcjonalności z nim związanych, a ponadto dostępnych po domyślnej
+instalacji.
+Linkerd zawiera mniejszą liczbę funkcjonalności, które w dodatku trzeba dodatkowo zainstalować.
+Consul wyróżnia się przede wszystkim obecnością bramy łączącej różne klastry opierające się na wykorzystaniu Consul Service Mesh,
+jednak brak wsparcia dla \textit{fault injection} obniża ocenę tej implementacji.
+Treafik wspiera najmniejszą ilość funkcjonalności, w związku z czym jest oceniony najniżej ze wszystkich omawianych implementacji.
+
 
 \textcolor{red}{TODO: zaktualizować tabelę}
 \begin{table}[h]
@@ -169,13 +238,13 @@ Trzeba jednak zauważyć, że brakuje możliwości symulacji zwiększonego ruchu
         \hline
         Lp. & Implementacja & Ocena \\
         \hline
-        1. & Treafik & 3 \\
+        1. & Istio & 3 \\
         \hline
-        2. & Istio & 2 \\
+        2. & Linkerd & 2 \\
         \hline
-        3. & Linkerd & 1 \\
+        3. & Consul & 1 \\
         \hline
-        4. & Consul & 0 \\
+        4. & Treafik & 0 \\
         \hline
     \end{tabular}
     \caption{Oceny omawianych implementacji Service Mesh względem spełniania zasady routingu}
