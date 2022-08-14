@@ -1,12 +1,127 @@
 \section{Automatic service registration and discovery}
 \label{sec:service-discovery}
 
-\subsection{Czym jest automatyczna rejestracja i odkrywanie serwisów? Na jakiej podstawie będzie wystawiona ocena?}\label{subsec:service-discovery-definition}
+\subsection{Czym jest automatyczna rejestracja i odkrywanie serwisów?}\label{subsec:service-discovery-definition}
+
+W systemach komputerowych opartych na architekturze mikroserwisowej ważnym pojęciem jest
+możliwość automatycznego skalowania serwisów, a więc zmiany liczby ich instancji w zależności od
+dynamicznie zmieniających się wymagań.
+Proces ten, jako sam fakt zmiany liczby instancji, został już opisany w sekcji\autoref{sec:automatic-scalling}.
+Jednak w przypadku Service Mesh, ale także samej architektury mikroserwisowej, rozważone muszą
+być także pojęcia automatycznej rejestracji i odkrywania serwisów.
+\bigskip
+
+W dużym uproszczeniu te 2 procesy polegają na tym, że po utworzeniu nowej instancji serwisu
+(na przykład przez inne procesy, powiązane z automatycznym skalowaniem)
+zostanie ona w sposób automatyczny wykryta przez system (a więc odkryta) oraz
+dołączona do innych instancji tego samego serwisu (zarejestrowana) - a wraz z tym dołączona
+zostanie do niej odpowiednia konfiguracja czy sidecar proxy.
+\bigskip
+
+W przypadku Service Mesh istotne jest znalezienie sposobu na zapewnienie tego typu odkrywania i rejestracji.
+W większości przypadków jest to kwestia powiązania Service Mesh z platformą, na której jest on uruchomiony
+(a więc zazwyczaj Kubernetesem) lub dołączeniem odpowiedniego zewnętrznego narzędzia.
+
 \subsection{Zapewnienie automatycznej rejestracji i odkrywania serwisów w ISTIO}\label{subsec:service-discovery-istio}
+
+Istio zakłada dostępność globalnego rejestru, w którym przechowywana będzie informacja o dostępnych
+instancjach serwisów - aktualizowana po dodawaniu nowych instancji czy też usunięciu zbędnych lub
+nie działających instancji.
+Z założenia tego typu funkcjonalności powinny być udostępnione przez platformę, na której Istio będzie
+uruchomione - a więc Kubernetesa czy Apache Mesos.
+\bigskip
+
+Komponentem Istio, odpowiedzialnym za zapewnienie odkrywania serwisów, jest Pilot.
+Jego zadaniem jest skomunikowanie się z platformą i uzyskanie listy zarejestrowanych serwisów,
+po czym rozprowadzenie jej pomiędzy instancjami sidecar proxy - Envoy.
+Zapewnienie odpowiednich ścieżek dla żądań jest już zadaniem wspomnianych proxy - co zostało
+opisane w jednej z poprzednich sekcji.
+\bigskip
+
 \subsection{Zapewnienie automatycznej rejestracji i odkrywania serwisów w Linkerd}\label{subsec:service-discovery-linkerd}
+
+W Linkerd procesy te wyglądają bardzo podobnie do swoich odpowiedników z Istio.
+Po pojawieniu się nowego serwisu (w tym także nowej instancji już istniejących serwisów)
+zostaną one automatycznie wykryte i zarejestrowane przez platformę - Kubernetesa.
+
 \subsection{Zapewnienie automatycznej rejestracji i odkrywania serwisów w Consul}\label{subsec:service-discovery-consul}
+
+W przypadku Consula procesy automatycznej rejestracji i odkrywania serwisów znacznie różnią
+się od tych z implementacji omówionych powyżej.
+Przede wszystkim wynika to z faktu, iż Consul nie wymaga uruchomienia go na platformie Kubernetes -
+przez co nie ma możliwości skorzystać z jego funkcjonalności.
+\bigskip
+
+W tym przypadku za przechowywanie listy zarejestrowanych serwisów odpowiedzialni są Agenci
+- bezpośredni element Consula.
+Jak wcześniej opisano w \autoref{sec:consul}, agenci w Consulu odpowiadają na stan węzłów wchodzących
+w skład klastra, a także za stan wszystkich serwisów na nich uruchomionych.
+Każdy nowy serwis umieszczony na węźle zostaje automatycznie zarejestrowany u swojego agenta,
+następnie dane te są rozprowadzane po klastrze za pomocą protokołu \textit{gossip}.
+
 \subsection{Zapewnienie automatycznej rejestracji i odkrywania serwisów w Traefik}\label{subsec:service-discovery-traefik}
+
+Traefik w celu zapewnienia automatycznej rejestracji i odkrywania serwisów, podobnie jak Istio i Linkerd,
+wykorzystuje API dostarczane przez platformę, na której został uruchomiony.
+Różnica jednak między opisanymi wcześniej rozwiązaniami a Traefikiem jest taka, że dla Traefika
+korzystanie z Kubernetesa nie jest ograniczeniem, a jedynie jedną z opcji.
+Dla niego Kubernetes jest jednym z \textit{providerów}, które są nieustannie odpytywane przez Treafik Proxy
+- a po wykryciu zmian automatycznie aktualizowane są wszystkie ścieżki routingu.
+Trzeba tutaj zauważyć, że \textit{providerem} będzie nie tylko Kubernetes, ale
+także dowolny inny dostawca usług chmurowych czy baza typu klucz-wartość.
+\bigskip
+
+Warto zauważyć, że konfiguracja Traefika pozwala na ograniczenie odkrywania i automatycznej rejestracji
+serwisów.
+Oznacza to, iż możemy określić część serwisów, do których ścieżki nie będą aktualizowane automatycznie
+po zmianach.
+
+
 \subsection{Podsumowanie zapewnienia automatycznej rejestracji i odkrywania serwisów w różnych implementacjach Service Mesh}\label{subsec:service-discovery-summary}
+
+Podsumowując, automatyczna rejestracja i odkrywanie serwisów w omawianych implementacjach
+Service Mesh wygląda bardzo podobnie - i w większości przypadków jest ściśle zależna od mechanizmów
+dostarczanych przez platformę, na której uruchomiony jest dany system.
+\bigskip
+
+Linkerd oraz Istio operują na dokładnie tych samych mechanizmach - a dokładniej na bezpośredniej
+zależności od Kubernetesa i dostarczanego przez niego API\.
+W związku z tym ocenione zostaną w dokładnie ten sam sposób.
+\bigskip
+
+Traefik Mesh także wykorzystuje API dostarczane przez platformę - jednak nie ogranicza się do Kubernetesa,
+a wykorzystuje uniwersalną metodę podłączania się do różnych platform.
+Wydaje się także posiadać większe możliwości konfiguracyjne niż wymienione wyżej implementacje
+- w związku z czym naturalnie musi być oceniony wyżej.
+\bigskip
+
+Consul działa w zupełnym oderwaniu od Kubernetesa (mimo iż może z nim współpracować),
+w związku z czym nie ma możliwości korzystania z jego API tak jak pozostałe implementacje.
+Autorzy Consula zapewnili mu własny mechanizm odkrywania i rejestracji serwisów,
+działający nie tylko dla serwisów odpalanych w kontenerach, ale także tych
+na maszynach wirtualnych.
+Dzięki temu Consul zdaje się być najbardziej uniwersalny w tym aspekcie - a co za tym idzie
+otrzymuje najwyższą ocenę.
+\bigskip
+
+\begin{table}[h]
+    \centering
+    \begin{tabular}{|c|c|c|}
+        \hline
+        Lp. & Implementacja & Ocena \\
+        \hline
+        1. & Consul & 2 \\
+        \hline
+        2. & Traefik & 1 \\
+        \hline
+        3. & Linkerd & 0 \\
+        \hline
+        4. & Istio & 0 \\
+        \hline
+    \end{tabular}
+    \caption{Oceny omawianych implementacji Service Mesh względem spełniania zasady automatycznej rejestracji i odkrywania serwisów}
+    \label{tab:automatic-registration-and-discovery-score-table}
+\end{table}
 
 %Literatura:
 %\input{chapters/slr/sections/netmarks.tex}

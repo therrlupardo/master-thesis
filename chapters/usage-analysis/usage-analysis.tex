@@ -25,8 +25,20 @@ wdrażania usług w środowiskach chmurowych.
 
 \section{Podsumowanie analizy}\label{sec:podsumowanie-analizy}
 
-W tabeli poniżej zaprezentowane zostały wyniki jakościowe otrzymane przez każdą z omawianych implementacji
-względem spełniania zasad ORASTAR:
+W tym rozdziale omówione zostało 7 zasad, układających się w akronim ORASTAR - a także sposób ich spełniania przez
+różne implementacje Service Mesh: Istio, Linkerd, Consul oraz Traefik.
+Dla każdej z implementacji została wystawiona ocena liczbowa, będąca odwzorowaniem jej wypełniania w porównaniu do
+pozostałych implementacji.
+\bigskip
+
+W większości przypadków implementacje były oceniane w skali 4-stopniowej (od 0 do 3), jednak w przypadku
+gdy 2 lub więcej implementacji spełniało zasadę wykorzystując dokładnie takie same mechanizmy,
+były oceniane na tą samą ocenę - zmniejszając jednocześnie maksymalną ocenę, jaka była wystawiana
+dla danej zasady.
+Przypadki takie w poniższej tabeli zostały oznaczone symbolem gwiazdki (\ast).
+\bigskip
+
+Zbiorczo, oceny każdej z implementacji względem wszystkich zasad ORASTAR zostały zaprezentowane w poniższej tabeli:
 \begin{table}[h!]
     \centering
     \begin{tabular}{|c|c|c|c|c|}
@@ -39,13 +51,13 @@ względem spełniania zasad ORASTAR:
         \hline
         Routing                                      & 3     & 2       & 1      & 0      \\
         \hline
-        Automatic scalling                           & 0     & 0       & 0      & 0      \\
+        Automatic scalling*                          & 0     & 0       & 0      & 0      \\
         \hline
-        Separation of duties                         & 0     & 0       & 0      & 0      \\
+        Separation of duties*                        & 0     & 0       & 0      & 0      \\
         \hline
         Trust                                        & 0     & 0       & 0      & 0      \\
         \hline
-        Automatic service registration and discovery & 0     & 0       & 0      & 0      \\
+        Automatic service registration and discovery*& 0     & 0       & 2      & 1      \\
         \hline
         Resiliency                                   & 0     & 0       & 0      & 0      \\
         \hline
