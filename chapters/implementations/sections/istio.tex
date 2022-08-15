@@ -1,8 +1,6 @@
 \section{Istio}
 \label{sec:istio}
 
-\textcolor{red}{Tu jakiś ogólny wstęp o Istio}
-
 Istio jest pierwszą implementacją, która działała w oparciu o wstrzykiwaniu Service Proxy w postaci Envoy równolegle do kontenerów z serwisami.
 Początkowo powstała jak połączenie 3 projektów od IBM (algam8 - control plane obsługujące ruch sieciowy), Google (control plane zapewniające autentykację czy zbieranie danych telemetrycznych z żądań przechodzących przez sieć)
 oraz Lyft (Envoy, sidecar dla serwisów, dokładniej opisany w rozdziale~\ref{subsec:envoy})
@@ -74,7 +72,8 @@ Galley jest zbudowane z kilku mniejszych elementów:
     \item implementacji serwera Mesh Configuration Protocol (MCP), służącego do rozprowadzania konfiguracji między Sidecar Proxy
 \end{itemize}
 
-\textcolor{red}{Trochę tu mało w porównaniu do pozostałych punktów, dobrze by było to rozszerzyć jeszcze}
+% TODO: rozszerzyć opis, wydaje się ubogi w porównaniu do pozostałych
+\textcolor{red}{TODO: Trochę tu mało w porównaniu do pozostałych punktów, dobrze by było to rozszerzyć jeszcze}
 
 \subsubsection{Pilot}
 Pilot jest najważniejszym elementem Control Plane.
@@ -201,4 +200,5 @@ Z założenia Envoy funkcjonuje jako Sidecar Proxy - a więc jest dodatkowym kon
 Funkcjonuje on w sposób niezależny od wspomnianego serwisu - modyfikacja jednego z nich nie wymaga zmiany drugiego~\cite{mastering-service-mesh}.
 \bigskip
 
-\textcolor{red}{Uzupełnić danymi z innych źródeł, książka o Istio? dokumentacja? jakieś blogi? Może jakiś fajny diagram się znajdzie}
+% TODO: uzupełnić opis Envoy
+\textcolor{red}{TODO: Uzupełnić danymi z innych źródeł, książka o Istio? dokumentacja? jakieś blogi? Może jakiś fajny diagram się znajdzie}
