@@ -4,7 +4,44 @@
 
 \textcolor{red}{TODO:Tu można dokładniej opisać mechanizmy bezpieczeństwa proponowane przez Service Mesh, poprzeć przykładami z różnych przedstawionych wcześniej implementacji.
 Może wskazać jakieś konkretne przykłady jak to wygląda, jakiś diagram}
-\subsection{Czym jest bezpieczeństwo? Na jakiej podstawie będzie wystawiona ocena?}\label{subsec:trust-definition}
+
+\subsection{Czym jest bezpieczeństwo?}\label{subsec:trust-definition}
+
+Bezpieczeństwo jest kluczowym aspektem jeśli chodzi o komunikację pomiędzy serwisami.
+Jej celem jest zarówno zapewnienie użytkownika, że dane jakie przekazuje do systemu nie będą dostępne
+dla osób pośrednich, jak i uniemożliwienie wykonywania operacji na tych danych tylko osobom do tego uprawnionym.
+Zapewnienie bezpieczeństwa systemu jest procesem złożonym, składającym się z wielu mniejszych części.
+\bigskip
+
+Pierwszą z nich jest zapewnienie użytkownika, że jego dane są przechowywane w sposób bezpieczny.
+Przede wszystkim chodzi to u wrażliwe dane dotyczące tego użytkownika, jak na przykład dane osobowe.
+Na bezpieczeństwo danych wpływ mają przede wszystkim sposób ich przechowywania (co jest zależne
+od architektury serwisów, bardziej niż samego Service Mesha), ale także sposób przekazywania tych danych,
+zarówno między użytkownikiem i systemem, jak i serwisami pomiędzy sobą nawzajem.
+\bigskip
+
+Drugim elementem bezpieczeństwa jest zapewnienie dostępu do systemu i danych tylko osobom do tego uprawnionym.
+Kluczowe znaczenie tutaj mają pojęcia uwierzytelnienia i autoryzacji.
+Pierwsze z nich pozwala na potwierdzenie czy użytkownik jest tym, za kogo się podaje.
+Drugie natomiast pozwala na potwierdzenie, czy użytkownik powinien mieć dostęp do określonych danych bądź uprawnienia
+do wykonania jakiejś operacji w systemie.
+Service Mesh powinien wspierać zarówno jedną, jak i drugą operację.
+\bigskip
+
+Trzeba także zwrócić uwagę na miejsce, w którym dostęp jest przyznawany.
+W najprostszej architekturze zasady bezpieczeństwa są sprawdzane jedynie na wejściu do systemu.
+Oznacza to, że jeśli potencjalny atakujący przejdzie przez pierwszą warstwę zabezpieczeń,
+to uzyska dostęp do całego systemu.
+Bardziej skomplikowany wariant, nazywany ochroną w głąb, wymusza potwierdzenie bezpieczeństwa na każdym etapie
+komunikacji - a więc w przypadku systemu komputerowego zarówno na wejściu do sieci, jak i pomiędzy komponentami
+wchodzącymi w jej skład.
+\bigskip
+
+W kolejnych sekcjach przeanalizowane zostanie podejście do bezpieczeństwa różnych implementacji Service Mesh,
+oraz możliwości konfiguracyjne które dane implementacje zapewniają.
+Finalnie zostanie wystawiona ocena, zależna od jakości zapewnianych usług powiązanych z bezpieczeństwem systemu
+oraz korzystającego z nich użytkownika.
+
 \subsection{Zapewnienie bezpieczeństwa w ISTIO}\label{subsec:trust-istio}
 Jednym z najbardziej wyróżniających elementów Istio na tle innych implementacji Service Mesh są oferowane przez nie mechanizmy bezpieczeństwa (identyfikacja serwisów, szyfrowanie komunikacji end-to-end),
 przy czym zapewnienie tych elementów nie wymusza wprowadzenia żadnych zmian bezpośrednio po stronie serwisów~\cite{mastering-service-mesh}.
@@ -15,14 +52,33 @@ Model bezpieczeństwa w Istio jest podzielony pomiędzy 4 jego elementy:
     \item Mixer - odpowiada za zarządzanie konfiguracją i politykami
     \item Envoy - odpowiada za bezpieczeństwo komunikacji między klientami a serwerami.
 \end{itemize}
+
 \subsection{Zapewnienie bezpieczeństwa w Linkerd}\label{subsec:trust-linkerd}
+
 \subsection{Zapewnienie bezpieczeństwa w Consul}\label{subsec:trust-consul}
+
 \subsection{Zapewnienie bezpieczeństwa w Traefik}\label{subsec:trust-traefik}
+
 \subsection{Podsumowanie zapewnienia bezpieczeństwa w różnych implementacjach Service Mesh}\label{subsec:trust-summary}
 
 
-%Literatura:
-%\input{chapters/slr/sections/performance-analysis-of-zero-trust-mutli-cloud.tex}
-%\input{chapters/slr/sections/intelligent-service-mesh-framework.tex}
-%\input{chapters/slr/sections/protected-coordination-of-service-mesh.tex}
+\begin{table}[h]
+    \centering
+    \begin{tabular}{|c|c|c|}
+        \hline
+        Lp. & Implementacja & Ocena \\
+        \hline
+        1.  & Istio         & 3     \\
+        \hline
+        2.  & Traefik       & 1     \\
+        \hline
+        3.  & Linkerd       & 0     \\
+        \hline
+        4.  & Consul        & 0     \\
+        \hline
+    \end{tabular}
+    \caption{Oceny omawianych implementacji Service Mesh względem spełniania zasady zafuania}
+    \label{tab:trust-score-table}
+\end{table}
+
 
