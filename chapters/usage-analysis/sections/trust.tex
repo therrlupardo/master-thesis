@@ -37,21 +37,91 @@ komunikacji - a więc w przypadku systemu komputerowego zarówno na wejściu do 
 wchodzącymi w jej skład.
 \bigskip
 
+Dodatkowym elementem, który należy uwzględnić przy zapewnieniu bezpieczeństwa systemu jest
+jego audytowalność - a więc możliwość zweryfikowania, kto jest odpowiedzialny za wykonanie
+zdarzenia, które wystąpiło w systemie.
+Oznacza to przykładowo możliwość stwierdzenia, że błąd w serwisie A został wywołany żądaniem, które
+pochodzi z serwisu B, a zostało wywołane przez użytkownika \textit{administrator}.
+\bigskip
+
 W kolejnych sekcjach przeanalizowane zostanie podejście do bezpieczeństwa różnych implementacji Service Mesh,
 oraz możliwości konfiguracyjne które dane implementacje zapewniają.
 Finalnie zostanie wystawiona ocena, zależna od jakości zapewnianych usług powiązanych z bezpieczeństwem systemu
 oraz korzystającego z nich użytkownika.
+\bigskip
 
 \subsection{Zapewnienie bezpieczeństwa w ISTIO}\label{subsec:trust-istio}
-Jednym z najbardziej wyróżniających elementów Istio na tle innych implementacji Service Mesh są oferowane przez nie mechanizmy bezpieczeństwa (identyfikacja serwisów, szyfrowanie komunikacji end-to-end),
-przy czym zapewnienie tych elementów nie wymusza wprowadzenia żadnych zmian bezpośrednio po stronie serwisów~\cite{mastering-service-mesh}.
-Model bezpieczeństwa w Istio jest podzielony pomiędzy 4 jego elementy:
+
+W przypadku Istio~\cite{istio-docs} bezpieczeństwo zapewniane jest poprzez zapewnienie dokładnej
+identyfikacji podmiotów komunikacyjnych, dokładnej konfiguracji różnych aspektów bezpieczeństwa,
+transparentnego szyfrowania TLS oraz różnych narzędzi AAA - pozwalających na zapewnienie
+uwierzytelnienia (ang. \textit{Authentication}), autoryzacji oraz audytowalności.
+Zdaniem autorów Istio, cechami opisującymi podejście do bezpieczeństwa w ich narzędziu są:
 \begin{itemize}
-    \item Citadel - centralny element Control Plane, odpowiedzialny za zarządzanie (w tym rotację) kluczy i certyfikatów
-    \item Pilot - odpowiada za dystrybucję polityk bezpieczeństwa oraz zapewnienie \textcolor{red}{TODO: serwisów nazw (?)}
-    \item Mixer - odpowiada za zarządzanie konfiguracją i politykami
-    \item Envoy - odpowiada za bezpieczeństwo komunikacji między klientami a serwerami.
+    \item Bezpieczeństwo jako domyślna funkcjonalność - nie wymagająca żadnych dodatkowych
+    zmian po stronie serwisów
+    \item Bezpieczeństwo w głąb - integracja z różnymi zewnętrznymi mechanizmami bezpieczeństwa,
+    dzięki czemu będzie ono złożone z wielu warstw (co skutecznie zwiększa ogólne bezpieczeństwo systemu)
+    \item Sieć typu \textit{Zero-trust} - ograniczenie dostępu klienta jedynie do zasobów,
+    które są mu w danym momencie potrzebne (o ile ma do nich uprawnienia)
 \end{itemize}
+\bigskip
+
+Pierwszym elementem bezpieczeństwa jest zapewnienie możliwości zidentyfikowania klientów
+działających w systemie - zarówno użytkowników zewnętrznych, jak i serwisów wchodzących w skład
+systemu.
+Zapewnienie takiej tożsamości pozwoli na późniejsze sprawdzenie, czy dany podmiot faktycznie
+powinien mieć dostęp do określonego zasobu bądź funkcjonalności.
+W Istio zapewnienie tożsamości jest oparte o wykorzystanie certyfikatów X.509.
+Certyfikaty, oraz powiązane z nimi klucze są poddawane rotacji przez agentów Istio, uruchamianych
+wraz z Envoy.
+\bigskip
+
+Uwierzytelnienie w Istio jest podzielone na dwie kategorie:
+\begin{itemize}
+    \item Uwierzytelnienie użytkownika - pozwalające na zweryfikowanie uprawnień użytkownika wywołującego
+    dane żądanie.
+    Domyślnie wykorzystywane jest do tego JWT - JSON Web Token - jednak wybór dostawcy
+    tokenów jest już zależny od deweloperów - może być to zarówno dostawca własnej produkcji,
+    ale także dowolny inny zapewniający OpenID Connect (na przykład Auth0 czy Keycloak).
+    \item Uwierzytelnienie instancji serwisu - pozwalające na zapewnienie bezpieczeństwa komunikacji
+    między serwisami.
+    W jego skład wchodzi zapewnienie tożsamości każdego z serwisów biorących udział w komunikacji,
+    szyfrowanie tejże komunikacji oraz zarządzanie kluczami i certyfikatami (ich generowaniem, dystrybucją i rotacją).
+    Istio wyróżnia 3 poziomy bezpieczeństwa tego rodzaju uwierzytelnienia:
+    \begin{itemize}
+        \item STRICT - zezwalające na komunikację jedynie z wykorzystaniem Mutual TLS
+        \item PERMISSIVE - pozwalające zarówno na komunikację jawną, jak i z wykorzystaniem
+        Mutual TLS (dokładniej opisane poniżej).
+        Autorzy Istio zalecają korzystać z tego trybu jedynie w przypadku migracji, kiedy nie wszystkie
+        serwisy posiadają sidecar proxy
+        \item DISABLED - wykorzystywana jest jedynie komunikacja jawna.
+        Nie powinno być używane, chyba że wykorzystywany jest zewnętrzny system bezpieczeństwa,
+        niewykorzystujący Istio.
+    \end{itemize}
+\end{itemize}
+\bigskip
+
+Zapewnienie bezpieczeństwa komunikacji pomiędzy serwisami odbywa się poprzez wykorzystanie
+uwierzytelnienia typu Mutual TLS.
+Oznacza to, że przed rozpoczęciem przesyłania danych między dwoma serwisami (klientem i serwerem),
+najpierw tworzą one połączenie pomiędzy sobą, sprawdzając nawzajem swoje tożsamości (tzw. \textit{Handshake}).
+Dopiero po potwierdzeniu swoich tożsamości serwerów uwierzytelniane jest samo żądanie.
+Jeśli żądanie zostało poprawnie uwierzytelnione, to zostanie przekazane do zrealizowania przez
+serwer (i potencjalnie przesłane do kolejnego serwisu, gdzie powtórzony zostanie opisany wyżej proces).
+\bigskip
+
+Autoryzacja w Istio jest procesem konfigurowalnym na wielu poziomach: sieci, przestrzeni nazw, żądania.
+Oznacza to, że możliwa jest autoryzacja zarówno uprawnień użytkownika zewnętrznego do wykonania
+danej operacji, jak i jednego serwisu do wywołania akcji z drugiego.
+\bigskip
+
+Autoryzacja w Istio jest przeprowadzona w sidecar proxy - Envoy - i składa się z 3 warstw:
+CUSTOM, DENY, ALLOW - weryfikowanych w tej właśnie kolejności.
+Polityki określone akcjami DENY oraz ALLOW pozwalają na stwierdzenie,
+jakie warunki musi spełniać żądanie, aby zostało odpowiednio zablokowane lub przepuszczone dalej.
+Z kolei akcje typu CUSTOM wprowadzają do procesu autoryzacji zewnętrznych dostawców (przykładowo opartych na \textit{OPA authorization}).
+\bigskip
 
 \subsection{Zapewnienie bezpieczeństwa w Linkerd}\label{subsec:trust-linkerd}
 
