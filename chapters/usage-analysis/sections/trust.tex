@@ -42,6 +42,8 @@ jego audytowalność - a więc możliwość zweryfikowania, kto jest odpowiedzia
 zdarzenia, które wystąpiło w systemie.
 Oznacza to przykładowo możliwość stwierdzenia, że błąd w serwisie A został wywołany żądaniem, które
 pochodzi z serwisu B, a zostało wywołane przez użytkownika \textit{administrator}.
+W większości przypadków audytowalność wynika bezpośrednio z połączenia elementów opisanych w rozdziale~\ref{sec:observability}
+oraz mechanizmów dostarczania tożsamości podmiotom biorącym udział w żądaniu.
 \bigskip
 
 W kolejnych sekcjach przeanalizowane zostanie podejście do bezpieczeństwa różnych implementacji Service Mesh,
@@ -123,13 +125,129 @@ jakie warunki musi spełniać żądanie, aby zostało odpowiednio zablokowane lu
 Z kolei akcje typu CUSTOM wprowadzają do procesu autoryzacji zewnętrznych dostawców (przykładowo opartych na \textit{OPA authorization}).
 \bigskip
 
+Podsumowując, Istio jest wyposażone w szereg funkcjonalności, które pozwalają na zapewnienie bezpieczeństwa systemu.
+Jego cechą szczególną, często wskazywaną jako najbardziej wyróżniającą Istio spośród innych implementacji Service Mesh,
+jest zapewnianie dokładnej tożsamości wszystkim podmiotom biorącym udział w przetwarzaniu żądania - a więc zarówno
+klientowi wywołującemu pierwotne żądanie, jak i wszystkim serwisom biorącym udział w jego przetwarzaniu.
+Realizacja większości mechanizmów powiązanych z szeroko rozumianym bezpieczeństwem została wydzielona do jednego
+komponentów wchodzących w skład Control Plane - \textit{Citadel}, który został dokładniej opisany w rozdziale~\ref{sec:istio}.
+\bigskip
+
+Jak wcześniej wspomniano, dla autorów Istio szczególne znaczenie miało zapewnienie bezpieczeństwa jako funkcjonalności
+domyślnej dla działającego systemu.
+Dlatego też większa część opisywanych wyżej funkcjonalności jest włączona przy domyślnej instalacji - a programista
+po stronie serwisów nie musi wprowadzać żadnych modyfikacji, żeby mieć możliwość z nich korzystać.
+\bigskip
+
 \subsection{Zapewnienie bezpieczeństwa w Linkerd}\label{subsec:trust-linkerd}
+
+W Linkerd, podobnie jak w Istio, komunikacja jest zabezpieczona automatycznie poprzez wykorzystanie protokołu mTLS\.
+Analogicznie też jak w omawianym wyżej przykładzie, ta implementacja Service Mesh pozwala na ustalenie dokładnej tożsamości
+serwisów biorących udział w komunikacji.
+W tym przypadku wykorzystywane jest połączenie certyfikatów (zapewnianych przez wbudowane w Linkerd Centrum Autoryzacji -
+określane mianem \textit{identity}) oraz obecnych w Kubernetesie \textit{ServiceAccount} (a dokładniej powiązania pomiędzy nimi).
+Certyfikaty te są ważne przez 24 godziny, po czym są poddawane automatycznej rotacji.
+\bigskip
+
+Trzeba jednak zwrócić uwagę na fakt, iż kluczowym punktem centrum autoryzacji - tak zwaną kotwicą (ang. \textit{trust anchor})
+jest przyznawany jedynie na rok, a jego rotacja nie jest wykonywana w sposób automatyczny.
+Wymusza to wykonanie ręcznej rotacji (co jak określają sami twórcy Linkerd - nie jest prostą operacją) lub utworzenia
+własnej kotwicy, z dłuższym czasem ważności.
+W obu przypadkach jest to jednak czasochłonne zadanie, przez co zapewnienie tożsamości serwisom staje się trudniejsze
+niż w przypadku Istio.
+\bigskip
+
+Autoryzacja w Linkerd jest podzielona na 2 podstawowe mechanizmy:
+\begin{itemize}
+    \item Domyślne polityki
+    \item Drobnoziarniste polityki (ang. \textit{fine-grained policies})
+\end{itemize}
+\bigskip
+
+Polityki domyślne mogą być nałożone na przestrzeń nazw, żądanie czy konkretny pod - i ustalają jakie zasady będą wymuszone
+tym poziomie hierarchii w systemie~\cite{linkerd-docs}.
+Wyróżnia się kilka typów polityk domyślnych:
+\begin{itemize}
+    \item \texitit{all-unauthenticated} - zezwalający na przetwarzanie całego ruchu sieciowego, bez żadnych ograniczeń.
+    Ten typ jest ustawiany domyślne dla systemów opartych o Linkerd.
+    \item \textit{all-authenticated} - zezwalający na ruch sieciowy pochodzący z tego samego klastra lub innego klastra
+    (w przypadku systemów wieloklastrowych), niezależnie czy serwis wywołujący żądanie jest częścią systemu, czy też nie
+    \item \textit{cluster-authenticated} - zezwalający na ruch sieciowy pochodzący z tego samego klastra, gdzie serwisy muszą
+    wchodzić w skład systemu
+    \item \textit{cluster-unauthenticated} - zezwalającym na ruch sieciowy pochodzący z tego samego klastra, gdzie serwis
+    nie musi być częścią systemu
+    \item \textit{deny} - wszystkie żądania są blokowane
+\end{itemize}
+\bigskip
+
+Polityki drobnoziarniste (ang. \textit{fine-grained policies}) są nakładane na konkretne porty, ścieżki, żądania i tym podobne.
+Są tworzone za pomocą CRD i mogą być zmieniane dynamicznie podczas działania systemu, bez konieczności jego restartu.
+Tego typu polityki opisywane są przez kilka parametrów:
+\begin{itemize}
+    \item cel żądania - określany jako kombinacja parametrów \textit{Server} (określającego cały ruch sieciowy na konkretny
+    port, w całej przestrzeni nazw) oraz \textit{HTTPRoute} (określający konkretne ścieżki żądań).
+    \item pochodzenie żądania - określane jako tożsamość powiązana z certyfikatem mTLS (\textit{MeshTLSAuthentication})
+    lub tożsamość ustalana na podstawie wykorzystania adresu IP (\textit{NetworkAuthentication})
+    \item zasady wprowadzane przez politykę - broniące dostępu do konkretnych celów żądania (\textit{AuthorizationPolicy})
+    lub tylko do serwera (\textit{ServerAuthorization}).
+    Obecnie zalecane jest korzystanie z \textit{AuthorizationPolicy} - a \textit{ServerAuthorization} ma być wkrótce oznaczone
+    jako \textit{deprecated}
+\end{itemize}
+\bigskip
+
+Podsumowując, Linkerd zawiera szereg funkcjonalności pozwalających na zapewnienie bezpieczeństwa systemu.
+Żądania w systemie są poddawane szyfrowaniu, a podmioty biorące w nich udział są poddawane uwierzytelnieniu opartemu
+na wykorzystaniu certyfikatów mTLS.
+Autoryzacja z kolei jest procesem mocno konfigurowalnym, gdzie część zmian może być wprowadzana dynamicznie, do działającego
+systemu.
+Problemem jednak jest rotacja tak zwanej kotwicy bezpieczeństwa (\textit{trust anchor}), której rotacją trzeba się zająć
+w sposób manualny.
+\bigskip
 
 \subsection{Zapewnienie bezpieczeństwa w Consul}\label{subsec:trust-consul}
 
+\textcolor{red}{FIXME: Ogólne wprowadzenie do bezpieczeństwa w Consulu}
+\bigskip
+
+\textcolor{red}{FIXME: Bezpieczeństwo komunikacji + tożsamość}
+\bigskip
+
+\textcolor{red}{FIXME: Uwierzytelnienie}
+\bigskip
+
+\textcolor{red}{FIXME: Autoryzacja}
+\bigskip
+
+\textcolor{red}{FIXME: Audytowalność}
+\bigskip
+
+\textcolor{red}{FIXME: Podsumowanie}
+\bigskip
+
 \subsection{Zapewnienie bezpieczeństwa w Traefik}\label{subsec:trust-traefik}
 
+
+\textcolor{red}{FIXME: Ogólne wprowadzenie do bezpieczeństwa w Traefiku}
+\bigskip
+
+\textcolor{red}{FIXME: Bezpieczeństwo komunikacji + tożsamość}
+\bigskip
+
+\textcolor{red}{FIXME: Uwierzytelnienie}
+\bigskip
+
+\textcolor{red}{FIXME: Autoryzacja}
+\bigskip
+
+\textcolor{red}{FIXME: Audytowalność}
+\bigskip
+
+\textcolor{red}{FIXME: Podsumowanie}
+\bigskip
+
 \subsection{Podsumowanie zapewnienia bezpieczeństwa w różnych implementacjach Service Mesh}\label{subsec:trust-summary}
+
+\textcolor{red}{FIXME: Podsumowanie wszystkich implementacji, ustalenie i uzasadnienie ocen. Uzuepłnić tabelę, przepisać do dużej tabeli}
 
 
 \begin{table}[h]
