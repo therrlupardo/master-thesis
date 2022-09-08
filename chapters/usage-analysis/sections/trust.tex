@@ -206,22 +206,76 @@ w sposób manualny.
 
 \subsection{Zapewnienie bezpieczeństwa w Consul}\label{subsec:trust-consul}
 
-\textcolor{red}{FIXME: Ogólne wprowadzenie do bezpieczeństwa w Consulu}
+Consul, w przeciwieństwie do opisanych wyżej rozwiązań, nie zawiera rozwiązań związanych z bezpieczeństwem
+w swojej domyślnej konfiguracji.
+Nie oznacza to jednak, że przy wykorzystaniu odpowiedniej konfiguracji nie ma możliwości skorzystania z zaawansowanych
+mechanizmów bezpieczeństwa~\cite{consul-docs}.
 \bigskip
 
-\textcolor{red}{FIXME: Bezpieczeństwo komunikacji + tożsamość}
+Komunikacja w Consulu odbywa się na 2 sposoby - przesyłanie informacji o stanie
+klastra poprzez protokół \textit{Gossip} oraz przesyłanie żądań poprzez protokół RPC.
+Dla każdego z nich zastosowane są oddzielne mechanizmy szyfrowania komunikacji.
+W pierwszym przypadku szyfrowanie wymaga od operatora jedynie ustalenia 32-bitowego klucza symetrycznego,
+który może zostać wygenerowany automatycznie przez Consul.
+Aby komunikacja działała poprawnie, wszystkie węzły wchodzące w skład klastra muszą współdzielić ten sam klucz.
 \bigskip
 
-\textcolor{red}{FIXME: Uwierzytelnienie}
+W przypadku przesyłania żądań między serwisami istotne jest ustalenie tożsamości każdego z podmiotów biorących udział
+w komunikacji.
+W Consulu funkcjonuje wewnętrzne Centrum Autoryzacji, którego zadaniem jest wygenerowanie par kluczy dla każdego z podmiotów,
+oraz podpisanie ich, co zagwarantuje ich autentyczność.
+Następnie możliwe jest skorzystanie z kilku modeli weryfikacji uwierzytelnienia i autoryzacji:
+\begin{itemize}
+    \item \textit{verify\_outgoing} - wymuszający weryfikację tożsamości każdego podmiotu wysyłającego żądania
+    \item \textit{verify\_server\_hostname} - wymuszający weryfikację pola \textit{hostname} dla połączeń wychodzących.
+    Ta funkcjonalność ma na celu ograniczenie sytuacji, w której przejęty zostaje jeden z podmiotów komunikacji
+    i po restarcie uruchomi się w trybie serwerowym, skutecznie umożliwiając ataki typu Man-in-the-Middle.
+    \item \textit{verify\_incoming} - wymuszający weryfikację tożsamości klienta dla żądań przychodzących.
+    Skorzystanie z \textit{verify\_outgoing} i \textit{verify\_incoming} jednocześnie może wymusić korzystanie jedynie z protokołu TLS.
+\end{itemize}
 \bigskip
 
-\textcolor{red}{FIXME: Autoryzacja}
+Aby zapewnić autoryzację i uwierzytelnienie w systemie korzystającym z Consula można skorzystać z \textit{Access Control List}
+(określanego skrótem \textit{ACL}).
+Z jego wykorzystaniem możliwe jest zabezpieczenie zarówno komunikacji między serwisami, jak i między agentami.
+Głównym elementem ACL są tokeny - jest to zbiór informacji o tożsamości podmiotu wywołującego żądanie, zawierający także
+zbiór ról do niego należących - na których podstawie przyznany będzie (lub nie) dostęp do danej usługi / serwisu.
+Tokeny mogą być generowane bezpośrednio przez API/CLI dostarczane przez Consul, ale także wykorzystując zewnętrzne narzędzia,
+takie jak na przykład pochodzące z Kubernetesa \textit{Service Account Token} czy tokeny JWT.
 \bigskip
 
-\textcolor{red}{FIXME: Audytowalność}
+Udzielanie dostępu do serwisów, bądź jego odmawianie, jest konfigurowane przez operatorów w zbiorze polityk dotyczących systemu.
+Każda z nich składa się ze zbioru reguł, określających bezpośrednie zasady korzystania z serwisu.
+Konfiguracja reguł pozwala na określenie zasobu, którego dotyczą, dodatkowego atrybutu określającego ziarnistość jej działania
+oraz finalnie zasady działania danej reguły.
+Wyróżnia się 3 zasady działania reguł:
+\begin{itemize}
+    \item \textit{read} - pozwalającą na odczyt zasobu, ale nie na jego modyfikację
+    \item \textit{write} - pozwalającą zarówno na odczyt, jak i modyfikację zasobu
+    \item \textit{deny} - zabraniającą modyfikacji i odczytu zasobu.
+\end{itemize}
 \bigskip
 
-\textcolor{red}{FIXME: Podsumowanie}
+Domyślna instalacja Consula zapewnia jedynie politykę określaną jako \textit{global-management}, pozwalającą
+na nieograniczony dostęp do każdego zasobu dla podmiotu posiadającego token dla tej polityki.
+\bigskip
+
+Polityki nie są jednak przydzielane do podmiotów biorących udział w komunikacji w sposób bezpośredni.
+Są one zbierane w grupy, określane mianem ról.
+Pozwala to na zwiększenie ziarnistości polityk oraz umożliwia ich ponowne użycie.
+Dodatkowo polityki przypisane do danej roli mogą być zmieniane dynamicznie, co nie wymusi rotacji tokenów.
+\bigskip
+
+Podsumowując, bezpieczeństwo w Consulu nie jest zapewniane przy domyślnej konfiguracji, jednak zastosowanie odpowiedniej
+konfiguracji pozwala na bardzo dokładną personalizację zasad działania systemu.
+Oba rodzaje komunikacji występującej w systemi opartym na Consulu są szyfrowane w różny sposób.
+Natomiast uwierzytelnienie i autoryzacja wynikają z zastosowania mechanizmu opartego o przypisywanie ról do podmiotów,
+w których określane są zasady udzielające lub odmawiające dostępu do serwisów bądź usług.
+\bigskip
+
+Finalnie warto dodać, że komercyjna wersja Consula - Consul Enterprise - rozszerzając funkcjonalność między innymi
+o możliwość przydzielania reguł w politykach do całych przestrzeni nazw oraz zwiększając ziarnistość reguł opisujących
+dostęp do wbudowanej w Consula bazy danych typu klucz wartość.
 \bigskip
 
 \subsection{Zapewnienie bezpieczeństwa w Traefik}\label{subsec:trust-traefik}
