@@ -1,10 +1,5 @@
 \section{Trust}\label{sec:trust}
 
-% TODO: uzupełnić rozdział
-
-\textcolor{red}{TODO:Tu można dokładniej opisać mechanizmy bezpieczeństwa proponowane przez Service Mesh, poprzeć przykładami z różnych przedstawionych wcześniej implementacji.
-Może wskazać jakieś konkretne przykłady jak to wygląda, jakiś diagram}
-
 \subsection{Czym jest bezpieczeństwo?}\label{subsec:trust-definition}
 
 Bezpieczeństwo jest kluczowym aspektem jeśli chodzi o komunikację pomiędzy serwisami.
@@ -141,7 +136,7 @@ po stronie serwisów nie musi wprowadzać żadnych modyfikacji, żeby mieć moż
 
 \subsection{Zapewnienie bezpieczeństwa w Linkerd}\label{subsec:trust-linkerd}
 
-W Linkerd, podobnie jak w Istio, komunikacja jest zabezpieczona automatycznie poprzez wykorzystanie protokołu mTLS\.
+W Linkerd, podobnie jak w Istio, komunikacja jest zabezpieczona automatycznie poprzez wykorzystanie protokołu mTLS.
 Analogicznie też jak w omawianym wyżej przykładzie, ta implementacja Service Mesh pozwala na ustalenie dokładnej tożsamości
 serwisów biorących udział w komunikacji.
 W tym przypadku wykorzystywane jest połączenie certyfikatów (zapewnianych przez wbudowane w Linkerd Centrum Autoryzacji -
@@ -280,29 +275,113 @@ dostęp do wbudowanej w Consula bazy danych typu klucz wartość.
 
 \subsection{Zapewnienie bezpieczeństwa w Traefik}\label{subsec:trust-traefik}
 
-
-\textcolor{red}{FIXME: Ogólne wprowadzenie do bezpieczeństwa w Traefiku}
+W przypadku Treafik Mesh zapewnienie bezpieczeństwa systemu wydaje się znacznie trudniejsze niż w implementacjach
+opisanych w poprzedzających sekcjach.
+Głównie wynika to z ubogiej dokumentacji dotyczącej omawianych zagadnień - przez co proces ten może wymagać od operatorów,
+możliwe że także programistów, poświęcenia znacznie większej ilości czasu.
 \bigskip
 
-\textcolor{red}{FIXME: Bezpieczeństwo komunikacji + tożsamość}
+Bezpieczeństwo komunikacji między serwisami w Traefik Mesh jest możliwe dzięki wykorzystaniu certyfikatów zapewniających
+tożsamość podmiotów oraz wykorzystaniu protokołu mTLS.
+Żadna z tych funkcjonalności nie jest jednak domyślnie zapewniana przy instalacji tej implementacji Service Mesh.
+W przypadku certyfikatów operator musi ręcznie skonfigurować dostawcę ACME - środowiska automatycznego zarządzania certyfikatami -
+takiego jak na przykład \textit{Let's Encrypt}.
+Dostawca ACME musi być skonfigurowany w sposób statyczny - a więc nie może zostać zmieniony podczas działania systemu, bez
+jego ponownego uruchomienia.
+Ta zasada nie dotyczy jednak samych certyfikatów - są one dynamicznie wczytywane z lokalizacji podanej w konfiguracji serwisu,
+w związku z czym można je dynamicznie wymienić poprzez bezpośrednią zmianę wskazywanego pliku na nową wersję.
 \bigskip
 
-\textcolor{red}{FIXME: Uwierzytelnienie}
+W celu skorzystania z mTLS konieczne jest zapewnienie odpowiedniej konfiguracji.
+Wymaga ona wskazania lokalizacji zaufanych centrów autoryzacji oraz wyboru jednego z typów ich weryfikacji:
+\begin{itemize}
+    \item \textit{NoClientCert} - brak wymagania jakiegokolwiek certyfikatu
+    \item \textit{RequestClientCert} - inicjujący zapytanie o certyfikat, ale ignorujący odpowiedź i pozwalający na
+    kontynuację obsługi żądania
+    \item \textit{RequireAnyClientCert} - wymagający posiadania certyfikatu, ale bez konieczności weryfikacji czy został
+    on podpisany przez wskazane centra autoryzacji
+    \item \textit{VerifyClientCertIfGiven} - jeśli klient posiada certyfikat, jest on weryfikowany w centrum autoryzacji.
+    W przypadku braku certyfikatu przetwarzanie żądania jest kontynuowane.
+    \item \textit{RequireAndVerifyClientCert} - wymaga posiadania certyfikatu podpisanego przez jedno ze wskazanych certrów
+    autoryzacji
+\end{itemize}
 \bigskip
 
-\textcolor{red}{FIXME: Autoryzacja}
+W celu zapewnienia uwierzytelnienia w Traefiku można skorzystać z kilku mechanizmów:
+\begin{itemize}
+    \item \textit{BasicAuth} - wymagający wypełnienia odpowiedniego nagłówka w zapytaniu loginem oraz hashem hasła.
+    Dane pozwalające na uzyskanie dostępu do serwisów muszą być zapisane w odpowiednich plikach konfiguracyjnych.
+    Domyślnie nagłówek zawierający login i hash hasła jest propagowany pomiędzy serwisami podczas przetwarzania
+    żądania - można to jednak wyłączyć odpowiednim wpisem do konfiguracji.
+    \item \textit{DigestAuth} - jest to mechanizm działający na takiej samej zasadzie co \textit{BasicAuth} - z tą różnicą,
+    iż \textit{DigestAuth} uniemożliwia dostępu użytkownikom wskazanym w konfiguracji.
+    \item \textit{ForwardAuth} - jest to mechanizm pozwalający na skorzystanie z zewnętrznego narzędzia do uwierzytelnienia
+    podmiotów komunikacji.
+    Konfiguracja tego mechanizmu pozwala na ustalenie dokładnych elementów nagłówków żądania, które powinny być przenoszone
+    między faktycznym zapytaniem, a tym przesyłanym do zewnętrznego systemu uwierzytelniającego.
+    \item \textit{IpWhitelist} - mechanizm umożliwiający / uniemożliwiający przetwarzania z konkretnych adresów IP
+\end{itemize}
 \bigskip
 
-\textcolor{red}{FIXME: Audytowalność}
+Wersja komercyjna Traefika - Treafik Enterprise - pozwala na skorzystanie ze znacznie większej liczby funkcjonalności powiązanych
+z bezpieczeństwem systemu.
+Jednymi z nich są zapewnienie wbudowanych kont ACME Premium, zawierających znacznie zwiększone limity ilości certyfikatów per
+domena) czy wsparcie dla rozpowszechniania tych certyfikatów w wieloklastrowych systemach.
+Do przechowywania certyfikatów można też skorzystać z bezpiecznych serwerów, takich jak Vault.
 \bigskip
 
-\textcolor{red}{FIXME: Podsumowanie}
+Wersja Enterprise pozwala także na skorzystanie ze znacznie większej liczby mechanizmów uwierzytelniających podmioty komunikacji,
+takich jak na przykład LDAP, JWT czy OAuth 2.0.
 \bigskip
+
+Podsumowując, Traefik Mesh w swojej podstawowej wersji zawiera znacznie mniej funkcjonalności niż inne implementacje Service Mesh.
+Ponadto trzeba zauważyć, że większość z dostarczanych przez niego opcji należy do raczej trywialnych - a część
+z typów weryfikacji certyfikatów wydaje się być raczej nieużyteczna produkcyjnie (jak choćby sprawdzenie certyfikatu, ale
+zignorowanie zarówno sytuacji, w której jest on dostępny, jak i tej w której nie został dostarczony w ogóle).
+Żeby zapewnić namiastkę bezpieczeństwa systemu trzeba skorzystać z komercyjnej wersji narzędzia.
 
 \subsection{Podsumowanie zapewnienia bezpieczeństwa w różnych implementacjach Service Mesh}\label{subsec:trust-summary}
 
-\textcolor{red}{FIXME: Podsumowanie wszystkich implementacji, ustalenie i uzasadnienie ocen. Uzuepłnić tabelę, przepisać do dużej tabeli}
+Podsumowując, zapewnienie bezpieczeństwa wydaje się być istotną funkcjonalnością dla wszystkich implementacji Service Mesh.
+Wszystkie opisywane rozwiązania dostarczają sposoby na ustalenie tożsamości podmiotów biorących udział w komunikacji
+oraz mechanizmy odpowiedzialne za jest bezpieczny przebieg.
+Trzeba jednak zwrócić uwagę, iż nie we wszystkich jest to wykonane na takim samym poziomie.
+\bigskip
 
+Istio zapewnia bardzo bogatą funkcjonalność powiązaną z bezpieczeństwem.
+Kluczowym elementem tej implementacji jest osobny komponent wchodzący w skład Control Plane - Citadel, którego wyłącznym
+zadaniem jest nadzorowanie mechanizmów bezpieczeństwa w całym systemie (a więc ustalania tożsamości, rotacja certyfikatów i tym podobne).
+Ustalanie reguł autoryzacyjnych jest konfigurowalne na wielu poziomach, a same mechanizmy bezpieczeństwa są w większości
+dostępne po domyślnej instalacji rozwiązania.
+Dlatego też Istio zostało ocenione najwyżej ze wszystkich rozwiązań.
+\bigskip
+
+Consul ze względu na swoją architekturę, a więc możliwość skorzystania nie tylko z Kubernetesa, ale także choćby
+z maszyn wirtualnych, wymaga zastosowania większej ilości mechanizmów bezpieczeństwa.
+Na podkreślenie zasługuje tu fakt szyfrowania zarówno komunikacji między serwisami (wykorzystując mTLS), ale także szyfrowanie
+symetryczne komunikacji powiązanej z wymianą informacji o stanie klastra.
+Zapewnienie autoryzacji opiera się tu na wykorzystaniu kontrolnych list dostępu (ACL) opierających ten proces na tokenach
+dostępu, podzielonych na mniejsze politki i reguły.
+Dodatkowo komercyjna wersja Consula pozwala na znaczne rozszerzenie funkcjonalności - jednak i bez niej zasób ten jest bardzo
+szeroki.
+Z tego powodu Consul ustępuje w rankingu jedynie Istio.
+\bigskip
+
+Linkerd, podobnie jak Istio, zapewnia wbudowane centrum autoryzacji, dzięki któremu możliwe jest szeroko rozumiane
+zarządzanie certyfikatami, umożliwiającymi uwierzytelnienie podmiotów w komunikacji.
+Autoryzacja pozwala na ustalenie ogólnych zasad dla wszystkich żądań oraz wyspecyfikowanie wyjątków od reguł w postaci
+drobnoziarnistych polityk.
+Trzeba jednak zwrócić uwagę, iż kotwica bezpieczeństwa (ang. \textit{trust anchor}) musi być ręcznie wymieniana, co jak
+zauważają autorzy narzędzia nie jest procesem trywialnym.
+Przez ten fakt Linkerd musi być ocenione niżej niż Istio i Consul.
+\bigskip
+
+Traefik Mesh w swojej podstawowej wersji zawiera znacznie mniejszą ilość funkcjonalności niż wymienione wyżej implementacja Service Mesh.
+Większość funkcjonalności jest domyślnie wyłączona i wymaga przynajmniej utworzenia wpisów w konfiguracji (a w niektórych przypadkach
+ręcznego utworzenia części mechanizmów).
+Trzeba też zauważyć, że znaczna część wykorzystywanych modeli wydaje się mieć znikome zastosowanie produkcyjne (jeśli
+celem jest faktyczne wprowadzanie bezpieczeństwa systemu).
+W związku z tym Traefik jest oceniony najgorzej ze wszystkich implementacji.
 
 \begin{table}[h]
     \centering
@@ -312,11 +391,11 @@ dostęp do wbudowanej w Consula bazy danych typu klucz wartość.
         \hline
         1.  & Istio         & 3     \\
         \hline
-        2.  & Traefik       & 1     \\
+        2.  & Consul        & 1     \\
         \hline
         3.  & Linkerd       & 0     \\
         \hline
-        4.  & Consul        & 0     \\
+        4.  & Traefik       & 0     \\
         \hline
     \end{tabular}
     \caption{Oceny omawianych implementacji Service Mesh względem spełniania zasady zafuania}
