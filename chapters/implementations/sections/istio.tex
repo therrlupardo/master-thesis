@@ -200,5 +200,9 @@ Z założenia Envoy funkcjonuje jako Sidecar Proxy - a więc jest dodatkowym kon
 Funkcjonuje on w sposób niezależny od wspomnianego serwisu - modyfikacja jednego z nich nie wymaga zmiany drugiego~\cite{mastering-service-mesh}.
 \bigskip
 
-% TODO: uzupełnić opis Envoy
-\textcolor{red}{TODO: Uzupełnić danymi z innych źródeł, książka o Istio? dokumentacja? jakieś blogi? Może jakiś fajny diagram się znajdzie}
+Envoy zawiera bardzo szeroką funkcjonalność, którą można dostosować pod własne potrzeby uzupełniając w odpowiedni sposób
+wykorzystywaną przez niego konfigurację.
+W przypadku domyślnej instalacji Istio wykorzystywane jest ponad 8000 linii konfiguracji, dzięki czemu znaczna część jego
+funkcjonalności jest domyślnie włączona i odpowiednio skonfigurowana - a operatorowi pozostaje jedynie uruchomienie samego Istio
+żeby z tej funkcjonalności móc skorzystać~\cite{mastering-service-mesh}.
+\bigskip
