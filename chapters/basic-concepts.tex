@@ -2,6 +2,64 @@
 
 W tym rozdziale omówione zostaną podstawowe pojęcia, zrozumienie których umożliwi lepsze zrozumienie konceptów przedstawionych w dalszych rozdziałach tej pracy.
 
+\section{Architektura monolityczna}\label{sec:architektura-monolityczna}
+
+Architektura monolityczna jest jedną z najprostszych, a także najstarszych architektur stosowanych do budowania systemów
+komputerowych.
+Jej cechą szczególną jest fakt, iż cały system jest jedną, wielką aplikacją, zazwyczaj podzieloną na 3 logiczne części -
+bazę danych, serwer (obejmujący logikę biznesową systemu) oraz klienta (interfejs, z którym bezpośrednio komunikuje się
+użytkownik systemu)~\cite{atlassian-monolith-vs-microservice}.
+\bigskip
+
+Zaletą architektury monolitycznej jest jej prostota - wszystkie wymagania są zamknięte w jednym dużym pudełku.
+Dzięki temu zapewnianie podstawowych funkcjonalności, takich jak na przykład mechanizmy autoryzacji żądań
+czy obserwowalności ogranicza się do skonfigurowania ich w jednym miejscu.
+Ponadto zmniejszony jest nakład prac potrzebnych na zapewnienie odpowiedniej komunikacji między komponentami systemu -
+ponieważ ograniczają do 2 dróg komunikacji - między klientem i serwerem oraz serwerem i bazą danych~\cite{wady-zalety-monolity-mikroserwisy}.
+\bigskip
+
+Z drugiej strony architektura monolityczna wraz ze wzrostem złożoności systemu staje się znacznie trudniejsza w utrzymaniu.
+Dotyczy to zarówno pracy programistów, którzy mają ciągle rosnącą bazę kodu do utrzymania, ale także operatorów czy wdrożeniowców
+- gdyż uruchomienie dużej aplikacji zbudowanej w architekturze monolitycznej wymusza posiadanie wydajnych maszyn, które będą w stanie ją uruchomić.
+Ponadto takie systemy są trudne do dobrego wyskalowania - ponieważ jedynym sposobem na to jest uruchomienie drugiej kopii
+całego systemu.
+Systemy oparte na architekturze monolitycznej często też mają wąskie gardła w postaci pojedynczego punktu awarii - a więc
+jeśli nastąpi jeden błąd w systemie, ze sporym prawdopodobieństwem uniemożliwi to dalszą pracę całego systemu~\cite{wady-zalety-monolity-mikroserwisy}.
+\bigskip
+
+\section{Architektura mikroserwisowa}\label{sec:architektura-mikroserwisowa}
+
+Architektura mikroserwisowa to sposób tworzenia systemów informatycznych opartych na małych, zazwyczaj niezależnych od siebie
+częściach - nazywanych serwisami bądź mikroserwisami.
+Wspomniana niezależność może być interpretowana w różny sposób - zarówno jeśli chodzi o rozdzielenie logiki biznesowej
+i danych na rozdzielne komponenty (tak, że serwis ma dostęp tylko do danych, z których faktycznie korzysta), jak i
+odejście od konieczności korzystania z tych samych technologii do wykonywania wszystkich operacji w systemie~\cite{atlassian-monolith-vs-microservice}.
+\bigskip
+
+Najważniejszą zaletą architektury mikroserwisowej jest wspomniana wcześniej niezależność między serwisami.
+Pozwala ona także na ustalenie jawnych podziałów programistów na mniejsze zespoły - także że każdy zespół utrzymuje
+jedną z części systemu - zmiany w kodzie jednego serwisu nie będą (zazwyczaj) wpływać na kod w innych serwisach.
+Procesy wdrażania czy skalowania stają się znacznie prostsze - w przeciwieństwie do architektury monolitycznej nie ma konieczności
+uruchamiania pełnych kopii całego systemu - możliwe jest wdrażanie czy skalowanie pojedynczych serwisów.
+Dodatkowo zanika problem pojedynczego punktu awarii - w razie wystąpienia błędów w jednym serwisie, pozostałe mogą działać dalej~\cite{atlassian-monolith-vs-microservice}.
+\bigskip
+
+Do wad architektury mikroserwisowej należy zaliczyć przede wszystkim jej złożoność - objawiającej się zarówno koniecznością
+uwzględnienia w architekturze komunikacji między serwisami, jak i koniecznością kontroli niezależnych od siebie zmian w bazie kodu
+źródłowego systemu.
+Konieczne staje się zapewnienie odpowiedniego zarządzania całym systemem, często w oparciu o którąś z metodyk wytwarzania oprogramowania (jak Agile).
+Problematyczne staje się też szukanie błędów w kodzie.
+W przypadku architektury monolitycznej cały kod znajduje się w jednym miejscu - dzięki czemu programista może w prosty sposób
+prześledzić zdarzenia występujące w systemie.
+W przypadku architektury mikroserwisowej żądania często przetwarzane są przez wiele serwisów, przez co debugowanie musi uwzględnić
+także komunikację między nimi~\cite{atlassian-monolith-vs-microservice}.
+\bigskip
+
+Service Mesh, jak nazwa wskazuje, opiera się właśnie na wykorzystaniu architektury mikroserwisowej.
+Dzięki jego wykorzystaniu część wad tego podejścia może być rozwiązana w relatywnie prosty sposób - co jednak zostanie opisane
+dokładniej w rozdziałach~\ref{ch:service-mesh},~\ref{ch:implementacje-service-mesh} i~\ref{ch:orastar}.
+\bigskip
+
 
 \section{Środowisko chmurowe}\label{sec:srodowisko-chmurowe}
 
@@ -29,14 +87,9 @@ Wyróżnia się kilka podstawowych modeli przetwarzania opartych na środowiskac
     Zazwyczaj z perspektywy usługodawcy wykorzystywany jest model PaaS, na którym uruchamiana jest tworzona przez niego usługa -
     natomiast z perspektywy usługobiorcy na sama usługa będzie dostępna w modelu SaaS~\cite{azure-saas}.
 \end{itemize}
+\bigskip
 
 W tej pracy skupiać się będziemy na tworzeniu usług, zazwyczaj na przygotowane wcześniej infrastruktury chmurowe - a więc na modelu PaaS .
-
-
-\section{Architektura monolityczna}\label{sec:architektura-monolityczna}
-% TODO - uzupełnić opis architektury monolitycznej
-\textcolor{red}{FIXME: uzupełnić opis architektury monolitycznej}
-\bigskip
 
 
 \section{Wirtualizacja, Konteneryzacja}\label{sec:wirtualizacja-konteneryzacja}
@@ -62,10 +115,6 @@ zyskując przy tym inną ważną cechę - współdzielą system operacyjny z hos
 Dzięki temu aplikacje uruchomione w kontenerach mogą komunikować się między sobą za pomocą specjalnie określonych kanałów wymiany informacji.
 
 
-\section{Architektura mikroserwisowa}\label{sec:architektura-mikroserwisowa}
-% TODO - uzupełnić opis architektury mikroserwisowej
-\textcolor{red}{FIXME: uzupełnić opis architektury mikroserwisowej}
-\bigskip
 
 \section{Docker}\label{sec:docker}
 
@@ -174,6 +223,19 @@ Węzły wchodzące w skład klastra Kubernetes składają się z:
 
 \section{Api Gateway}\label{sec:api-gateway}
 
-%TODO:Chyba całkiem ważne pojęcie - gdzieś widziałem artykuł, w którym jest porównanie AG do SM, bo są podobno często mylone
-\textcolor{red}{FIXME :Chyba całkiem ważne pojęcie - gdzieś widziałem artykuł, w którym jest porównanie AG do SM, bo są podobno często mylone.
-Można wspomnieć czy jest AG i czym się różni od SM (ale tak ogólnie, bo SM będzie opisany dokładniej później)}
+API Gateway jest elementem architektury, służącym jako brama wejściowa do systemu.
+Oznacza to, że każde żądanie kierowane do systemu, musi najpierw przejść przez API Gateway.
+Dzięki temu możliwe jest wprowadzenie szeregu operacji wykonywanych na tychże żądaniach - jak na przykład wymuszenie ich
+autoryzacji czy logowanie faktu ich przybycia.
+API Gateway zazwyczaj jest traktowany jako osobna warstwa architektury systemu, co często objawia się wdrożeniem go oddzielnie
+od pozostałej części systemu - co znacznie upraszcza przeprowadzenie tego procesu~\cite{service-mesh-vs-api-gateway}.
+\bigskip
+
+Pojęcie Service Mesh zostanie dokładniej wyjaśnione w rozdziale~\ref{ch:service-mesh}, jednak przy omawianiu API Gateway koniczne
+jest wskazaniu kilku podobieństw i różnic między tymi dwoma rozwiązaniami.
+Przede wszystkim ich cechą wspólną jest zapewnienie komunikacji między serwisami w warstwie aplikacji - L7 - a więc w warstwie
+odpowiedzialnej za komunikację między użytkownikiem końcowym a systemem.
+Poza tym jednak Service Mesh skupia się na zapewnieniu dalszej komunikacji między serwisami (warstwa transportowa - L4),
+gdzie API Gateway skupia się na dostarczeniu funkcjonalności dla samego API systemu - często dostarczając je jako
+osobny produkt~\cite{service-mesh-vs-api-gateway}.
+\bigskip
