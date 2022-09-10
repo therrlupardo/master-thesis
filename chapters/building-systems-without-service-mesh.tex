@@ -43,6 +43,52 @@ Przykładami narzędzi, z których można skorzystać w celu zapewnienia obserwo
 \bigskip
 
 \section{Routing}\label{sec:no-mesh-routing}
+
+Jak opisano w rozdziale~\ref{sec:routing}, Routing jest procesem pozwalającym na określenie, w jaki sposób
+żądanie powinno być transportowane pomiędzy serwisami.
+W tej analizie rozpatrywane są następujące elementy zapewniania routingu wszystkie dokładniej zdefiniowane w~\ref{sec:routing}:
+\begin{itemize}
+    \item \textit{Shift traffic}
+    \item \textit{Split traffic}
+    \item \textit{Circuit breaking}
+    \item Kontrola nad ruchem przychodzącym i wychodzącym
+    \item Symulacja błędów i opóźnień w sieci
+\end{itemize}
+\bigskip
+
+\textit{Split traffic} może być osiągnięte w prosty sposób jeśli system został uruchomiony w oparciu o orkiestratory,
+takie jak Kubernetes czy Docker Swarm.
+Po stronie operatora pozostaje jedynie uruchomienie nowej instancji danego serwisu (automatyczne skalowanie
+zostanie rozważone w następnej sekcji).
+W dużym uproszczeniu polegać to będzie na grupowaniu instancji tego samego serwisu w grupy i równomierne
+rozkładanie żądań pomiędzy nie.
+\bigskip
+
+Inaczej sytuacja wygląda w przypadku \textit{shift traffic}.
+Osiągnięcie tej funkcjonalności, lub jej pochodnych, takich jak na przykład Blue/Green Deployment
+jest znacznie trudniejsze bez wykorzystania Service Mesh - a dokładniej wymaga zrobienia wszystkiego ręcznie.
+Autorzy artykułów~\cite{continuous-blue-green-kubernetes} i~\cite{blue-green-kubernetes-quick-guide} wskazują,
+że zapewnienie tej funkcjonalności w czystym Kubernetesie nie jest możliwe i najlepszym rozwiązaniem
+będzie wykorzystanie do tego zewnętrznych narzędzi - pokazując Istio jako przykład jednego z nich.
+\bigskip
+
+Analogicznie sytuacja wygląda z tworzeniem implementacji \textit{Circuit breakera}.
+Kubernetes nie wspiera domyślnie tej funkcjonalności - konieczne jest zainstalowanie dodatkowych
+narzędzi, takich jak na przykład wywodzący się z Netflixa Hystrix (który jednak nie jest już aktywnie rozwijany)~\cite{hystrix}.
+\bigskip
+
+Kontrolę nad ruchem przychodzącym można uzyskać przykładowo wykorzystując API Gateway~\ref{sec:api-gateway}.
+Mechanizm ten tworzy bramę, przez którą musi przejść każde żądanie wchodzące do systemu.
+Pozwala to na jego manipulację - na przykład poprzez dołączenie specyficznych danych w jego nagłówku.
+Osiągnięcie analogicznej funkcjonalności dla żądań wychodzących wymaga zastosowania Service Mesh lub utworzenia
+własnego narzędzia.
+\bigskip
+
+Symulacja występowania błędów bądź opóźnień w sieci jest trudna do osiągnięcia bez Service Mesh.
+Jedyną opcją wydają się narzędzia, które pozwalają na symulację dużego ruchu sieciowego -
+jednak nie są one tak stabilne w testach jak opcje udostępnione na przykład przez Istio.
+\bigskip
+
 \section{Automatyczne skalowanie}\label{sec:no-mesh-autoscaling}
 \section{Podział obowiązków}\label{sec:no-mesh-separation-of-duties}
 \section{Bezpieczeństwo}\label{sec:no-mesh-trust}
