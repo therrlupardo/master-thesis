@@ -115,7 +115,40 @@ W takiej sytuacji po stronie programisty pozostaje jednak przygotowanie kodu źr
 
 \section{Bezpieczeństwo}\label{sec:no-mesh-trust}
 
+Bezpieczeństwo jest kluczowym aspektem każdego systemu informatycznego, szczególnie tych opartych
+na wykorzystaniu sieci.
+Mechanizmy takie jak uwierzytelnienie czy autoryzacja są dostępne pod wieloma implementacjami,
+od operatorów i programistów zależy tylko wybór tego, które im najbardziej odpowiada.
+W większości przypadków skorzystanie z niego wymaga uruchomienia dodatkowego serwisu dla wybranego narzędzia,
+odpowiedniego skonfigurowania go oraz podłączenia odpowiedniej konfiguracji do serwisów.
+Podobnie jak w przypadków innych wspominanych narzędzi, część z tych operacji będzie wykonywana przez operatora,
+a część przez programistę.
+\bigskip
 
+Warto zwrócić także uwagę na miejsce, w którym sprawdzana jest tożsamość klienta lub jego autoryzacja
+do wykonania zlecanej operacji.
+Można to wykonać na poziomie API Gateway - jednak będzie to bardzo proste zabezpieczenie - i po jego
+złamaniu potencjalny atakujący będzie miał dostęp do dowolnego serwisu stojącego za bramą.
+Lepszym podejściem byłaby weryfikacja uwierzytelnienia i autoryzacji na poziomie każdego serwisu z osobna.
+Narzędzia takie jak na przykład Keycloak~\cite{keycloak} pozwalają na uwierzytelnienie każdego zapytania
+na poziomie serwisu - a w wykorzystywanych przez nie tokenach JWT zawarte mogą być role, pozwalające
+także na autoryzację klienta do skorzystania z danej usługi.
+\bigskip
+
+Audytowalność jest bardziej złożonym procesem - jednak można go osiągnąć przykładowo wykorzystując API Gateway,
+który będzie zapisywać informacje o każdym żądaniu przychodzącym do systemu.
+Do zapewnienia pełnej informacji o zachowaniu systemu warto wykorzystać także narzędzia do śledzenia rozproszonych
+żądań, takie jak na przykład Jaeger~\cite{jaeger}.
+Pozwoli to nie tylko na stwierdzenie faktu, że ktoś wykonał żądanie, ale także prześledzić całą jego drogę przez system.
+Innym sposobem może być także utworzenie odpowiednich triggerów na bazach danych, zapisujących informację
+o operatorach zapytań modyfikujących zapisane w nich dane.
+\bigskip
+
+Kubernetes domyślnie nie wspiera komunikacji między serwisami wykorzystującej mTLS.
+Wprowadzenie tej funkcjonalności wymaga skorzystania z Service Mesh.
+Możliwe jest jednak utworzenie odpowiednich polityk, dzięki którym można ograniczyć
+dostęp serwisów bądź zewnętrznych użytkowników do usług wchodzących w skład systemu.
+\bigskip
 
 \section{Automatyczne odkrywanie i rejestracja}\label{sec:no-mesh-auto-discovery-registration}
 \section{Odporność}\label{sec:no-mesh-resiliency}
