@@ -1,12 +1,47 @@
 \chapter{Budowa systemów bez wykorzystania Service Mesh}\label{ch:budowa-systemów-bez-wykorzystania-service-mesh}
 
-W tym rozdziale ponownie przeanalizowane zostaną zasady ORASTAR - jednak w tym przypadku omówione zostaną podstawowe metody
-na ich implementację bez wykorzystania Service Mesh.
+Koncept Service Mesh jest bardzo złożony - niezależnie od wybranej implementacji.
+Z tego też powodu przed rozpoczęciem wdrożenia konieczne jest przeanalizowanie, czy tak naprawdę jest on
+faktycznie rozwiązaniem koniecznym - czy nie ma możliwości osiągnięcia tych samych funkcjonalności, wykorzystując
+znacznie mniej zasobów i czasu operatorów i programistów.
+\bigskip
 
-\textcolor{red}{FIXME: do uzupełnienia sekcje poniżej}
+W tym rozdziale ponownie zostaną przeanalizowane zasady ORASTAR - w tym przypadku jednak omówione zostaną
+możliwości ich implementacji w architekturze mikroserwisowej, ale bez wykorzystania żadnej z implementacji Service Mesh.
 \bigskip
 
 \section{Obserwowalność}\label{sec:no-mesh-observability}
+
+Jak opisano wcześniej w rozdziale~\ref{sec:observability}, obserwowalność jest cechą systemu określającą
+jego przystosowanie do obserwacji jego wewnętrznego stanu, co zazwyczaj sprowadza się do udostępniania szeregu metryk,
+logów oraz śladów dla odbiorcy, oraz umożliwienia ich wygodnej analizy.
+\bigskip
+
+W każdym z wymienionych wyżej przypadków warto jest skorzystać z gotowych, zewnętrznych narzędzi - gdyż są
+sprawdzone w produkcyjnym użyciu i zapewniają większość wymaganych funkcjonalności.
+Zazwyczaj ich instalacja sprowadza się do dwóch kroków:
+\begin{itemize}
+    \item Uruchomienia serwera / poda, na którym zbierane będą dane.
+    Zazwyczaj wraz z takim serwerem uruchamiane jest też narzędzie pozwalające na wizualizację zbieranych danych.
+    W obu przypadkach konieczne będzie odpowiednie skonfigurowanie go zarówno od strony dostarczanych funkcjonalności,
+    jak i udostępnienie go innym podmiotom w sieci.
+    \item Skonfigurowanie każdego serwisu w celu umożliwienia mu komunikacji z uruchomioną usługą monitorującą.
+    Zazwyczaj sprowadzi się to do instalacji odpowiedniej biblioteki oraz umieszczenia wpisu w konfiguracji serwisu.
+    Trzeba jednak zwrócić uwagę na sytuację, w której różne serwisy są utworzone w oparciu o różne technologie -
+    nie zawsze takie biblioteki będą dostępne.
+    Może okazać się konieczne utworzenie własnej implementacji komunikacji z danym narzędziem
+\end{itemize}
+\bigskip
+
+Przykładami narzędzi, z których można skorzystać w celu zapewnienia obserwowalności mogą być:
+\begin{itemize}
+    \item Zbieranie metryk - Grafana~\cite{grafana}, Prometheus~\cite{prometheus}
+    \item Zbieranie rozproszonych śladów - Sentry~\cite{sentry}, Jeager~\cite{jaeger}, Zipkin~\cite{zipkin}
+    \item Zbieranie logów z serwisów - ElasticStack~\cite{elastic}
+\end{itemize}
+
+\bigskip
+
 \section{Routing}\label{sec:no-mesh-routing}
 \section{Automatyczne skalowanie}\label{sec:no-mesh-autoscaling}
 \section{Podział obowiązków}\label{sec:no-mesh-separation-of-duties}
