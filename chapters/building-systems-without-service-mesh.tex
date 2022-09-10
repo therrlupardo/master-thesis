@@ -151,5 +151,28 @@ dostęp serwisów bądź zewnętrznych użytkowników do usług wchodzących w s
 \bigskip
 
 \section{Automatyczne odkrywanie i rejestracja}\label{sec:no-mesh-auto-discovery-registration}
+
+Automatyczne odkrywanie i rejestracja serwisów są bardzo rozbudowanym aspektem w architekturze
+mikroserwisowej, także bez wykorzystania Service Mesh.
+W obu przypadkach funkcjonuje bardzo duża liczba rozwiązań, także operatorzy i programiści
+mogą wybrać to, które im najbardziej odpowiada.
+\bigskip
+
+Automatyczne odkrywanie i rejestrację można podzielić na 2 rodzaje: realizowane po stronie klienta i po stronie serwera.
+Podejścia te różnią się tym, że w przypadku klienta najpierw weryfikowana jest lista dostępnych
+instancji serwisów, a żądanie kierowane jest od razu do wybranego z listy.
+Także za odpowiednie rozkładanie żądań musi być odpowiedzialny klient~\cite{nginx-service-discovery}.
+Przykładem takiego podejścia może być połączenie dwóch Netflixowych rozwiązań: Eureki~\cite{netflix-eureka}
+(rejestr) oraz Ribbona~\cite{netflix-ribbon} (klient IPC komunikujący się z Eureką).
+\bigskip
+
+W przypadku podejścia opartego na serwerze, klient kieruje zapytanie zawsze do tego samego (przynajmniej z jego perspektywy) load balancera.
+Dopiero w tym momencie następuje weryfikacja zarejestrowanych serwisów i wybór odpowiedniego do przetworzenia żądania~\cite{nginx-service-discovery}.
+Przykładem dla takiego podejścia może być na przykład \textit{AWS Elastic Load Balancer}~\cite{aws-elb}.
+W przypadku Kubernetesa możliwe jest także skorzystanie z rejestru w postaci komponentu \textit{Etcd}~\cite{etcd}.
+\bigskip
+
+
+
 \section{Odporność}\label{sec:no-mesh-resiliency}
 
