@@ -176,3 +176,36 @@ W przypadku Kubernetesa możliwe jest także skorzystanie z rejestru w postaci k
 
 \section{Odporność}\label{sec:no-mesh-resiliency}
 
+Jak opisano wcześniej w rozdziale~\ref{sec:resiliency} odpornością możemy nazwać sposób, w jaki system
+reaguje na potencjalnie niebezpieczne sytuacje - zarówno z perspektywy bezpieczeństwa opisanego w poprzednich
+sekcjach~\ref{sec:trust}~\ref{sec:no-mesh-trust}, ale także z perspektywy zagrożeń powiązanych
+z dostępnością systemu czy też szeroko rozumianym jego poprawnym działaniem.
+\bigskip
+
+Istotną rolę w zapewnieniu odporności zapewniają funkcjonalności opisane w poprzednich sekcjach:
+obserwowalność~\ref{sec:no-mesh-observability}, routing~\ref{sec:no-mesh-routing}, automatyczne skalowanie~\ref{sec:no-mesh-autoscaling}
+oraz automatyczna rejestracja i odkrywanie serwisów~\ref{sec:no-mesh-auto-discovery-registration}.
+Podobnie jak w przypadku omawiania odporności w różnych implementacjach Service Mesh, w tej sekcji
+nacisk zostanie położony na reakcję na wystąpienie awarii w systemie oraz zapewnienie jest wysokiej dostępności (w sposób inny
+niż automatyczne skalowanie).
+\bigskip
+
+Aby zapewnić wysoką dostępność można skorzystać z jednego ze wzorców:
+\begin{itemize}
+    \item \textit{Circuit breaker} - opisywany wcześniej w sekcji~\ref{sec:no-mesh-routing}
+    \item \textit{Bulkhead} - wzorzec polegający na podzieleniu aplikacji na niezależne partycje.
+    Dzięki temu w momencie wystąpienia błędu w jednej części systemu nie jest on propagowany
+    do innych jego części.
+    \item \textit{Stateless} - wzorzec architektoniczny, w którym serwisy nie posiadają swojego stanu -
+    a więc nie przechowują żadnych danych.
+    Dzięki temu w momencie wystąpienia błędu serwis może być bardzo szybko zastąpiony kopią,
+    która nie będzie wymagać żadnych dodatkowych danych do działania.
+    \item \textit{Retry Design} - umożliwiający automatyczne ponowienie żądania, w którym wystąpił błąd
+    \item \textit{Timeout Design} - umożliwiający określenie czasu, po którym przetwarzanie żądania zostanie
+    automatycznie przerwane.
+\end{itemize}
+\bigskip
+
+Większość z tych wzorców wymaga wykonania implementacji przez programistę - albo przynajmniej
+przeszukania dostępnych bibliotek dla technologii, w której utworzony został dany serwis.
+Powoduje to, że zapewnienie odporności serwisów bez wykorzystania Service Mesh jest czasochłonnym procesem.
