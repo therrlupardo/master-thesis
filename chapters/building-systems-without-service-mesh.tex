@@ -90,8 +90,33 @@ jednak nie są one tak stabilne w testach jak opcje udostępnione na przykład p
 \bigskip
 
 \section{Automatyczne skalowanie}\label{sec:no-mesh-autoscaling}
+
+Automatyczne skalowanie w przypadku różnych implementacji Service Mesh opierało się na wykorzystaniu
+mechanizmów dostarczanych przez platformę, na której były uruchomione (zazwyczaj Kubernetes).
+W przypadku systemu, który z niego nie korzysta z Service Mesh, sytuacja będzie wyglądać analogicznie
+- zapewnienie automatycznego skalowania będzie osiągane poprzez mechanizmy orkiestratora.
+Jedyną rolą programisty / operatora będzie dostarczenie odpowiednich metryk - co zostało opisane w sekcji~\ref{sec:no-mesh-observability}.
+
 \section{Podział obowiązków}\label{sec:no-mesh-separation-of-duties}
+
+Jedną z podstawowych cech dowolnego Service Mesh jest zapewnienie dokładnego podziału obowiązków między
+programistą i operatorem.
+Bez wykorzystania Service Mesh nie jest to proste do osiągnięcia - co widać po omówionych wyżej przykładach.
+W wielu przypadkach wprowadzenie nowej funkcjonalności wymagać będzie od operatora utworzenia instancji
+odpowiedniego narzędzia, a po stronie programisty podłączenie go we wszystkich wymagających tego serwisach.
+Analogicznie, jeśli zostanie wprowadzona dowolna zmiana po stronie infrastruktury, musi być zmieniona także konfiguracja
+serwisów.
+\bigskip
+
+Prostym obejściem tego problemu jest zastosowanie zmiennych środowiskowych, którymi będzie mógł zarządzać operator.
+W takiej sytuacji po stronie programisty pozostaje jednak przygotowanie kodu źródłowego w taki sposób,
+żeby mógł z tych zmiennych skorzystać.
+\bigskip
+
 \section{Bezpieczeństwo}\label{sec:no-mesh-trust}
+
+
+
 \section{Automatyczne odkrywanie i rejestracja}\label{sec:no-mesh-auto-discovery-registration}
 \section{Odporność}\label{sec:no-mesh-resiliency}
 
