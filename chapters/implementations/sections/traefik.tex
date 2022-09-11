@@ -3,8 +3,7 @@ Traefik Mesh, znany wcześniej jako Maesh, jest otwarto-źródłową implementac
 zbudowaną w oparciu o wykorzystanie Traefik Proxy.
 W przeciwieństwie do rozwiązań omawianych w poprzednich rozdziałach, Traefik Mesh jest rozwiązaniem nieinwazyjnym,
 jak to określają jego autorzy,
-a więc nie wymusza stosowania Service Proxy dołączonego do każdego serwisu z osobna,
-ale do każdego węzła w ramach klastra Kubernetes.
+a więc Service Proxy, zamiast do każdego z serwisów, są przypisywane do węzłów tworzących klaster Kubernetesa.
 Takie podejście jest nazywane architekturą host/node proxy~\cite{traefik-docs}.
 \bigskip
 

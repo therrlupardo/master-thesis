@@ -71,16 +71,16 @@ dotyczącego zmiany stanu centrum danych bądź reakcji na występujące w nim b
 Jest on odpowiedzialny bezpośrednio za sprawdzanie statusu elementu, do którego jest przypisany.
 \bigskip
 
-Sprawdzanie stanu w Consulu polega na losowym odpytywaniu o stan konkretnego klienta.
+Sprawdzanie stanu w Consulu polega na losowym wypytywaniu o stan konkretnego klienta.
 Jeśli nie zwróci on żadnej odpowiedzi w określonym czasie, to inni klienci otrzymują zadanie sprawdzenia jego stanu.
 Jeśli wciąż nie będzie odpowiedzi, to zostanie oznaczony jako podejrzany (ale wciąż pozostaje elementem centra danych).
 Jeśli po określonym w konfiguracji czasie klient dalej nie zwróci odpowiedzi, jest uznawany za martwy - i ten status jest
-przekazywany po centrum danych za pomocą \textit{gossip protocol}~\cite{consul-docs}.
+przekazywany do centrum danych za pomocą \textit{gossip protocol}~\cite{consul-docs}.
 \bigskip
 
 \textbf{Serwer} odgrywa rolę zarządzającą centrum danych, poprzez odpowiednie uzupełnianie i odczyt danych z rozproszonej bazy danych typu klucz-wartość.
 Jak wcześniej wspomniano, typowo w ramach jednego centrum danych tę rolę odgrywa 3 lub 5 instancji (zawsze liczba nieparzysta).
-Jedna z instancji Serwera odgrywa rolę lidera, która wyróżnia się ona możliwością zapisu do bazy danych.
+Jedna z instancji Serwera odgrywa rolę lidera, która wyróżnia się możliwością zapisu do bazy danych.
 Pozostałe mogą tylko je odczytać lub zlecić liderowi zapis~\cite{consul-docs}.
 \bigskip
 

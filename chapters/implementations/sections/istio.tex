@@ -2,7 +2,7 @@
 \label{sec:istio}
 
 Istio jest pierwszą implementacją, która działała w oparciu o wstrzykiwanie Service Proxy równolegle do kontenerów z serwisami.
-Początkowo powstała jak połączenie 3 projektów, utworzonych przez IBM (control plane obsługujące ruch sieciowy),
+Powstała w efekcie połączenia 3 projektów, utworzonych, kolejno, przez IBM (control plane obsługujące ruch sieciowy),
 Google (control plane zapewniające uwierzytelnienie czy zbieranie danych telemetrycznych z żądań przechodzących przez sieć)
 oraz Lyft (Envoy, sidecar dla serwisów, dokładniej opisany w rozdziale~\ref{subsec:envoy}).
 \bigksip
@@ -28,9 +28,9 @@ odpowiedzialną za zarządzanie ruchem sieciowym wchodzącym i wychodzącym z se
 \subsection{Data Plane}\label{subsec:istio-data-plane}
 Data Plane to część odpowiedzialna za przechwytywanie wszystkich pakietów i żądań wchodzących i wychodzących z
 serwisów należących do Service Mesh.
-Jest odpowiedzialny za sprawdzanie stanu serwisów (ang. \textit{Health checking}), odpowiedniego rozkładania i
-rozprowadzania żądań (\textit{Load balancing} i \textit{Routing}), zapewnienie bezpieczeństwa (w postaci między innymi
-uwierzytelnienia i autoryzacji), a także zapewnienie obserwowalności serwisu.
+Jest odpowiedzialny za sprawdzanie stanu serwisów (ang. \textit{Health checking}), odpowiednie rozkładanie i
+rozprowadzanie żądań (\textit{Load balancing} i \textit{Routing}), zapewnienie bezpieczeństwa (w postaci między innymi
+uwierzytelnienia i autoryzacji) oraz obserwowalności serwisu.
 \bigskip
 
 Główną składową Data Plane jest Service Proxy (domyślnie jest to Envoy~\ref{subsec:envoy}, ale Istio pozwala także na wykorzystanie innych
@@ -86,7 +86,7 @@ Galley jest zbudowane z kilku mniejszych elementów:
 
 \subsubsection{Pilot}
 Pilot jest najważniejszym elementem Control Plane.
-Jego głównym zadaniem zarządzenie ruchem sieciowym przechodzącym przez Service Mesh,
+Jego głównym zadaniem jest zarządzenie ruchem sieciowym przechodzącym przez Service Mesh,
 poprzez udostępnianie w czasie rzeczywistym konfiguracji ustalanej przez Galley~\cite{mastering-service-mesh}.
 
 \begin{figure}[h]
@@ -168,7 +168,7 @@ Mixer to komponent pozwalający na abstrakcję części infrastruktury od system
 które umożliwiają przykładowo zbieranie logów z serwisów).
 Mixer komunikuje się z elementami wchodzącymi w skład infrastruktury poprzez zestaw adapterów (zarówno natywnych, jak i zewnętrznych) -
 określających co ma być wysyłane, do kogo i kiedy~\cite{istio-up-and-running}.
-Głównym celem Mixera jest wymuszenie przestrzegania różnego rodzaju polityk przez Service Proxy oraz zbieranie wszelkiego rodzaju metryk (a więc zapewnienie obserwowalności).
+Głównym celem Mixera jest wymuszenie przestrzegania różnego rodzaju polityk przez Service Proxy oraz zbieranie wszelkich metryk (a więc zapewnienie obserwowalności).
 \bigskip
 
 Sidecar Proxy komunikują się z Mixerem przed każdym żądaniem (w celu potwierdzenia jego zgodności z ustalonymi politykami)
@@ -202,12 +202,12 @@ Konfigurację Mixera określa się za pomocą poniższego zbioru elementów~\cit
 
 \subsubsection{Citadel}
 Citadel to komponent odpowiedzialny bezpośrednio za zapewnienie bezpieczeństwa komunikacji między serwisami oraz między końcowymi użytkownikami a systemem.
-Zapewnia mechanizmy nadawania tożsamości serwisom i użytkownikom, a później jej uwierzytelnianie - a także szeroko pojętą autoryzację serwisów do komunikacji z innymi serwisami~\cite{istio-up-and-running}.
+Wprowadza on mechanizmy nadawania tożsamości serwisom i użytkownikom, a później jej uwierzytelnianie - a także szeroko pojętą autoryzację serwisów do komunikacji z innymi serwisami~\cite{istio-up-and-running}.
 Citadel jest też implementacją Infrastruktury Klucza Publicznego (PKI) oraz odpowiada za generowanie, rotację i odwoływanie kluczy wykorzystywanych podczas komunikacji~\cite{mastering-service-mesh}.
 
 
 \subsection{Envoy}\label{subsec:envoy}
-Jak wcześniej wspomniano, jako Sidecar Proxy dla Istio wykorzystywany jest rozszerzona wersja Envoy~\cite{envoy}, dostarczanego przez firmę Lyft.
+Jak wcześniej wspomniano, jako Sidecar Proxy dla Istio wykorzystywana jest rozszerzona wersja Envoy~\cite{envoy}, dostarczanego przez firmę Lyft.
 Jest to dobrze przetestowany, wydajny komponent, powodujący niewielkie opóźnienia podczas komunikacji między serwisami.
 Jego zadaniem jest zarządzanie ruchem sieciowym oraz zbieranie danych telemetrycznych ze wszystkich żądań wchodzących i wychodzących z serwisów.
 Operuje na 3 i 4 warstwie systemu OSI wykorzystując różne protokoły, takie jak HTTP/1.1, HTTP/2, gRCP czy TCP~\cite{mastering-service-mesh}.
@@ -221,5 +221,5 @@ Envoy zawiera bardzo szeroką funkcjonalność, którą można dostosować pod w
 wykorzystywaną przez niego konfigurację.
 W przypadku domyślnej instalacji Istio wykorzystywane jest ponad 8000 linii konfiguracji, dzięki czemu znaczna część jego
 funkcjonalności jest domyślnie włączona i odpowiednio skonfigurowana - a operatorowi pozostaje jedynie uruchomienie samego Istio
-aby mieć możliwość wykorzystania z tej funkcjonalności~\cite{mastering-service-mesh}.
+aby mieć możliwość skorzystania z tej funkcjonalności~\cite{mastering-service-mesh}.
 \bigskip
