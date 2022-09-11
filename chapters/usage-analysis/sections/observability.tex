@@ -1,23 +1,23 @@
-\section{Observability}\label{sec:observability}
+\section{Obserwowalność}\label{sec:observability}
 
 \subsection{Czym jest obserwowalność?}\label{subsec:observability-definition}
 
 Pierwszą z zasad ORASTAR - czyli zbioru cech, które powinien spełniać dobry Service Mesh - jest \textbf{obserwowalność}.
 Jest to cecha określająca przystosowanie czegoś, w tym przypadku serwisu, do umożliwienia komuś obserwacji swojego wewnętrznego stanu.
 W przypadku systemów komputerowych, zazwyczaj sprowadza się to do udostępnienia szeregu metryk oraz logów z systemu w formie
-zrozumiałej dla odbiorcy - oraz umożliwienie mu ich analizy.
+zrozumiałej dla odbiorcy oraz umożliwienie mu ich analizy~\cite{what-is-observability}.
 \bigskip
 
 W przypadku Service Mesh zazwyczaj rozważamy zbiór komunikujących się ze sobą serwisów, często liczonych w dziesiątkach, jeśli nie setkach instancji.
-W przypadku takiego procesu, stan serwisów jest bardzo istotny - przykładowo w razie awarii jednego z serwisów, operator powinien zostać o tym poinformowany,
+W przypadku takiego procesu, stan serwisów jest bardzo istotny - przykładowo w razie awarii jednego z nich, operator powinien zostać o tym poinformowany,
 wraz z dodatkową informacją o przyczynach błędu.
-System poza udzieleniem informacji powinien także w jakiś sposób zareagować na tego typu usterkę - jednak za tą część odpowiedzialna jest
-zasada \textit{Resiliency}, która zostanie opisana w jednej z następnych sekcji.
+System poza udzieleniem takiej informacji powinien także w jakiś sposób na nią zareagować  - jednak za tą część odpowiedzialna jest
+zasada Odporności, opisana dokładniej w sekcji~\ref{sec:resiliency}.
 \bigskip
 
 Stan serwisu nie ogranicza się jednak do opcji \textit{poprawnie} i \textit{niepoprawnie} działający.
 Obserwowalność serwisu pozwala na weryfikację nie tyle czy on działa, ale także \textit{jak dobrze} działa.
-W tym celu zazwyczaj wykorzystywane są różnego rodzaju metryki, takie jak między innymi:
+W tym celu zazwyczaj wykorzystywane są metryki określane mianem \textit{Złotych sygnałów}~\cite{istio-docs}:
 \begin{itemize}
     \item Przepustowość - ilość żądań, które system jest w stanie przetworzyć w określonym czasie.
     Przykładowo obserwacja tej metryki może pozwolić na stwierdzenie, czy ilość instancji jest wystarczająca do obsłużenia
@@ -34,79 +34,86 @@ które mogą wspomóc działanie serwisu i/lub funkcjonalności, którą on zape
 
 Ważnym elementem określającym stan serwisów w czasie są logi oraz ślady (ang. \textit{trace}).
 Logi pozwalają na określenie jakie zdarzenia wystąpiły w danej instancji serwisu.
-Ślady z kolei pozwalają na przeanalizowanie ścieżki, jaka została wykonana przez żądanie w systemie.
+Ślady z kolei umożliwiają przeanalizowanie ścieżki, która została wykonana przez żądanie między serwisami.
 Oba elementy pozwalają na analizę zachowania systemu - co jest przydatne szczególnie przy poszukiwaniu przyczyn błędów oraz analizie wydajności systemu.
 W celu uproszczenia analizy, logi z różnych systemów mogą być łączone (dzięki czemu możliwa jest analiza zdarzeń występujących w systemie jako całości),
-natomiast ślady mogą być przedstawione w sposób graficzny, przykładowo jako ścieżka w grafie, w którym węzłami są serwisy, a gałęziami są połączenia między nimi.
+natomiast ślady mogą być przedstawione w sposób graficzny, przykładowo jako ścieżka w grafie,
+w którym węzłami są serwisy, a gałęziami są połączenia między nimi~\cite{what-is-observability}.
 \bigskip
 
 \subsection{Zapewnienie obserwowalności w ISTIO}\label{subsec:observability-istio}
 
-Obserwowalność w Istio jest utworzona przez 3 główne elementy:
+Obserwowalność w Istio skłąda się z 3 części:
 \begin{itemize}
-    \item Metryki - pozwalające na obserwację serwisów wchodzących w skład mesha, ale także jego samego.
+    \item Metryki - pozwalające na obserwację serwisów wchodzących w skład systemu oraz otaczającego go Service Mesha.
     Wyróżnia się 3 rodzaje metryk:
     \begin{itemize}
         \item Metryki na poziomie Service Proxy - metryki zbierane przez Service Proxy, związane z ruchem sieciowym
         przez nie przechodzącym, ale także z samą instancją Proxy.
-        Konfiguracja Envoy pozwala operatorowi na zdecydowanie, które z szerokiej gamy metryk zbieranych przez proxy
+        Konfiguracja Envoy pozwala operatorowi na podjęcie decyzji, które z szerokiej gamy metryk zbieranych przez proxy
         powinny być generowane - domyślnie większość z nich jest wyłączona, żeby uniknąć nadmiernego zużycia zasobów.
         \item Metryki na poziomie serwisu - Istio pozwala na generowanie zbioru metryk umożliwiających obserwację komunikacji między serwisami.
         Metryki te określane są mianem \textit{złotych sygnałów} - a są to opóźnienie, ruch sieciowy, błędy oraz nasycenie.
-        Domyślnie, metryki te są eksportowane do powiązanej z Istio instancji Prometheusa.
-        Sam fakt generowania tych danych jest jednak opcjonalny - operator ma możliwość dokładnego skonfigurowania, które z nich powinny być generowane.
+        Domyślnie, metryki te są eksportowane do powiązanej z Istio instancji Prometheus~\cite{prometheus}.
+        Sam fakt generowania tych danych jest jednak opcjonalny - operator ma możliwość dokładnego skonfigurowania,
+        które z nich powinny być zbierane.
         \item Metryki Control Plane - metryki pozwalające na obserwację działania samego Istio.
     \end{itemize}
-    \item Rozproszone ślady - są to zbiór informacji, pozwalający na prześledzenie ścieżki, którą przebyło żądanie wewnątrz Service Mesh.
-    Odpowiednia analiza śladów może pozwolić operatorom na analizę zależności między serwisami, a także zlokalizowanie potencjalnych wąskich gardeł w komunikacji między nimi.
+    \item Rozproszone ślady - jest to zbiór informacji, pozwalający na prześledzenie ścieżki, którą przebyło żądanie wewnątrz systemu.
+    Odpowiednia analiza śladów może pozwolić operatorom na zrozumienie zależności między serwisami,
+    a także zlokalizowanie potencjalnych wąskich gardeł w komunikacji między nimi.
     Za zbieranie danych powiązanych ze śladami odpowiedzialne są Service Proxy, które automatycznie generują odpowiednie dane po otrzymaniu dowolnego żądania.
     Istio jest bezpośrednio odpowiedzialne tylko za zbieranie danych - za ich prezentację dla użytkownika odpowiedzialne muszą być zewnętrzne narzędzia,
-    takie jak na przykład Jaeger czy Zipkin - dla których jednak istnieje wsparcie ze strony Istio.
+    takie jak na przykład Jaeger~\cite{jaeger} czy Zipkin~\cite{zipkin} - dla których jednak istnieje wsparcie ze strony Istio.
     \item Logi dostępu - jest to zbiór danych, pozwalający na określenie kto i kiedy chciał uzyskać dostęp do konkretnego zasobu czy serwisu.
 \end{itemize}
 \bigskip
 
 Pod względem implementacji zasady Obserwowalności, Istio sprawdza się bardzo dobrze.
-Dużym atutem jest fakt, iż znaczna część narzędzi wspierających przetwarzanie danych powiązanych z obserwowalnością jest wbudowana w Istio.
+Dużym atutem jest fakt, że znaczna część narzędzi wspierających przetwarzanie danych powiązanych z obserwowalnością jest wbudowana w Istio.
 Do takich narzędzi należą między innymi Prometheus oraz Grafana.
 Ponadto Istio jest kompatybilne z wieloma serwisami pozwalającymi na analizę rozproszonych śladów (Jaeger, Zipkin, Solarwinds..).
-Trzeba jednak zwrócić uwagę, iż obsługa rozproszonych śladów wymusza wprowadzenie zmian bezpośrednio w kodzie serwisów (wymuszenie propagacji odpowiednich nagłówków żądania)
+Trzeba jednak zwrócić uwagę, że ich obsługa wymusza wprowadzenie zmian bezpośrednio w kodzie serwisów.
+Jest to związane z wymuszeniem propagacji odpowiednich nagłówków żądania, dzięki którym możliwe będzie ujednolicenie
+tożsamości żądań przechodzących pomiędzy różnymi serwisami (domyślnie każde żądanie jest traktowane jako osobny byt).
 
 \subsection{Zapewnienie obserwowalności w Linkerd}\label{subsec:observability-linkerd}
 
 Linkerd w swojej domyślnej postaci posiada bardzo ograniczoną ilość funkcjonalności - domyślnie włączone są tylko te opcje,
-które są faktycznie potrzebne do zapewnienia minimum wymaganej funkcjonalności.
+które są faktycznie potrzebne do zapewnienia minimalnych wymagań działania Service Mesh.
 Elementy odpowiadające za zapewnienie obserwowalności w Linkerd nie należą do wyjątków.
-Włączenie tej funkcjonalności ogranicza się jednak do zainstalowania jednego rozszerzenia - \textit{Viz}.
-Bez wymogu żadnej dodatkowej konfiguracji ze strony programisty, Viz pozwoli na zbieranie takich danych jak między innymi:
+Włączenie tej funkcjonalności ogranicza się jednak do zainstalowania jednego rozszerzenia - \textit{Viz}~\cite{linkerd-docs}.
+\bigskip
+
+Viz pozwoli na zbieranie takich danych jak między innymi:
 \begin{itemize}
     \item \textit{Złote metryki}
     \item Metryki powiązane bezpośrednio z TCP (jak ilość przesyłanych bajtów)
     \item Metryki dedykowane dla każdej ścieżki routingu (wymaga dodatkowej konfiguracji)
 \end{itemize}
-Ponadto Viz zapewnia także narzędzia budujące grafy topologii sieci wewnątrz mesha oraz pozwala na testowanie żądań w czasie rzeczywistym.
+Ponadto Viz zapewnia także narzędzia budujące grafy topologii sieci wewnątrz Service Mesh oraz pozwala na testowanie żądań w czasie rzeczywistym.
 \bigskip
 
-Dostęp do zbieranych metryk można uzyskać za pomocą CLI, ale także w wersji wizualnej za pośrednictwem dashboardu Linkerd
+Dostęp do zbieranych metryk można uzyskać za pomocą CLI, ale także w wersji wizualnej za pośrednictwem panelu udostępnianego przez Linkerd
 czy też wbudowanej Grafany.
-Wraz z rozszerzeniem Viz do Linkerd instalowana jest także instancja Prometheusa - a więc dostęp do metryk można uzyskać także
+Wraz z rozszerzeniem Viz instalowana jest także instancja Prometheus~\cite{prometheus} - a więc dostęp do metryk można uzyskać także
 poprzez to narzędzie.
 \bigskip
 
-Trzeba jednak zwrócić uwagę, że Viz jest narzędziem pozwalającym na analizę bieżących wydarzeń w systemie - obecna konfiguracja
-pozwala na zapisywanie danych tylko przez 6 godzin.
-Jeśli wymagane jest przechowywanie ich przez dłuższy czas (przykładowo w celu analizy wydajności systemu w czasie), konieczne
-będzie wyeksportowanie danych do zewnętrznego narzędzia.
+Trzeba jednak zwrócić uwagę, że Viz jest narzędziem pozwalającym na analizę tylko bieżących wydarzeń w systemie - obecna konfiguracja
+pozwala na zapisywanie danych maksymalnie przez 6 godzin.
+Jeśli wymagane jest przechowywanie ich przez dłuższy czas (przykładowo w celu analizy wydajności systemu w ciągu miesiąca), konieczne
+będzie wyeksportowanie danych do zewnętrznego narzędzia~\cite{linkerd-docs}.
 \bigskip
 
 Śledzenie żądań w Linkerd wymaga instalacji kolejnego pluginu, ale także wprowadzenia modyfikacji bezpośrednio do kodu serwisu.
 Jest to wymuszone faktem, iż Linkerd do tworzenia wizualizacji rozproszonego śledzenia żądań wykorzystuje specjalne nagłówki w żądaniach,
 więc serwis musi je w odpowiedni sposób prepagować dalej.
-Linkerd pozwala na wykorzystanie dowolnego narzędzia związanego ze zbieraniem rozproszonych śladów - o ile wpiera ono OpenTelemetry.
+Linkerd pozwala na wykorzystanie dowolnego narzędzia związanego ze zbieraniem rozproszonych śladów - o ile wpiera ono OpenTelemetry~\cite{linkerd-docs}.
 
 \subsection{Zapewnienie obserwowalności w Consul}\label{subsec:observability-consul}
 
-Consul, podobnie jak omówione wcześniej implementacje, opiera się na integracji mesha z Prometheusem.
+Consul, podobnie jak omówione wcześniej implementacje, opiera się na integracji Service Mesh z Prometheus~\cite{prometheus}.
 W tym przypadku źródła metryk dzieli się na cztery części:
 \begin{itemize}
     \item Metryki powiązane z serwisami
@@ -117,69 +124,75 @@ W tym przypadku źródła metryk dzieli się na cztery części:
 \bigskip
 
 Zbieranie metryk w Prometheusie opiera się na odpytywaniu kolejno każdego poda uruchomionego w Kubernetesie o jego aktualny stan.
-W związku z tym każdy z podów musi wystawiać odpowiedni endpoint - zawsze jeden dla każdego poda.
+W związku z tym każdy z nich musi wystawiać odpowiedni endpoint - zawsze jeden dla każdego poda.
 Ze względu na to, iż w ramach jednego poda uruchomione są 2 kontenery (serwis oraz odpowiadające mu Sidecar proxy) konieczne jest zapewnienie mechanizmu
 łączenia metryk z obu źródeł.
-Domyślna konfiguracja Consula pozwala na wykonanie takiej operacji bez konieczności wykonywania dodatkowych operacji przez operatora lub programistę.
-Warto jednak zauważyć, że w przypadku braku konieczności zbierania metryk z obu źródeł, może ona zostać wyłączona.
+Domyślna konfiguracja Consula pozwala na wykonanie takiej operacji bez konieczności wykonywania dodatkowych zmian przez operatora lub programistę.
+Warto jednak zauważyć, że w przypadku braku konieczności zbierania metryk z obu źródeł, może ona zostać wyłączona~\cite{consul-docs}.
 \bigskip
 
 Wizualizacja metryk w Consulu opiera się na wykorzystaniu interfejsu użytkownika dostarczanego przez Consul.
-Domyślnie pozwala on na wyświetlenie topologii sieci występującej w meshu.
+Domyślnie pozwala on na wyświetlenie topologii sieci występującej w systemie.
 Jak zauważają jednak twórcy narzędzia w swojej dokumentacji~\cite{consul-docs}, ten interfejs ma pozwalać jedynie na szybki przegląd
-aktualnego stanu serwisów i połączeń między nimi - w celu uzyskania bardziej szczegółowych informacji należy korzystać bezpośrednio z Prometheusa/Grafany.
+aktualnego stanu serwisów i połączeń między nimi - w celu uzyskania bardziej szczegółowych informacji należy korzystać bezpośrednio z Prometheusa lub Grafany.
 Należy jednak zauważyć, że poprzez zapewnienie odpowiedniej konfiguracji możliwe jest częściowe personalizowanie UI, dzięki czemu poza
-topologią wyświetlone zostaną także podstawowe metryki dla danego serwisu / połączenia.
+topologią wyświetlone zostaną także podstawowe metryki dla danego serwisu / połączenia~\cite{consul-docs}.
 \bigskip
 
 Zbieranie rozproszonych śladów w Consulu, podobnie jak w Istio i Linkerd, wymaga wprowadzenia minimalnych zmian w kodzie źródłowym serwisu (propagacja nagłówków żądania).
-Consul wspiera szeroki zbiór narzędzi związanych ze zbieraniem śladów, między innymi z Jaeger, Datadog, Zipkin czy Honeycomb.
+Consul wspiera szeroki zbiór narzędzi związanych ze zbieraniem śladów, między innymi z Jaeger~\cite{jaeger}, Datadog~\cite{datadog}, Zipkin~\cite{zipkin} czy Honeycomb~\cite{honeycomb}.
 
 \subsection{Zapewnienie obserwowalności w Traefik}\label{subsec:observability-traefik}
 
-W przypadku Traefika za zbieranie danych telemetrycznych odpowiedzialne są Traefik Proxy, które zbierają dane o przechodzących przez nie
-żądaniach, po czym cyklicznie przesyłają je do Traefik Pilot (domyślnie ta operacja jest wykonywana co 5 minut).
+W przypadku Traefika za zbieranie danych telemetrycznych odpowiedzialne są Traefik Proxy, które zapisują dane o przechodzących przez nie
+żądaniach, po czym cyklicznie przesyłają je do Traefik Pilot.
+Domyślnie ta operacja jest wykonywana co 5 minut~\cite{traefik-docs}.
+\bigskip
+
 Metryki zbierane przez Traefik można podzielić na 4 grupy:
 \begin{itemize}
-    \item Metryki globalne - związane ze zmianami konfiguracji mesha oraz wygasaniem certyfikatów TLS
+    \item Metryki globalne - związane ze zmianami konfiguracji Service Mesh oraz wygasaniem certyfikatów TLS
     \item Metryki typu EntryPoint - określające liczbę żądań przychodzących do systemu, czas ich trwania oraz liczbę aktywnych połączeń z systemem
     \item Metryki routera - podobnie jak wyżej, jednak zamiast z punktu wejściowego metryki są zbierane z instancji routera
     \item Metryki serwisu - jak w dwóch powyższych, tylko dotyczące żądań przetworzonych przez konkretną instancję serwisu.
-    Ponadto serwis zbiera także informacje o ilości ponowionych żądań oraz binarnie określonym stanie serwisu (działa lub nie działa)
+    Ponadto serwis zbiera także informacje o ilości ponowionych żądań oraz binarnie określonym swoim stanie (działa lub nie działa)
 \end{itemize}
-Traefik jest zintegrowany z szeregiem narzędzi służacych do przetwarzania metryk: Datadog, InfluxDB (także w 2 wersji), Prometheus czy StatsD~.
+Traefik jest zintegrowany z szeregiem narzędzi służących do przetwarzania metryk, takimi jak na przykład Datadog~\cite{datadog},
+InfluxDB (także w 2 wersji)~\cite{influx-db} lub Prometheus~\cite{prometheus}.
 
 \bigskip
 
 Traefik pozwala także na grupowanie logów z systemu.
 Wśród tych informacji można znaleźć przede wszystkim wiedzę związaną ze zdarzeniami, które wystąpiły w samym Traefiku -
-nie są zbierane ani łączone logi bezpośrednio z serwisów.
-Zbierane są jednak logi dostępu do systemu, dzięki czemu możliwe jest określenie kto miał dostęp do systemu, kiedy i w jakim celu.
+nie są zbierane logi bezpośrednio z serwisów.
+Zapisywane są jednak logi dostępu do systemu, dzięki czemu możliwe jest określenie kto miał dostęp do systemu, kiedy i w jakim celu~\cite{traefik-docs}.
 \bigskip
 
 Zbieranie rozproszonych śladów w Traefiku opiera sie o wykorzystaniu standardu OpenTracing.
-Domyślnie zainstalowana jest instancja Jaegera, jednak możliwe jest skorzystanie także z Zipkina, Datadoga, Instany, Haystacka oraz Elastica.
+Domyślnie zainstalowana jest instancja Jaegera~\cite{jaeger}, jednak możliwe jest skorzystanie także z Zipkina~\cite{zipkin}, Datadoga~\cite{datadog} czy Elastica~\cite{elastic}.
 Warto zauważyć, że w przeciwieństwie do pozostałych implementacji, Traefik nie wymusza wprowadzania modyfikacji w kodzie źródłowym serwisu,
-aby uzyskać funkcjonalność zbierania rozproszonych śladów.
+aby uzyskać funkcjonalność zbierania rozproszonych śladów~\cite{traefik-docs}.
 \bigskip
 
 \subsection{Podsumowanie zapewnienia obserwowalności w różnych implementacjach Service Mesh}\label{subsec:observability-summary}
 
-Obserwowalność jest funkcjonalnością dostępną dla każdej z opisywanych wyżej implementacji Service Mesh.
-Każda z nich pozwala na zbieranie metryk - niekoniecznie takich samych, jednak dla każdej z nich dostępne są tak zwane \textit{Złote sygnały}
-(opóźnienie, przepustowość, liczba występujących błędów oraz nasycenie) oraz ich wizualizację.
+Obserwowalność jest funkcjonalnością dostępną dla wszystkich z opisywanych wyżej implementacji Service Mesh.
+Pozwalają one na zbieranie metryk - niekoniecznie takich samych, jednak dla każdej z nich dostępne są tak zwane \textit{Złote sygnały}
+(opóźnienie, przepustowość, liczba występujących błędów oraz nasycenie).
+Wszystkie implementacje umożliwiają także wizualizację zebranych danych.
 \bigskip
 
-W przypadku zbierania logów żadna z implementacji nie pozwala domyślnie na zbieranie logów bezpośrednio z serwisów -
-konieczne do tego jest ręczne połączenie zewnętrznych narzędzi, takich jak na przykład Elastic Stack.
-Popularne jest jednak zbieranie logów dostępu do systemu jako całości - a więc informacji kto próbuje skorzystać z dostępnego zasobu,
-kiedy oraz do jakiego zasobu (jest to funkcjonalność niedostępna jedynie dla Linkerd).
+W przypadku zbierania logów żadna z implementacji nie pozwala domyślnie na ich eksport bezpośrednio z serwisów -
+konieczne do tego jest ręczne podłączenie zewnętrznych narzędzi, takich jak na przykład Elastic Stack~\cite{elastic}.
+Popularne jest jednak zbieranie logów dostępu do systemu jako całości - a więc informacji kto próbuje skorzystać,
+kiedy oraz z jakiego zasobu.
+Ta funkcjonalność jest niedostępna jedynie dla Linkerd.
 \bigskip
 
 Zbieranie rozproszonych śladów jest kolejną atrakcyjną funkcjonalnością, która wspiera programistów w analizowaniu potencjalnych
-wąskich gardeł w systemach, czy też po prostu w znajdowaniu błędów w rozproszonych systemach.
-W większości opisywanych implementacji jest to jednak funkcjonalność, której wykorzystanie wymaga wprowadzenia ręcznych modyfikacji
-do kodu źródłowego aplikacji - opierającej się na wymuszeniu propagacji odpowiednich nagłówków, pozwalających na identyfikację żądania
+wąskich gardeł czy też po prostu w znajdowaniu błędów w rozproszonych systemach.
+W większości opisywanych implementacji wymaga to jednak wprowadzenia ręcznych modyfikacji
+do kodu źródłowego aplikacji - opierających się na wymuszeniu propagacji odpowiednich nagłówków, pozwalających na identyfikację żądania
 we wspieranych narzędziach.
 Wyjątkiem od tej reguły jest Traefik.
 \bigskip
@@ -192,14 +205,13 @@ powiązanych z rozproszonym śladem żądania.
 \bigskip
 
 Z pozostałych implementacji na wyróżnienie zasługuje Istio - ze względu na to, iż znaczna większość opisywanych funkcjonalności jest dostępna
-od razu po domyślnej instalacji mesha - wymaga jedynie określenia odpowiednich parametrów w jego konfiguracji.
-Zapewnienie obserwowalności w Linkerd wymusza na operatorze instalację szzeregu dodatkowych pluginów.
-Po ich instalacji dostępna jest szeroka gama funkcjonalności związanych z metrykami.
+od razu po domyślnej instalacji Service Mesh.
+Konieczne jest jedynie uzupełnienie odpowiednich wpisów w konfiguracji narzędzia.
+Zapewnienie obserwowalności w Linkerd wymusza na operatorze instalację szeregu dodatkowych pluginów.
+Dopiero wtedy dostępna będzie szeroka gama funkcjonalności związanych z metrykami.
 Consul z kolei nie wydaje się wyróżniać w żadnym z analizowanych aspektów
-- jedynym zauważalnym szczegółem jest brak zintegrowanego Prometheusa dla rozwiązań produkcyjnych (co wymusza jego ręczną instalację).
+- jedynym zauważalnym szczegółem jest brak zintegrowanego Prometheusa dla rozwiązań produkcyjnych, co wymusza jego ręczną instalację.
 \bigskip
-
-W celu finalnego porównania implementacji, zostaną im przydzielone następujące oceny:
 
 \begin{table}[h]
     \centering
@@ -219,8 +231,3 @@ W celu finalnego porównania implementacji, zostaną im przydzielone następują
     \caption{Oceny omawianych implementacji Service Mesh względem spełniania zasady obserwowalności}
     \label{tab:observability-score-table}
 \end{table}
-
-
-%Można się oprzeć na przykładach:
-%\input{chapters/slr/sections/harmonia.tex}
-%\input{chapters/slr/sections/visualizing-cloud-native-al-x-applications.tex}
