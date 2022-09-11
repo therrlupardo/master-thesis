@@ -1,8 +1,6 @@
 \section{Automatic scalling}
 \label{sec:automatic-scalling}
 
-%\subsection{Czym jest automatyczne skalowanie?}\label{subsec:automatyic-scalling-definition}
-
 Automatyczne skalowanie serwisów jest procesem, w którym w trakcie działania systemu ilość instancji serwisów
 może być dynamicznie modyfikowana w zależności od wartości konkretnych metryk, takich jak na przykład
 ilość aktywnych połączeń.
@@ -29,31 +27,3 @@ będzie w stanie podjąć decyzję o aktualizacji liczby instancji danego serwis
 
 Ze względu na fakt, iż dla wszystkich omawianych implementacji obsługa zasady automatycznego skalowania jest identyczna,
 ocenione zostaną one także w dokładnie taki sam sposób - na 0.
-%\subsection{Zapewnienie automatycznego skalowania w ISTIO}\label{subsec:automatyic-scalling-istio}
-%
-%Istio samo w sobie nie umożliwia automatycznego skalowania serwisów.
-%Osiągnięcie tej funkcjonalności wymaga skorzystania z funkcjonalności dostarczanych przez platformę, na której jest
-%uruchomiony system - a więc Kubernetesa.
-%\bigskip
-%
-%Funkcjonalność automatycznego skalowania w Kubernetesie opiera się na obserwacji konkretnej metryki - i jeśli osiągnie
-%ona odpowiednią wartość, ilość instancji jest zmieniana odpowiednio w górę lub w dół, aby osiągnąć zamierzoną wydajność
-%i dostępność.
-%Rolą Istio w procesie automatycznego skalowania jest dostarczenie do Kubernetesa odpowiednich metryk, na podstawie których
-%podjęta może być decyzja o przeskalowaniu liczby instancji.
-%
-%\subsection{Zapewnienie automatycznego skalowania w Linkerd}\label{subsec:automatyic-scalling-linkerd}
-%
-%Linkerd, podobnie jak Istio, nie umożliwia automatycznego skalowania serwisów, a osiągnięcie tej funkcjonalności
-%w systemie wykorzystującym tą implementację Service Mesh wymaga odpowiedniego skonfigurowania Kubernetesa.
-%Automatyczne skalowanie w Kubernetesie może być jednak oparte na metrykach dostarczanych przez Linkerd, przez co ta implementacja
-%może mieć czynny udział w tym procesie.
-%
-%\subsection{Zapewnienie automatycznego skalowania w Consul}\label{subsec:automatyic-scalling-consul}
-%
-%\subsection{Zapewnienie automatycznego skalowania w Traefik}\label{subsec:automatyic-scalling-traefik}
-%
-%\subsection{Podsumowanie zapewnienia automatycznego skalowania w różnych implementacjach Service Mesh}\label{subsec:automatyic-scalling-summary}
-
-%Literatura:
-%\input{chapters/slr/sections/adaptive-and-application-agnostic-caching.tex}

@@ -2,11 +2,13 @@
 
 
 \section{Kiedy można wykorzystać Service Mesh?}\label{sec:kiedy-można-wykorzystać-service-mesh?}
-% TODO: uzupełnić numer rozdziału
-Jak wspomniano architektura oparta o mikroserwisy z założenia jest bardzo prosta.
-Tworzymymy system złożony z 'klocków', z których każdy ma jedną odpowiedzialność - wykonuje jedną funkcję.
-Zazwyczaj jednak nie jest w stanie wykonać jej samodzielnie - aby w pełni wykonać swoje zadanie musi się skomunikować
-z innych mikroserwisami - i dopiero poprzez nawiązanie takiej współpracy będzie w stanie wykonać swoje zadanie.
+
+Jak wcześniej wspomniano w rozdziale~\ref{sec:architektura-mikroserwisowa}, architektura mikroserwisowa jest prostej
+koncepcji - utworzenia systemu złożonego z małych części - serwisów - z których każdy jest odpowiedzialny za wykonanie
+jednej, małej funkcji.
+Zazwyczaj jednak za wykonanie pełnej funkcjonalności odpowiedzialne musi być wiele tego typu serwisów.
+W związku z tym kluczowym aspektem staje się komunikacja między nimi - i dopiero po jej nawiązaniu możliwe będzie
+wykonanie zadań zlecanych przez żądania przychodzące do systemu.
 \bigskip
 
 Podczas tworzenia mikroserwisu działającego w ramach systemu opartego o MSA programista musi się jednak zatroszczyć
@@ -14,8 +16,8 @@ o wiele elementów, które nie należą bezpośrednio do odpowiedzialności twor
 Połączenie między serwisami powinno być zabezpieczone, a one same powinny przechowywać swój stan na
 potrzeby późniejszego szukania błędów czy analizy wydajności.
 Ponadto na człowieka, w przypadku MSA czy
-szerokorumianych środowisk opartych o przykładowo Kubernetesa zazwyczaj jest to DevOps czy po prostu
-pracownik z działu "operacji".
+szeroko rumianych środowisk opartych o przykładowo Kubernetesa zazwyczaj jest to DevOps czy po prostu
+operator.
 \bigskip
 
 Zazwyczaj wymienione wyżej funkcjonalności są przygotowywane przez twórców języka programowania, frameworka
