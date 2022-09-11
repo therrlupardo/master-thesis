@@ -96,8 +96,9 @@ Typowo Service Mesh składa się z 2 części: Control Plane i Data Plane.
 \end{figure}
 
 \subsection{Data Plane}\label{subsec:data-plane}
-Data Plane jest częścią Service Mesh, w ramach której rezydują mikroserwisy, a także dołączane do nich narzędzia, służące
-jako pośrednicy w komunikacji~\cite{mastering-service-mesh}.
+
+Data plane składa się ze wszystkich serwisów wchodzących w skład systemu oraz dodatkowych kontenerów,
+w których uruchomione są narzędzia odpowiedzialne za pośredniczenie w komunikacji między serwisami a resztą świata~\cite{mastering-service-mesh}.
 \bigskip
 
 W przeciwieństwie do Control Plane, ta część systemu ma bezpośrednią styczność z żądaniami i pakietami przechodzącymi przez
@@ -129,7 +130,7 @@ Typowym problemem jest znaczne utrudnienie tworzenia wielojęzykowych systemów 
 konieczna będzie osobna implementacja, zachowująca ten sam interfejs i działająca w dokładnie ten sam sposób.
 \bigskip
 
-Z drugiej jednak strony to podejście podejście jest bardzo 'blisko' mikroserwisów, co pozwala zwiększyć zaufanie.
+Z drugiej jednak strony to podejście jest bardzo 'blisko' mikroserwisów, co pozwala zwiększyć zaufanie.
 Wszystkie operacje są wykonywane w 'znanych' procesach, a nie 'gdzieś w klastrze'.
 Nie ma także potrzeby alokacji dodatkowych zasobów - biblioteka wykorzysta te same, które zostały przydzielone do mikroserwisu~\cite{whats-sm-and-why-need-one}.
 \bigskip
@@ -139,11 +140,11 @@ W tym przypadku w ramach każdego węzła komunikacji w systemie funkcjonuje dod
 wszystkie żądania i pakiety przychodzące i wychodzące z mikroserwisów.
 \bigskip
 
-Dzięki odrębności agenta uproszczone jest wykorzystanie wielu różnych technologii w systemie
+Odrębność agenta upraszcza wykorzystanie wielu różnych technologii w systemie
 - jednak wprowadza szereg innych problemów.
-Jednym z nich jest znaczne zwiększenie nakładu przypadające na jeden element systemu.
-Node Agent musi obsłużyć żądania i pakiety dla wielu mikroserwisów jednocześnie,
-w związku z tym kluczowe znaczenie dla wydajności ma jego implementacja.
+Jednym z nich jest znaczne zwiększenie nakładu pracy przypadającej na jeden element systemu.
+Node Agent musi obsłużyć żądania i pakiety dla wielu mikroserwisów jednocześnie.
+W związku z tym kluczowe znaczenie dla wydajności ma jego implementacja.
 Obsługa żądań nie jest już wykonywana 'w pobliżu' mikroserwisu - a w przestrzeni współdzielonej między różnymi mikroserwisami.
 Z tego też powodu implementacja ma tutaj kluczowe znaczenie - konieczna jest obsługa sytuacji nietypowych, takich jak serwis
 korzystający z tak dużych danych, że blokuje komunikację innych serwisów.
@@ -184,8 +185,9 @@ Control Plane pozwala na połączenie wyizolowanych \textit{sidecar proxy} w jed
 Jest to część Service Mesh odpowiedzialna za kontrolę i konfigurację serwisów, z których składa się Data Plane.
 Jego główną cechą jest umożliwienie automatycznego przekazywania konfiguracji do serwisów działających w jego ramach.
 Pozwala to na zdjęcie części odpowiedzialności z programisty.
-W typowym przypadku architektury mikroserwisowej konieczne byłoby wprowadzenie każdej poprawki ręcznie do każdego serwisu,
-albo przynajmniej wgrania nowej wersji biblioteki - co jest mniejszym nakładem pracy, ale wciąż wymusza wykonanie dodatkowej pracy przez programistę.
+W typowym przypadku architektury mikroserwisowej konieczne byłoby wprowadzenie każdej poprawki ręcznie do wszystkich serwisów,
+albo przynajmniej wgrania do nich nowej wersji biblioteki.
+Wymaga to co prawda mniejszego wysiłku, ale wciąż wymusza wykonanie dodatkowej pracy przez programistę.
 Przy wykorzystaniu Service Mesh nowa konfiguracja musi zostać przekazana jedynie do punktu wejściowego Control Plane,
 który zajmie się przekazaniem jej do pozostałych serwisów~\cite{mastering-service-mesh}.
 \bigskip
