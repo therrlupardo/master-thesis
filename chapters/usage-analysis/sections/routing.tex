@@ -5,19 +5,20 @@
 Routing jest procesem pozwalającym na określenie w jaki sposób pakiet danych (żądanie) powinien być
 transportowany w sieci.
 W przypadku systemów opartych o mikroserwisy, rozważane jest zarówno odpowiednie transportowanie pakietów
-przychodzących z zewnątrz bądź wychodzących z systemu, ale także transportowanych w ramach wewnętrznej komunikacji
+przychodzących z zewnątrz, bądź wychodzących z systemu, ale także transportowanych w ramach wewnętrznej komunikacji
 między serwisami.
 \bigskip
 
-W ramach rozważań dostarczania tego aspektu przez różne implementacje service mesh rozważone zostanie
+W ramach analizy dostarczania tego aspektu przez różne implementacje service mesh rozważone zostanie
 ich przystosowanie do spełnienia następujących funkcjonalności~\cite{mastering-service-mesh}:
 \begin{itemize}
     \item \textit{Shift traffic} - możliwość rozdzielenia przychodzących żądań pomiędzy różne wersje tego samego serwisu.
-    Ta funkcjonalność jest przydatna przykładowo podczas wdrażania eksperymentalnych funkcjonalności bądź przełomowych zmian
-    do istniejącego serwisu - dzięki jej wykorzystaniu część użytkowników będzie mogła skorzystać z nowej wersji,
-    a dzięki temu sprawdzić czy działa ona poprawnie, podczas gdy pozostali użytkownicy będą korzystać ze starej wersji.
+    Ta funkcjonalność jest przydatna przykładowo podczas wdrażania eksperymentalnych usług bądź przełomowych zmian
+    do istniejącego serwisu.
+    Dzięki jej wykorzystaniu część użytkowników będzie mogła skorzystać z nowej wersji,
+    a więc sprawdzić czy działa ona poprawnie, podczas gdy pozostali użytkownicy będą wciąż korzystać ze starej wersji.
     \item \textit{Split traffic} - możliwość rozdzielenia przychodzących żądań pomiędzy różne instancje tego samego serwisu,
-    zazwyczaj bazując z góry określanych wagach (przykładowo równo pomiędzy wszystkie dostępne instancje).
+    zazwyczaj bazując na z góry określanych wagach (przykładowo równo pomiędzy wszystkie dostępne instancje).
     \item Kontrola nad ruchem przychodzącym i wychodzącym - możliwość dołożenia dodatkowej konfiguracji do przychodzących
     i wychodzących pakietów.
     \item \textit{Circuit breaking} - ochrona systemu przed propagacją błędów, wywołaną występowaniem błędów w jednej
@@ -27,48 +28,48 @@ ich przystosowanie do spełnienia następujących funkcjonalności~\cite{masteri
 \end{itemize}
 \bigskip
 
-W następnych sekcjach opisane zostanie podejście do routingu we wszystkich omawianych implementacjach service mesh
+W następnych sekcjach opisane zostanie podejście do zapewnienia routingu we wszystkich omawianych implementacjach Service Mesh
 - z położeniem szczególnego nacisku na 5 elementów wymienionych powyżej.
 Na koniec wystawiona zostanie ocena punktowa, odpowiadająca spełnieniu zasady routingu z modelu ORASTAR
-przez każdą z implementacji - gdzie najwyższa ocena będzie odpowiadać najlepszemu spełnieniu zasady.
+przez każdą z tych implementacji - gdzie najwyższa ocena będzie odpowiadać najlepszemu spełnieniu zasady.
 
 \subsection{Zapewnienie routingu w ISTIO}\label{subsec:routing-istio}
 
-W ramach architektury Istio za zarządzanie routingiem odpowiedzialny jest komponent Pilot - a zasady na podstawie których określana jest ścieżka,
-którą przejdzie żądanie w systemie, są określane w ramach 4 prymitywów: Gateway, Virtual Service, Service Entry i Destination Rules
-(dokładniej opisane w~\ref{sec:istio}).
+W ramach architektury Istio za zarządzanie routingiem odpowiedzialny jest komponent Pilot - a zasady określające ścieżkę,
+którą przejdzie żądanie w systemie, są ustalane w oparciu o 4 prymitywy: \textit{Gateway}, \textit{Virtual Service}, \textit{Service Entry} i \textit{Destination Rules}
+(dokładniej opisane w~\ref{sec:istio})~\cite{istio-docs}.
 \bigskip
 
 Większość z funkcjonalności wymienionych w poprzedniej sekcji można osiągnąć w Istio zapewniając odpowiednią konfigurację
 dla jednej z wymienionych wyżej dyrektyw.
-Zapewnienie odpowiednich instancji prymitywu Virtual Service pozwoli na rozłożenie żądań pomiędzy różne
+Utworzenie prymitywu \textit{Virtual Service} może pozwolić na rozłożenie żądań pomiędzy różne
 wersje tego samego serwisu (traffic shift).
 Utworzenie \textit{Destination rule} pozwoli na stworzenie load balancingu - a więc rozłożenia żądań
-pomiędzy różne instancje tej samej wersji serwisu.
+pomiędzy różne instancje tej samej wersji serwisu (traffic split)~\cite{istio-docs}.
 \bigskip
 
 Za zarządzanie połączeniami przychodzącymi i wychodzącymi odpowiedzialne są bramy Ingress i Exgress.
 Obie z nich są reverse proxy, zaimplementowanymi w oparciu o Envoy
 (a więc ten sam element, który jest używany jako sidecar proxy dołączane do serwisów).
 W konfiguracji Istio możliwe jest między innymi określenie, do których serwisów powinien być bezpośredni
-dostęp z zewnątrz systemu, jak i z jakimi zewnętrznymi serwisami komunikować się mogą wewnętrzne serwisy.
-Warto tutaj dodać, że korzystając z odpowiedniej konfiguracji Service Entry możliwe jest także
+dostęp z zewnątrz systemu, jak i z jakimi zewnętrznymi serwisami komunikować się mogą te znajdujące się wewnątrz Service Mesh.
+Warto tutaj dodać, że korzystając z odpowiedniej konfiguracji \textit{Service Entry} możliwe jest także
 zdefiniowanie zasad, które zostaną nałożone na zewnętrzny serwis - analogicznych do tych nadawanych serwisom
 z wewnątrz (a więc zarówno dokładanie odpowiednich nagłówków, jak i rozprowadzanie pomiędzy różne instancje tychże serwisów -
-o ile operator ustalający konfigurację ma taką wiedzę).
+o ile operator ustalający konfigurację ma taką wiedzę)~\cite{istio-docs}.
 \bigskip
 
 W ramach konfiguracji \textit{Destination rule} możliwe jest także wprowadzenie funkcjonalności określanej
 jako \textit{circuit breaking}.
 Jest to proces, który ma na celu ograniczyć ilość błędów pojawiających się w systemie, poprzez ograniczenie
 ruchu sieciowego kierowanego do wadliwie działających instancji serwisów - bądź
-po prostu tych, które mają zbyt duże obciążenie (wyrażone choćby dużą ilością aktywnych połączeń).
+po prostu tych, które mają zbyt duże obciążenie (wyrażone choćby dużą ilością aktywnych połączeń)~\cite{istio-docs}.
 \bigskip
 
 Istio umożliwia także wprowadzenie mechanizmu \textit{Fault injection} - symulacji występowania błędów w systemie.
 Jest to proces pozwalający na weryfikację, w jaki sposób zareaguje system przy niepożądanych sytuacjach.
-Dodając odpowiednie wpisy do konfiguracji Virtual Service, można określić częstotliwość,
-z którą service mesh automatycznie doda określone opóźnienie bądź przerwie wysyłane zapytanie.
+Dodając odpowiednie wpisy do konfiguracji \textit{Virtual Service}, można określić częstotliwość,
+z którą Service Mesh automatycznie doda określone opóźnienie bądź przerwie wysyłane zapytanie.
 \bigskip
 
 Podsumowując, Istio zapewnia szeroką pulę funkcjonalności w ramach \textit{routingu}.
@@ -80,28 +81,28 @@ W Istio możliwe jest osiągnięcie wszystkich analizowanych elementów routingu
 \subsection{Zapewnienie routingu w Linkerd}\label{subsec:routing-linkerd}
 
 W domyślnej wersji Linkerd możliwości zarządzania konfiguracją routingu są bardzo ograniczone.
-Podobnie jak w przypadku obserwowalności, konieczne jest tutaj zainstalowanie dodatkowych rozszerzeń.
+Podobnie jak w przypadku obserwowalności, konieczne jest tutaj zainstalowanie dodatkowych pluginów.
 Wtedy jednak zbiór funkcjonalności znacznie się rozszerza, umożliwiając operatorowi wiele operacji powiązanych
 z odpowiednim przekazywaniem żądań w systemie.
 \bigskip
 
 \textit{Traffic shift}, a więc rozdzielanie żądań pomiędzy różne wersje tego samego serwisu, jest możliwy dzięki
-wykorzystaniu rozszerzenia Linkerd SMI (\textit{Service Mesh Interface}).
+wykorzystaniu pluginu Linkerd SMI (\textit{Service Mesh Interface}).
 Z perspektywy operatora konieczne jest tylko stworzenie odpowiedniego pliku z konfiguracją - Linkerd zajmuje się resztą~\cite{linkerd-docs}.
 \bigskip
 
 \textit{Load balancing} w Linkerd jest dostępny domyślnie i nie wymaga żadnej dodatkowej konfiguracji.
-Linkerd wykorzystuje algorytm EWMA (\textit{exponentially weighted moving avarage}), dzięki czemu
-może automatycznie przydzielić żądanie do najbardziej odpowiedniej instancji serwisu.
+Linkerd wykorzystuje algorytm EWMA (\textit{exponentially weighted moving average}), dzięki czemu
+może automatycznie przydzielić żądanie do instancji serwisu z najmniejszym obciążeniem~\cite{linkerd-docs}.
 \bigskip
 
 \textit{Fault injection} jest zapewnione w domyślnej wersji Linkerd.
 Jego zastosowanie wymaga jedynie umieszczenia odpowiednich wpisów w konfiguracji.
-W przeciwieństwie do Istio, Linkerd nie posiada wsparcia dla \textit{Latency injection}.
+W przeciwieństwie do Istio, Linkerd nie posiada wsparcia dla \textit{Latency injection}~\cite{linkerd-docs}.
 \bigskip
 
 Podsumowując, Linkerd zapewnia dużą liczbę funkcjonalności, pozwalających na konfigurację transportu żądań w systemie.
-Nie jest to jednak zazwyczaj dostępne w jego domyślnej wersji - konieczna jest instalacja dodatkowych rozszerzeń.
+Nie jest to jednak zazwyczaj dostępne w jego domyślnej wersji - konieczna jest instalacja dodatkowych pluginów.
 Linkerd nie gwarantuje także wsparcia dla \textit{latency injection} oraz nie posiada wbudowanych bram \textit{Ingress} czy \textit{Exgress},
 przez co możliwości konfiguracji połączeń przychodzących i wychodzących są ograniczone.
 
@@ -120,14 +121,14 @@ W celu rozdzielenia żądań pomiędzy różne wersje tego samego serwisu (\text
 należy odpowiednio skonfigurować \textit{service-resolver} oraz \textit{service-splitter}.
 Pierwszy z nich jest odpowiedzialny za dostarczenie odpowiednio przetworzonych filtrów, opartych na wcześniej
 zdefiniowanych metadanych.
-Drugi z kolei dzieli żądania względem określonego w konfiguracji procenta pomiędzy różne instancje.
+Drugi z kolei dzieli żądania względem określonego w konfiguracji procenta pomiędzy różne instancje~\cite{consul-docs}.
 \bigskip
 
 Rozdzielanie żądań pomiędzy różne instancje tego samego serwisu odbywa się w Consulu w sposób automatyczny
 - a sam proces wykorzystuje algorytm round-robin.
 Należy jednak zauważyć, że wybór tego algorytmu nie jest obowiązkowy.
 Operator ma możliwość wyboru (w odpowiednim pliku opartym na prymitywie \textit{service-resolver})
-jednego z 5 algorytmów:
+jednego z 5 algorytmów~\cite{consul-docs}:
 \begin{itemize}
     \item round-robin (domyślny) - żądanie trafi do dowolnego zdrowego serwisu, w kolejności round-robin
     \item least\_requests - algorytm wybiera instancję serwisu, do której przypisana jest najmniejsza ilość żądań
@@ -140,8 +141,8 @@ jednego z 5 algorytmów:
 W Consulu funkcjonują 3 rodzaje konfigurowalnych bram, które pozwalają na wprowadzenie dodatkowych zasad
 do przetwarzanych żądań:
 \begin{itemize}
-    \item \textit{Ingress Gateway} - brama wejściowa do systemu, pozwala na zdefiniowanie które serwisy są dostępne
-    na zewnątrz i pod jakimi poertami.
+    \item \textit{Ingress Gateway} - brama wejściowa do systemu, pozwala na zdefiniowanie, które serwisy są dostępne
+    na zewnątrz i pod jakimi portami.
     \item \textit{Terminating Gateway} - brama wyjściowa z systemu do zewnętrznych serwisów
     \item \textit{Mesh Gateway} - rodzaj bramy dwustronnej, która może zostać utworzona pomiędzy dwoma lub więcej
     rozdzielnymi klastrami wykorzystującymi Consul Service Mesh.
@@ -149,14 +150,15 @@ do przetwarzanych żądań:
 \end{itemize}
 \bigskip
 
-Konfiguracja \textit{circuit breakingu} wymaga wprowadzenia dodatkowej konfiguracji bezpośrednio do
-Envoya - a dokładniej odblokowania w nim wewnętrznej funkcjonalności \textit{circuit breakingu} oraz
-automatycznego wykrywania błędnie działających serwisów i odłączania ich od globalnych load balancerów.
+Konfiguracja \textit{circuit breakingu} nie jest możliwa w domyślnej wersji Consula.
+W celu osiągnięcia tej funkcjonalności wymagane jest skorzystanie z Service Proxy w postaci Envoya
+- a dokładniej odblokowania w nim wewnętrznej funkcjonalności \textit{circuit breakingu} oraz
+automatycznego wykrywania błędnie działających serwisów i odłączania ich od globalnych load balancerów~\cite{consul-docs}.
 \bigskip
 
 Podsumowując, Consul Service Mesh zapewnia dużą konfigurowalność związaną z przesyłaniem żądań pomiędzy serwisami,
 w tym także, czy też przede wszystkim, pomiędzy serwisami umieszczonymi w różnych klastrach opartych
-o tę właśnie implementację service mesh.
+o tę właśnie implementację Service Mesh.
 Trzeba jednak zauważyć, że brakuje możliwości symulacji zwiększonego ruchu sieciowego czy też występowania błędów w sieci.
 
 \subsection{Zapewnienie routingu w Traefik}\label{subsec:routing-traefik}
@@ -169,30 +171,30 @@ odpowiedniej konfiguracji.
 
 Treafik może być także wdrożony jako nakładka na Kubernetesowy Ingress Controller - dzięki temu możliwa
 jest częściowa konfiguracja ruchu przychodzącego do systemu.
-Nie wspiera on jednak bramy wyjściowej z systemu, co ogranicza możliwość konfiguracji routingu dla połączeń wychodzących z systemu.
+Nie wspiera on jednak bramy wyjściowej z systemu, co ogranicza możliwość konfiguracji routingu dla połączeń wychodzących z systemu~\cite{traefik-docs}.
 \bigskip
 
 Mechanizm \textit{circuit breaking} w Treafiku jest domyślnie wyłączony, jego uruchomienie wymaga
-jednak minimalnych zmian w konfiguracji mesha.
+jednak minimalnych zmian w konfiguracji Service Mesh.
 Dla każdego serwisu tworzona jest osobna instancja \textit{circuit breakera} - która dba o jego stan.
-Sam breaker może przyjąć 3 stany:
+Sam \textit{circuit breaker} może przyjąć 3 stany:
 \begin{itemize}
     \item Closed - gdy serwis działa w normalny sposób
-    \item Open - gdy serwis nie działa i breaker przejmuje nad nim kontrolę
-    \item Recovering - gdy breaker próbuje wznowić działanie serwisu, poprzez wysyłanie żądań i sprawdzanie,
+    \item Open - gdy serwis nie działa i \textit{circuit breaker} przejmuje nad nim kontrolę
+    \item Recovering - gdy \textit{circuit breaker} próbuje wznowić działanie serwisu, poprzez wysyłanie żądań i sprawdzanie,
     czy serwis odpowiada w poprawny sposób.
 \end{itemize}
 \bigskip
 
-Treafik Mesh wydaje się mieć relatywnie ubogą ilość funkcjonalności związaną z zarządzaniem ruchem sieciowym.
+Treafik Mesh wydaje się mieć relatywnie ubogą ilość funkcjonalności związanych z zarządzaniem ruchem sieciowym.
 \textit{Traffic split}, \textit{traffic shift} oraz \textit{circuit break} wydają się być na wysokim poziomie,
 jednak brak konfiguracji dla ruchu wychodzącego z systemu czy brak mechanizmów \textit{fault/latency injection}
 znacznie obniżają ocenę implementacji względem spełniania zasady routingu.
 
 \subsection{Podsumowanie zapewnienia routingu w różnych implementacjach Service Mesh}\label{subsec:routing-summary}
 
-Zarządzanie ruchem sieciowym w service mesh jest jednym z podstawowych aspektów, na który patrzą operatorzy
-i programiści przed podjęciem decyzji o skorzystaniu z service mesh czy też później o wyborze konkretnej jego implementacji.
+Zarządzanie ruchem sieciowym w Service Mesh jest jednym z podstawowych aspektów, na który patrzą operatorzy
+i programiści przed podjęciem decyzji o skorzystaniu z tego narzędzia czy też później o wyborze konkretnej jego implementacji.
 W każdym z opisywanych przykładów można bez większych problemów skonfigurować \textit{traffic split} czy \textit{traffic shift}.
 Pozostałe jednak funkcjonalności są dostępne tylko w części implementacji - stąd na decyzję o wyborze konkretnej
 z nich musi wpłynąć faktyczne zapotrzebowanie.
@@ -209,12 +211,12 @@ Kontrola nad ruchem przychodzącym i wychodzącym wyróżnia się najbardziej w 
 są brama wejściowa i wyjściowa z systemu, ale także brama typu Mesh Gateway, pozwalająca w uproszczony sposób łączyć
 różne klastry działające w oparciu o Consul.
 W przypadku Treafika funkcjonuje tylko brama wejściowa, a w Linkerd nie istnieje domyślnie żadna z bram
-(należy je ręcznie zainstalować, co wykracza poza zakres analizy).
+(należy je ręcznie zainstalować, co wykracza poza zakres tej analizy).
 \bigskip
 
 \textit{Circuit breaking} wyróżnia się w Traefiku - ze względu na uwzględnienie funkcjonalności
 ustawicznego sprawdzania, czy serwis wrócił do sprawności.
-W Consulu implementacja tej funkcjonalności wymaga wprowadzenia dodatkowej konfiguracji do Envoya.
+W Consulu implementacja tej funkcjonalności wymaga zmiany konfiguracji na wykorzystanie Sidecar Proxy Envoy.
 \bigskip
 
 \textit{Fault injection} i \textit{Latency injection} jako para są dostępne jedynie w Istio.
@@ -225,7 +227,7 @@ Consul oraz Treafik nie wspierają żadnego z nich.
 Finalnie, na wyróżnienie w kategorii zarządzania ruchem sieciowym zdecydowanie zasługuje Istio - ze względu na
 wsparcie dla największej liczby funkcjonalności z nim związanych, a ponadto dostępnych po domyślnej
 instalacji.
-Linkerd zawiera mniejszą liczbę funkcjonalności, które w dodatku trzeba dodatkowo zainstalować.
+Linkerd zawiera mniejszą liczbę funkcjonalności, które jednak są dostępne w postaci rozszerzeń wymagających dodatkowej instalacji.
 Consul wyróżnia się przede wszystkim obecnością bramy łączącej różne klastry opierające się na wykorzystaniu Consul Service Mesh,
 jednak brak wsparcia dla \textit{fault injection} obniża ocenę tej implementacji.
 Treafik wspiera najmniejszą ilość funkcjonalności, w związku z czym jest oceniony najniżej ze wszystkich omawianych implementacji.

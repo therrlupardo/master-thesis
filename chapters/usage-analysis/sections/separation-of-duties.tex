@@ -1,38 +1,36 @@
-\section{Separation of duties}
+\section{Podział obowiązków}
 \label{sec:separation-of-duties}
 
-%\subsection{Czym jest równy podział obowiązków?}\label{subsec:separation-of-duties-definition}
-
 Ta zasada z modelu ORASTAR odpowiada za ustalenie jawnego podziału obowiązków między programistę a operatora.
-W klasycznym modelu wytwarzania i wdrażania aplikacji w systemach chmurowych te role bardzo często się przeplatają
+W klasycznym modelu wytwarzania i wdrażania aplikacji w systemach chmurowych te role bardzo często się przeplatają.
 Przykładowo w celu ustalenia metody autoryzacji dla wszystkich serwisów, operator konfiguruje globalny serwis
 autoryzujący żądania, a programista wprowadza w kodzie źródłowym odpowiednie wpisy, pozwalające na
-skomunikowanie się z wyżej wspomnianym serwisem i przeprowadzenie autoryzacji użytkownika.
+skomunikowanie się z wyżej wspomnianym serwisem i przeprowadzenie omawianego procesu.
 \bigskip
 
-Jednym z najważniejszych celów ustalanych przez service mesh jest zapewnienie jasnego podziału między tymi dwiema rolami.
+Jednym z najważniejszych celów ustalanych przez Service Mesh jest zapewnienie jasnego podziału między tymi dwiema rolami.
 Programiści powinni mieć możliwość skupienia się na rozwijaniu funkcjonalności systemu w kontekście biznesowym.
-Operatorzy powinni zajmować się wyłącznie szeroko rozumianą infrastrukturą rozwiązania, jego konfiguracją
-i zapewnieniu w jego ramach funkcjonalności takich jak bezpieczeństwo, obserwowalność czy nakładanie odpowiednich
+Operatorzy powinni zaś zajmować się wyłącznie szeroko rozumianą infrastrukturą rozwiązania, jego konfiguracją
+i zapewnieniu mu bezpieczeństwa i obserwowalności oraz nakładaniem odpowiednich
 polityk na żądania przychodzące i wychodzące z systemu.
 Sytuacje, w których wprowadzenie modyfikacji do systemu wymaga pracy przedstawicieli obu grup powinno być
 zredukowane do minimum - a najlepiej nie występować w ogóle.
 \bigskip
 
-Z założenia wprowadzenie dowolnej implementacji service mesh ustanawia wskazany podział obowiązków.
+Z założenia wprowadzenie dowolnej implementacji Service Mesh ustanawia wskazany podział obowiązków.
 Oczywiście trzeba tutaj rozważyć nakład pracy potrzebny do doprowadzenia istniejących serwisów do stanu,
-w którym wybrana implementacja service mesh będzie funkcjonować w poprawny sposób, a co za tym idzie
+w którym wybrana implementacja Service Mesh będzie funkcjonować w poprawny sposób, a co za tym idzie
 umożliwi jasny podział obowiązków.
 \bigskip
 
-Występują jednak sytuacje, w których zapewnienie danej funkcjonalności przez service mesh wymusi
+Występują jednak sytuacje, w których zapewnienie danej funkcjonalności przez Service Mesh wymusi
 wprowadzenie zmian w kodzie źródłowym serwisu.
 Może to być na przykład zapewnienie śledzenia rozproszonego śladu żądań, opierające się w większości
-przypadków na umieszczeniu w nagłówkach żądania odpowiednich wpisów - po stronie serwisu konieczne
-będzie dodanie mechanizmów odpowiedzialnych za ich propagację do kolejnych żądań i/lub odpowiedzi.
+przypadków na umieszczeniu w nagłówkach żądania odpowiednich wpisów.
+Po stronie serwisu konieczne będzie dodanie mechanizmów odpowiedzialnych za ich propagację do kolejnych żądań i/lub odpowiedzi.
 \bigskip
 
-Zapewnienie podziału obowiązków między programistę i operatora jest na tyle kluczowym elementem service mesh,
+Zapewnienie podziału obowiązków między programistę i operatora jest na tyle kluczowym elementem Service Mesh,
 że nie ma żadnych różnic pomiędzy różnymi jego implementacjami.
 Z tego też powodu dla każdej z nich zostanie wystawiona dokładnie taka sama ocena - 0.
 

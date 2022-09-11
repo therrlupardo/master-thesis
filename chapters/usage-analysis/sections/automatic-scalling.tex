@@ -1,11 +1,11 @@
-\section{Automatic scalling}
+\section{Automatyczne skalowanie}
 \label{sec:automatic-scalling}
 
 Automatyczne skalowanie serwisów jest procesem, w którym w trakcie działania systemu ilość instancji serwisów
 może być dynamicznie modyfikowana w zależności od wartości konkretnych metryk, takich jak na przykład
 ilość aktywnych połączeń.
 Funkcjonalność ta jest ściśle powiązana z \textit{load balancingiem} oraz odkrywaniem i rejestracją serwisów, które zostaną omówione
-w późniejszych sekcjach.
+w późniejszych sekcjach~\cite{mastering-service-mesh}.
 \bigskip
 
 Skalowanie serwisów z definicji jest procesem, mającym zapewnić większą dostępność czy wydajność systemu jako całości.
@@ -19,9 +19,9 @@ Wyróżnia się 2 rodzaje skalowania:
 \end{itemize}
 \bigskip
 
-Wszystkie omawiane implementacje mają analogiczne podejście do automatycznego skalowania - samą operację dodawania nowych
-bądź usuwania instancji zostawiają po stronie orkiestratora.
-Rolą service mesh w tym procesie pozostaje dostarczenie odpowiednich metryk, na podstawie których orkiestrator (zazwyczaj Kubernetes)
+Wszystkie omawiane implementacje mają analogiczne podejście do automatycznego skalowania.
+Samą operację dodawania nowych i usuwania istniejących instancji zostawiają po stronie orkiestratora.
+Rolą Service Mesh w tym procesie pozostaje dostarczenie odpowiednich metryk, na podstawie których orkiestrator (zazwyczaj Kubernetes)
 będzie w stanie podjąć decyzję o aktualizacji liczby instancji danego serwisu.
 \bigskip
 
