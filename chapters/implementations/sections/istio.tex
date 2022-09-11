@@ -1,12 +1,15 @@
 \section{Istio}
 \label{sec:istio}
 
-Istio jest pierwszą implementacją, która działała w oparciu o wstrzykiwaniu Service Proxy w postaci Envoy równolegle do kontenerów z serwisami.
-Początkowo powstała jak połączenie 3 projektów od IBM (algam8 - control plane obsługujące ruch sieciowy), Google (control plane zapewniające autentykację czy zbieranie danych telemetrycznych z żądań przechodzących przez sieć)
-oraz Lyft (Envoy, sidecar dla serwisów, dokładniej opisany w rozdziale~\ref{subsec:envoy})
+Istio jest pierwszą implementacją, która działała w oparciu o wstrzykiwanie Service Proxy równolegle do kontenerów z serwisami.
+Początkowo powstała jak połączenie 3 projektów, utworzonych przez IBM (control plane obsługujące ruch sieciowy),
+Google (control plane zapewniające uwierzytelnienie czy zbieranie danych telemetrycznych z żądań przechodzących przez sieć)
+oraz Lyft (Envoy, sidecar dla serwisów, dokładniej opisany w rozdziale~\ref{subsec:envoy}).
+\bigksip
+
 Istio składa się z dwóch głównych części:
 \begin{itemize}
-    \item Control Plane - odpowiedzialnego za zarządzanie i koordynację pracy Sidecar Proxy poprzez zbiór komponentów
+    \item Control Plane - odpowiedzialnego za zarządzanie i koordynację pracy Sidecar Proxy
     \item Data Plane - zbioru wyżej wspomnianych Service Proxy oraz sąsiadujących z nimi serwisów
 \end{itemize}
 
@@ -17,34 +20,41 @@ Istio składa się z dwóch głównych części:
     \label{fig:istioArchitecture}
 \end{figure}
 
-W ogólności Istio, podobnie jak inne implementacje Service Mesh, jest dodatkową warstwą abstrakcji odpowiedzialną za zarządzanie ruchem sieciowym do i z serwisów~\cite{mastering-service-mesh}.
+\bigskip
+
+W ogólności Istio, podobnie jak inne implementacje Service Mesh, jest dodatkową warstwą abstrakcji
+odpowiedzialną za zarządzanie ruchem sieciowym wchodzącym i wychodzącym z serwisów~\cite{mastering-service-mesh}.
 
 \subsection{Data Plane}\label{subsec:istio-data-plane}
 Data Plane to część odpowiedzialna za przechwytywanie wszystkich pakietów i żądań wchodzących i wychodzących z
 serwisów należących do Service Mesh.
-Jest odpowiedzialny za sprawdzanie "zdrowia" serwisów (ang. \emph{Health checking}), odpowiedniego rozkładania i
-rozprowadzania żądań (\emph{Load balancing} i \emph{Routing}), zapewnienie bezpieczeństwa (w postaci między innymi
-autentykacji i autoryzacji), a także zapewnienie obserwowalności serwisu.
+Jest odpowiedzialny za sprawdzanie stanu serwisów (ang. \textit{Health checking}), odpowiedniego rozkładania i
+rozprowadzania żądań (\textit{Load balancing} i \textit{Routing}), zapewnienie bezpieczeństwa (w postaci między innymi
+uwierzytelnienia i autoryzacji), a także zapewnienie obserwowalności serwisu.
+\bigskip
 
-Główną składową Data Plane jest Service Proxy (domyślnie jest to Envoy, ale Istio pozwala także na wykorzystanie innych
+Główną składową Data Plane jest Service Proxy (domyślnie jest to Envoy~\ref{subsec:envoy}, ale Istio pozwala także na wykorzystanie innych
 rodzajów proxy, takich jak na przykład NGINX czy Consul).
 Data plane jest odpowiedzialne zarówno za ruch wewnątrz systemu (a więc bezpośrednią komunikację między serwisami wchodzącymi
 w skład systemu), jak i za komunikację tychże serwisów ze światem zewnętrznym.
 W obu przypadkach obecność proxy jest niezauważalna - klient wysyłający żądanie nie ma świadomości, że pomiędzy
 nim a serwisem, z którym się próbuje skomunikować istnieje proxy.
-Service proxy jest dołączane do każdego z serwisów jako tzw\. \emph{sidecar} - którego idea została opisana w poprzednim rozdziale.
-W przypadku Istio pozwala to na wyabstraktowanie części informacji związanych z ruchem sieciowym poza serwisy - dzięki czemu Mixer
+Service Proxy jest dołączane do każdego z serwisów jako tzw\. \textit{sidecar} - którego idea została opisana w poprzednim rozdziale.
+W przypadku Istio pozwala to na abstrakcję części informacji związanych z ruchem sieciowym poza serwisy - dzięki czemu Mixer
 (część Control Plane, opisana poniżej) będzie mógł wyegzekwować decyzje wynikające z ustalonych polityk i konfiguracji oraz przesłać odpowiednie
 metryki związane z zachowaniem całego systemu.
+\bigskip
 
 \subsection{Control Plane}\label{subsec:istio-control-plane}
 Control Plane jest pojedynczym punktem Service Mesh, pozwalającym na zarządzanie proxy wchodzącymi w skład opisanego wyżej
 Data Plane.
-Control Plane zapewnia zestaw polityk oraz konfiguracji, na podstawie których z pozoru wyizolowane proxy (a wraz z nimi przyłączone do nich serwisy)
+Jego zadaniem jest zapewnianie polityk oraz konfiguracji, na podstawie których z pozoru wyizolowane proxy (a wraz z nimi przyłączone do nich serwisy)
 są połączone w mesh.
 Sam w sobie Control Plane nie ma bezpośredniej styczności z żądaniami czy pakietami przechodzącymi przez system.
-Zapewnia jednak mechanizmy, pozwalające na efektywną obsługę data plane (z perspektywy operatora - zazwyczaj jest to interfejs konsolowy lub graficzny),
-a także uproszczenie mechanizmów bezpieczeństwa (przypisywanie tożsamości do serwisów oraz tworzenie i rotację certyfikatów sieciowych).
+Zapewnia jednak mechanizmy, pozwalające na efektywną obsługę Data Plane
+(z perspektywy operatora - zazwyczaj jest to interfejs konsolowy lub graficzny),
+a także umożliwienie wykorzystania mechanizmów bezpieczeństwa, takich jak przypisywanie tożsamości do serwisów czy tworzenie i rotację certyfikatów sieciowych.
+\bigskip
 
 W Istio Control Plane składa się z 4 podstawowych elementów:
 \begin{itemize}
@@ -57,24 +67,27 @@ W Istio Control Plane składa się z 4 podstawowych elementów:
 \subsubsection{Galley}
 
 Galley jest częścią Control Plane odpowiedzialną za zarządzanie konfiguracją.
-Początkowo odpowiedzialnością komponentu była tylko walidacja konfiguracji, jednak z czasem przekształciła się w pełnoprawne
-centrum zarządzania konfiguracją.
-Obecnie zadaniem Galley jest zbieranie, walidacja oraz przetwarzanie konfiguracji - w taki sposób żeby Pilot mógł rozprowadzić ją do odpowiednich serwisów.
-Ponadto odgrywa także rolę filtra, dzięki któremu do serwisów dostarczana jest tylko ta konfiguracja, która jest im faktycznie potrzebna.
-Galley służy także jako punkt integracyjny pomiędzy Service Mesh a zewnętrznymi serwisami rejestrującymi, takimi jak Eureka Server czy Zookeper~\cite{mastering-service-mesh}.
+Początkowo odpowiedzialnością komponentu była tylko walidacja dostarczanej z zewnątrz konfiguracji,
+jednak z czasem przekształciła się w pełnoprawne centrum zarządzania.
+Obecnie zadaniem Galley jest zbieranie, walidacja oraz przetwarzanie konfiguracji dla Service Proxy
+do takiej postaci, aby Pilot mógł rozprowadzić ją do odpowiednich serwisów.
+Ponadto odgrywa także rolę filtra, dzięki któremu do serwisów dostarczana jest tylko ta konfiguracja, która ich dotyczy.
+Galley służy także jako punkt integracyjny pomiędzy Service Mesh a zewnętrznymi serwisami rejestrującymi,
+takimi jak Eureka Server czy Zookeper~\cite{mastering-service-mesh}.
 \bigskip
 
 Galley jest zbudowane z kilku mniejszych elementów:
 \begin{itemize}
-    \item webhooki walidacyjne pozwalające na poddanie konfiguracji walidacji, zanim zostanie przekazana do Galley
+    \item webhooki walidacyjne - pozwalające na poddanie konfiguracji walidacji, zanim zostanie ona przekazana do Pilota
     \item zbiór CRD (Custom Resource Definition, definicja obiektu zrozumiała dla Kubernetesa) opisujących elementy, które nasłuchują na zmiany konfiguracji w Galley
-    (głównie na potrzeby Pilota i Mixera, które będą opisane w kolejnych punktach)
-    \item implementacji serwera Mesh Configuration Protocol (MCP), służącego do rozprowadzania konfiguracji między Sidecar Proxy
+    (głównie na potrzeby Pilota i Mixera)
+    \item implementacji serwera \textit{Mesh Configuration Protocol} (MCP), służącego do rozprowadzania konfiguracji między Sidecar Proxy
 \end{itemize}
 
 \subsubsection{Pilot}
 Pilot jest najważniejszym elementem Control Plane.
-Jego głównym zadaniem zarządzenie ruchem sieciowym przechodzącym przez Service Mesh, poprzez udostępnianie w czasie rzeczywistym konfiguracji ustalanej przez Galley~\cite{mastering-service-mesh}.
+Jego głównym zadaniem zarządzenie ruchem sieciowym przechodzącym przez Service Mesh,
+poprzez udostępnianie w czasie rzeczywistym konfiguracji ustalanej przez Galley~\cite{mastering-service-mesh}.
 
 \begin{figure}[h]
     \centering
@@ -83,80 +96,85 @@ Jego głównym zadaniem zarządzenie ruchem sieciowym przechodzącym przez Servi
     \label{fig:pilotTopology}
 \end{figure}
 
-Istio ściśle współpracuje z mechanizmami rejestracji serwisów dostarczanymi przez platformę, na której jest uruchomiony (np. Kubernetes).
-Jego zadanie polega na odebraniu informacji o nowo zarejestrowanym serwisie, przetworzeniu jej do uniwersalnego formatu, zrozumiałego dla serwisów,
+Pilot ściśle współpracuje z mechanizmami rejestracji serwisów dostarczanymi przez platformę, na której jest uruchomiony (takimi jak Kubernetes).
+Jego zadanie polega na odebraniu informacji o nowo zarejestrowanym serwisie, przetworzeniu jej do uniwersalnego formatu (zrozumiałego dla serwisów),
 po czym rozesłaniu go do odpowiednich service proxy.
-
-Istio pozwala na izolację komunikacji Sidecar Proxy w zalażności od przypisanej do niego przestrzeni nazw.
+\bigskip
 
 Zarządzanie ruchem sieciowym w Pilocie opiera się na wykorzystaniu 4 podstawowych prymitywów:
 \begin{itemize}
-    \item Gateway
-    \item Virtual Service
-    \item Service entry
-    \item Destination rules
+    \item \textit{Gateway}
+    \item \textit{Virtual Service}
+    \item \textit{Service entry}
+    \item \textit{Destination rules}
 \end{itemize}
 \bigskip
 
 \textbf{Gateway} jest bramą do Istio, której celem jest umożliwienie połączenia między serwisami znajdującymi się poza klastrem, a tym wewnątrz niego.
-Wyróżnia się Ingress Gateway, a więc bramę "wejściową", przez którą przechodzą żądania przychodzące do klastra, oraz Egress Gateway - czyli bramę "wyjściową".
-Obie zostały zaimplementowane w oparciu o wzorzec Sidecar Proxy - a więc Gateway dla Service Mesh spełnia podobną funkcję, co Envoy dla pojedynczego serwisu.
-Service Proxy odgrywające rolę Ingress i Egress Gateway często nazywa się także Service Edge Proxy.
+Wyróżnia się \textit{Ingress Gateway}, a więc bramę wejściową, przez którą przechodzą żądania przychodzące do klastra,
+oraz \textit{Egress Gateway} - czyli bramę wyjściową, przez którą przechodzą żądania z niego wychodzące.
+Obie zostały zaimplementowane w oparciu o wzorzec Sidecar Proxy - a więc Gateway dla Service Mesh spełnia podobną funkcję,
+co Envoy dla pojedynczego serwisu.
+\textit{Sidecar Proxy} odgrywające rolę \textit{Ingress} i \textit{Egress Gateway} często nazywa się także \textit{Service Edge Proxy}.
 \bigskip
 
-\textbf{Virtual Service} jest prymitywem odpowiedzialnym za zdefiniowanie ścieżek, po których przechodzą żądania z Ingress Gateway do konkretnych serwisów.
-Odgrywa bardzo ważną rolę w procesie zarządzania ruchem sieciowym także dlatego, że to właśnie w ramach Virtual Service implementowane są reguły
+\textbf{Virtual Service} jest prymitywem odpowiedzialnym za zdefiniowanie ścieżek, po których przechodzą żądania z \textit{Ingress Gateway} do konkretnych serwisów.
+Odgrywa bardzo ważną rolę w procesie zarządzania ruchem sieciowym także dlatego, że to właśnie w ramach \textit{Virtual Service} implementowane są reguły
 konfiguracyjne, przekazywane przez użytkownika do Service Mesh.
 Serwisy wirtualne można ułożyć w hierarchię, tak że ruch będzie przechodził od jednego serwisu do drugiego w ustalonej kolejności.
 Pozwala to na rozbicie odpowiedzialności tychże serwisów, ale także odpowiedzialności operatorów ustalających konfigurację serwisów.
 Jest to bardzo użyteczne, gdy różne części systemu są administrowane przez różne zespoły operatorów / programistów, a serwisy w tych częściach mają inne reguły działania.
 Nie ma wtedy potrzeby ustalania wspólnych zasad dla wszystkich serwisów - można je podzielić na mniejsze części.
+\bigskip
 
 Virtual Services zapewnia możliwość skorzystania z poniższych funkcjonalności:
 \begin{itemize}
     \item Reguły routingu (ang. \textit{routing rules})- Istio pozwala na przekierowywanie żądań w zależności od nagłówków HTTP czy też innych parametrów sieciowych.
-    Pilot umożliwia Service Proxy na dynamiczny wybór docelowego serwisu, przez co klient żądania może pozostać nieświadomy istnienia różnych wersji.
+    Pilot umożliwia Service Proxy dynamiczny wybór docelowego serwisu, przez co klient żądania może pozostać nieświadomy istnienia różnych jego wersji.
     \item Wstrzykiwanie błędów (ang. \textit{fault injection}) - proces polegający na symulacji występowania błędów sieciowych w systemie.
     Istio umożliwia skorzystanie z dwóch typów błędów: opóźnień (symulacja błędów wynikających przykładowo ze zwiększonego ruchu sieciowego)
     oraz przerwań (symulacja błędów wynikających z awarii konkretnych serwisów).
-    Testowanie systemów z wykorzystaniem wstrzykiwania błędów jest bardzo wartościowe, poniważ pozwala obserwować odporność systemu (ang. \textit{resiliency}).
+    Dzięki tej funkcjonalności możliwa jest obserwacja odporności systemu i potencjalne jej wzmocnienie.
 \end{itemize}
 \bigskip
 
 \textbf{Service entry} jest prymitywem, który pozwala na dodanie zewnętrznych serwisów (leżących poza klastrem) do Service Mesh, dzięki czemu będą mogły
 być na niego nakładane takie same reguły jak na inne serwisy w ramach systemu.
-Dzięki temu możliwe jest tworzenie systemów opartych na wielu klastrach Kubernetes, a także dodawanie serwisów uruchomionych na maszynach wirtualnych.
+Umożliwia to tworzenie systemów opartych na wielu klastrach Kubernetes, a także dodawanie serwisów uruchomionych na maszynach wirtualnych.
 \bigskip
 
-\textbf{Destination rule} to prymityw odpowiedzialny za nałożenie odpowiednich polityk na żądanie, jak już została dobrana dla niego odpowiednia ścieżka przetwarzania.
-Zazwyczaj wykorzystuje się go w celu zapewnienia load balancingu, ustalenia maksymalnej ilości równoległych połączeń czy pomijania instancji powodujących błędy.
-Wykorzystanie Destination rule pozwala na określenie między innymi:
+\textbf{Destination rule} to prymityw odpowiedzialny za nałożenie odpowiednich polityk na żądanie, po tym jak została już dla niego dobrana odpowiednia ścieżka przetwarzania.
+Zazwyczaj wykorzystuje się go w celu zapewnienia load balancingu, ustalenia maksymalnej ilości równoległych połączeń lub pomijania instancji powodujących błędy.
+Wykorzystanie \textit{Destination rule} pozwala na określenie między innymi:
 \begin{itemize}
-    \item Load balancing - rozkładania żądań pomiędzy repliki tego samego serwisu.
+    \item \textit{Load balancing} - rozkładania żądań pomiędzy repliki tego samego serwisu.
     W Istio utrzymywane jest stałe połączenie ze wszystkimi replikami serwisu, a wybór tego, do którego ma być faktycznie
     przekazane żądanie jest dokonywany na podstawie określonego w konfiguracji parametru (round-robin, losowy, oparty na wagach lub do tego, który ma najmniej oczekujących żądań)
-    \item circuit breaking - proces mający na celu ograniczenie ilości błędów, poprzez wyłączanie z procesu ustalania ścieżek dla żądań źle działających serwisów.
+    \item \textit{circuit breaking} - proces mający na celu ograniczenie ilości błędów, poprzez wyłączanie źle działających serwisów z procesu ustalania ścieżek dla żądań.
     Pozwala to na znaczne zwiększenie odporności całego systemu.
     Przykładem wykorzystania może być ustalenie maksymalnej liczby jednoczesnych połączeń do danej instancji serwisu - jeśli zostanie przekroczona, serwis nie będzie
     mógł zostać wybrany do przetworzenia kolejnych żądań.
-    \item Blue/Green deployment - równoczesne uruchomienie dwóch wersji serwisu.
-    Wykorzystanie destination rule pozwala na określenie, do której wersji powinny trafiać żądania - co jest bardzo przydatne w sytuacji, gdy w nowszej wersji pojawiają się błędy -
-    można się przełączyć na starą wersję, żeby dać czas na naprawę błędu przy zachowaniu działania systemu.
-    \item Canary deployment - jednoczesne uruchomienie starej i nowej wersji serwisu i ustawiczne przenoszenie żądań z jednej na drugą.
+    \item \textit{Blue/Green deployment} - równoczesne uruchomienie dwóch wersji serwisu.
+    Wykorzystanie \textit{destination rule} pozwala na określenie, do której wersji powinny trafiać żądania,
+    co jest bardzo przydatne w sytuacji, gdy w nowszej wersji pojawiają się błędy -
+    można się przełączyć na starą wersję, żeby dać czas na naprawę błędu przy zachowaniu poprawnego działania systemu.
+    \item \textit{Canary deployment} - jednoczesne uruchomienie starej i nowej wersji serwisu oraz ustawiczne przenoszenie żądań z jednej na drugą.
     Pozwala to na obserwację zachowania systemu z nową wersją dla zwiększającej się liczby klientów, co zmniejsza szansę na masowe pojawianie się błędów.
 \end{itemize}
+\bigskip
 
 \subsubsection{Mixer}
-Mixer to komponent pozwalający na abstrację infrastruktury od systemu (jako infrastrukturę można tu rozumieć dodatkowe narzędzia,
+Mixer to komponent pozwalający na abstrakcję części infrastruktury od systemu (jako infrastrukturę można tu rozumieć dodatkowe narzędzia,
 które umożliwiają przykładowo zbieranie logów z serwisów).
 Mixer komunikuje się z elementami wchodzącymi w skład infrastruktury poprzez zestaw adapterów (zarówno natywnych, jak i zewnętrznych) -
 określających co ma być wysyłane, do kogo i kiedy~\cite{istio-up-and-running}.
 Głównym celem Mixera jest wymuszenie przestrzegania różnego rodzaju polityk przez Service Proxy oraz zbieranie wszelkiego rodzaju metryk (a więc zapewnienie obserwowalności).
 \bigskip
 
-Sidecar Proxy komunikują się z Mixerem przed każdym żądaniem (w celu potwierdzenia jego zgodności z ustalonymi politykami) oraz po każdym żądaniu (w celu raportowania danych telemetrycznych).
+Sidecar Proxy komunikują się z Mixerem przed każdym żądaniem (w celu potwierdzenia jego zgodności z ustalonymi politykami)
+oraz po każdym żądaniu (w celu raportowania danych telemetrycznych).
 Może to powodować, że Mixer stanie się wąskim gardłem komunikacji sieciowej i będzie powodować opóźnienia.
-Żeby temu zapobiec zazwyczaj wykorzystuje się cache po stronie Sidecar Proxy - zarówno do przechowywania wyników sprawdzenia warunków opartych o polityki,
+Żeby temu zapobiec, zazwyczaj wykorzystuje się cache po stronie Sidecar Proxy - zarówno do przechowywania wyników sprawdzenia warunków opartych o polityki,
 jaki i buforowania danych telemetrycznych (aby potem przesłać je zbiorczo do Mixera)~\cite{mastering-service-mesh}.
 \bigskip
 
@@ -166,29 +184,31 @@ jaki i buforowania danych telemetrycznych (aby potem przesłać je zbiorczo do M
     \caption{Schemat topologii Mixera . Źródło: ~\cite{istio-docs}}
     \label{fig:mixerTopology}
 \end{figure}
+\bigskip
 
 Mixer jest elementem sterowanym konfiguracją - a więc operatorzy mają pełną kontrolę nad jego działaniem.
-Konfigurację Mixera określa się za pomocą poniższego zbioru elementeów~\cite{istio-docs}:
+Konfigurację Mixera określa się za pomocą poniższego zbioru elementów~\cite{istio-docs}:
 \begin{itemize}
-    \item Atrybuty - kluczowy element Mixera.
-    Pozwala na opisanie konkretnego żądania czy serwisu, na postawie których Mixer będzie w stanie wybrać i wyegzekwować odpowiednie polityki.
-    Przechowywany w postaci klucz-wartość.
-    \item Adapters - zestaw wtyczek do Mixera, pozwalających na podłączenie zewnętrznych usług, zapewniających takie funkcjonalności jak logowanie czy monitoring (np. Prometheus czy AWS).
-    \item Templates - schematy informujące, w jaki sposób atrybuty powinny zostać przekształcone do postaci zrozumiałej dla Adapterów
-    \item Handlers - elementy Mixera odpowiedzialne za przechowywanie konfiguracji adapterów (przykładowo adres ip usługi odpowiedzialnej za przechowywanie logów)
-    \item Instances - instancje są konkretnymi implementacjami szablonów
-    \item Rules - reguły określają, kiedy dany handler jest wywoływany z konkretną instancją konfiguracji.
+    \item Atrybuty - kluczowe elementy Mixera.
+    Pozwalają na opisanie konkretnego żądania czy serwisu, na postawie których Mixer będzie w stanie wybrać i wyegzekwować odpowiednie polityki.
+    Przechowywane są w postaci klucz-wartość.
+    \item Adaptery - zestaw wtyczek do Mixera, pozwalających na podłączenie zewnętrznych usług, zapewniających takie funkcjonalności jak logowanie czy monitoring.
+    \item Szablony - schematy informujące, w jaki sposób atrybuty powinny zostać przekształcone do postaci zrozumiałej dla Adapterów
+    \item Handlery - elementy Mixera odpowiedzialne za przechowywanie konfiguracji adapterów (przykładowo adres ip usługi odpowiedzialnej za zbieranie metryk)
+    \item Instancje - instancje są konkretnymi implementacjami szablonów
+    \item Reguły - reguły określają, kiedy dany handler jest wywoływany z konkretną instancją konfiguracji.
 \end{itemize}
+\bigskip
 
 \subsubsection{Citadel}
 Citadel to komponent odpowiedzialny bezpośrednio za zapewnienie bezpieczeństwa komunikacji między serwisami oraz między końcowymi użytkownikami a systemem.
-Zapewnia mechanizmy nadawania tożsamości serwisom i użytkownikom, a później jej autentykację - a także szeroko pojętą autoryzację serwisów do komunikacji z innymi serwisami~\cite{istio-up-and-running}.
+Zapewnia mechanizmy nadawania tożsamości serwisom i użytkownikom, a później jej uwierzytelnianie - a także szeroko pojętą autoryzację serwisów do komunikacji z innymi serwisami~\cite{istio-up-and-running}.
 Citadel jest też implementacją Infrastruktury Klucza Publicznego (PKI) oraz odpowiada za generowanie, rotację i odwoływanie kluczy wykorzystywanych podczas komunikacji~\cite{mastering-service-mesh}.
 
 
 \subsection{Envoy}\label{subsec:envoy}
-Jak wcześniej wspomniano, jako Sidecar Proxy dla Istio wykorzystywany jest rozszerzona wersja Envoy proxy, dostarczanego przez firmę Lyft.
-Jest to dobrze przetestowany, bardzo wydajny komponent, zapewniający niewielkie opóźnienia w ruchu sieciowym.
+Jak wcześniej wspomniano, jako Sidecar Proxy dla Istio wykorzystywany jest rozszerzona wersja Envoy~\cite{envoy}, dostarczanego przez firmę Lyft.
+Jest to dobrze przetestowany, wydajny komponent, powodujący niewielkie opóźnienia podczas komunikacji między serwisami.
 Jego zadaniem jest zarządzanie ruchem sieciowym oraz zbieranie danych telemetrycznych ze wszystkich żądań wchodzących i wychodzących z serwisów.
 Operuje na 3 i 4 warstwie systemu OSI wykorzystując różne protokoły, takie jak HTTP/1.1, HTTP/2, gRCP czy TCP~\cite{mastering-service-mesh}.
 \bigskip
@@ -201,5 +221,5 @@ Envoy zawiera bardzo szeroką funkcjonalność, którą można dostosować pod w
 wykorzystywaną przez niego konfigurację.
 W przypadku domyślnej instalacji Istio wykorzystywane jest ponad 8000 linii konfiguracji, dzięki czemu znaczna część jego
 funkcjonalności jest domyślnie włączona i odpowiednio skonfigurowana - a operatorowi pozostaje jedynie uruchomienie samego Istio
-żeby z tej funkcjonalności móc skorzystać~\cite{mastering-service-mesh}.
+aby mieć możliwość wykorzystania z tej funkcjonalności~\cite{mastering-service-mesh}.
 \bigskip
