@@ -1,18 +1,18 @@
 \section{Consul}\label{sec:consul}
 
-Consul jest otwarto źródłowa implementacja Service Mesh utworzona przez firmę HashiCorp.
+Consul jest otwarto źródłową implementacją Service Mesh utworzona przez firmę HashiCorp.
 Consul wspiera zarówno utworzenie Service Mesh w oparciu o maszyny wirtualne, jak i - podobnie jak Istio czy Linkerd - Kubernetesa.
-W tym drugim przypadku funkcjonuje odrębna implementacja - Consul Connect.
+W tym drugim przypadku funkcjonuje także odrębna implementacja - Consul Connect~\cite{consul-docs}.
 \bigskip
 
-Consul w dużym uproszczeniu jest plikiem binarnym umieszczanym na każdym węźle wchodzącym w skład klastra.
-Jego zadaniem jest zarządzanie i obserwacja wszystkich serwisów umieszczonym na tymże węźle.
+Consul, w dużym uproszczeniu, jest plikiem binarnym umieszczanym na każdym węźle wchodzącym w skład klastra.
+Jego zadaniem jest zarządzanie i obserwacja wszystkich serwisów umieszczonym na tym węźle.
 \bigskip
 
 Consul składa się z dwóch głównych części:
 \begin{itemize}
-    \item Consul server - odpowiedzialny za zarządzanie stanem klastra
-    \item Consul client (agent) - odpowiedzialny za sprawdzanie stanu konkretnych węzłów i serwisów na nich uruchomionych
+    \item \textit{Consul server} - odpowiedzialny za zarządzanie stanem klastra
+    \item \textit{Consul client (agent)} - odpowiedzialny za sprawdzanie stanu konkretnych węzłów i serwisów na nich uruchomionych
 \end{itemize}
 \bigskip
 
@@ -24,9 +24,11 @@ Głównymi funkcjonalnościami oferowanymi przez Consul są:
     \item Consul zapewnia wewnętrzną bazę danych typu klucz-wartość, w której przechowywana jest między innymi konfiguracja systemu.
     \item Consul zapewnia także segmentację sieci, dzięki czemu komunikacja między serwisami jest bezpieczniejsza.
 \end{itemize}
+\bigskip
 
 Consul, w przeciwieństwie do opisanych wcześniej Istio oraz Linkerd, jest bardzo dobrze zoptymalizowany w kontekście łączenia
-serwisów uruchamianych jako pody w Kubernetesie, a takimi uruchamianymi na maszynach wirtualnych czy maszynach fizycznych.
+serwisów uruchamianych jako pody w Kubernetesie, z takimi uruchamianymi na maszynach wirtualnych czy na maszynach fizycznych.
+\bigskip
 
 \subsection{Architektura Consul}\label{subsec:architektura-consul}
 
@@ -53,34 +55,39 @@ Kluczowymi elementami architektury Consula są:
     \item Klient (Agent), Serwer
     \item Zarządzanie protokołami
 \end{itemize}
+\bigskip
 
 \subsubsection{Centra danych}
 Jak wcześniej wspomniano, Consul funkcjonuje jako pojedynczy plik binarny rezydujący na każdym węźle wchodzącym w skład klastra -
 a więc na każdym węźle w centrum danych.
 Program uruchamiany w ramach pliku binarnego odgrywa rolę klienta, z opcjonalną rolą serwera.
-Typowo w skład centrum danych wchodzą 3 lub 5 serwerów - ich liczba zawsze jest nieparzysta, co ma zapewnić wymaganą większość podczas 'głosowania'
-dotyczącego zmiany stanu centrum danych bądź reakcji na występujące w nim błędy.
+Typowo w skład centrum danych wchodzą 3 lub 5 serwerów - ich liczba zawsze jest nieparzysta, co ma zapewnić wymaganą większość podczas głosowania
+dotyczącego zmiany stanu centrum danych bądź reakcji na występujące w nim błędy (nazywanego \textit{quorum})~\cite{consul-docs}.
+\bigskip
 
 \subsubsection{Klient (Agent), Serwer}
 
 \textbf{Klient (Agent)} to element Consula przypisany do każdego węzła/maszyny wirtualnej/maszyny fizycznej/serwisu.
-Jest on odpowiedzialny bezpośrednio za sprawdzanie statusu elementu, do którego jest przypisany.\\
+Jest on odpowiedzialny bezpośrednio za sprawdzanie statusu elementu, do którego jest przypisany.
+\bigskip
+
 Sprawdzanie stanu w Consulu polega na losowym odpytywaniu o stan konkretnego klienta.
 Jeśli nie zwróci on żadnej odpowiedzi w określonym czasie, to inni klienci otrzymują zadanie sprawdzenia jego stanu.
 Jeśli wciąż nie będzie odpowiedzi, to zostanie oznaczony jako podejrzany (ale wciąż pozostaje elementem centra danych).
-Jeśli po określonym w konfiguracji czasie klient dalej nie zwróci odpowiedzi, jest uznawany za 'martwy' - i ten status jest
-przekazywany po centrum danych za pomocą \textit{gossip protocol}.
+Jeśli po określonym w konfiguracji czasie klient dalej nie zwróci odpowiedzi, jest uznawany za martwy - i ten status jest
+przekazywany po centrum danych za pomocą \textit{gossip protocol}~\cite{consul-docs}.
 \bigskip
 
 \textbf{Serwer} odgrywa rolę zarządzającą centrum danych, poprzez odpowiednie uzupełnianie i odczyt danych z rozproszonej bazy danych typu klucz-wartość.
-Jak wcześniej wspomniano, typowo w ramach jednego centrum danych tą rolę odgrywa 3 lub 5 instancji (zawsze liczba nieparzysta).
-Jedna z instancji Serwera odgrywa rolę lidera - wyróżnia się ona możliwością zapisu do bazy danych.
-Pozostałe mogą tylko odczytać dane - lub zlecić liderowi zapis.
+Jak wcześniej wspomniano, typowo w ramach jednego centrum danych tę rolę odgrywa 3 lub 5 instancji (zawsze liczba nieparzysta).
+Jedna z instancji Serwera odgrywa rolę lidera, która wyróżnia się ona możliwością zapisu do bazy danych.
+Pozostałe mogą tylko je odczytać lub zlecić liderowi zapis~\cite{consul-docs}.
 \bigskip
 
 Zarówno klienci, jak i serwery biorą udział w komunikacji za pomocą \textit{gossip protocol} wewnątrz pojedynczego centrum danych.
 W przypadku komunikacji między różnymi centrami danych, stronami biorącymi w niej udział są tylko instancje serwerowe.
-Warto jednak zauważyć, że dane nie są duplikowane pomiędzy centrami danych - a jedynie wymieniana za pomocą wspomnianego protokołu.
+Warto jednak zauważyć, że dane nie są duplikowane pomiędzy centrami danych - a jedynie wymieniane za pomocą wspomnianego protokołu.
+\bigskip
 
 \subsubsection{Zarządzanie protokołami}
 Consul opiera się na wykorzystaniu zestawu protokołów do wykrywania błędów w systemie:
@@ -92,41 +99,47 @@ Consul opiera się na wykorzystaniu zestawu protokołów do wykrywania błędów
 \bigskip
 
 \textbf{RAFT} jest protokołem służącym do wyboru lidera spośród instancji serwerowych działających w ramach pojedynczego centrum danych.
-Jego działanie w dużym uproszczeniu opiera się na przydzieleniu jednej z 3 ról do każdej z instancji:
+Jego działanie w dużym uproszczeniu opiera się na przydzieleniu jednej z 3 ról do każdej z instancji~\cite{consul-docs}:
 \begin{itemize}
     \item \textit{follower} - domyślna rola, instancja bierze udział w głosowaniu
     \item \textit{candidate} - rola przyznawana instancji serwerowej kandydującej na zostanie liderem.
-    Po zmianie roli kandydatura jest rozpatrywana przez wszystkie instancje i poddawana głosowaniu.
-    Po wygranym głosowaniu rola instancji jest zmianiana na lidera.
+    Po zmianie roli kandydatura jest rozpatrywana przez wszystkie instancje i poddawana głosowaniu, po którego wygraniu
+    rola instancji jest zmieniana na lidera.
     \item \textit{leader} - najważniejsza rola w centrum danych, bezpośrednio odpowiedzialna za jego stan.
-    Umożliwia zapis danych do bazy klucz-wartość.
+    Umożliwia zapis danych do bazy typu klucz-wartość.
 \end{itemize}
 \bigskip
 
 \textbf{Consensus protocol} jest elementem odpowiedzialnym za zapewnienie spójności transakcji przechodzących przez system.
 Aby ją uzyskać Consul implementuje zasady CP z teorii CAP (Consistency, Availability, Partition - zgodnie z teorią,
-w środowisku rozproszonym mogą być zapewnione co najwyżej 2 z tych 3 opcji). \\
+w środowisku rozproszonym mogą być zapewnione co najwyżej 2 z tych 3 opcji)~\cite{consul-docs}.
+\bigskip
 
-Consistency, a więc spójność, w ramach Consula jest zapewniana poprzez wymóg potwierdzenia komunikatów rozsyłanych przez
+\textit{Consistency}, a więc spójność, w ramach Consula jest zapewniana poprzez wymóg potwierdzenia komunikatów rozsyłanych przez
 lidera do wszystkich followerów.
-Dopiero po uzyskania potwierdzania lider potwierdza zapisane informacje.
-W ten sposób spójność danych jest zachowana tak długo, jak dostępne są wszystkie instancje serwerowe.\\
+Dopiero po uzyskaniu potwierdzania lider zatwierdza zapis informacji.
+W ten sposób spójność danych jest zachowana tak długo, jak dostępne są wszystkie instancje serwerowe.
+\bigskip
 
-Partitioning, a więc odporność na partycjonowanie, przez wykorzystanie protokołu gossip, dokładniej opisanego poniżej.
+\textit{Partitioning}, a więc odporność na partycjonowanie, jest zapewniana przez wykorzystanie protokołu \textit{gossip}, dokładniej opisanego poniżej.
 \bigskip
 
 \textbf{Gossip protocol} jest protokołem wykorzystywanym przez Consul do utrzymywania stanu i zarządzania komunikacją między klientami i serwerami.
 Ideą działania tego protokołu, nazywanego też protokołem epidemicznym, jest rozpowszechnianie informacji
 (w tym przypadku różnego rodzaju zdarzeń systemowych) na zasadzie plotek.
-Klient, po nawiązaniu komunikacji z innym agentem, wymienia się z nim wszystkimi poznanymi wcześniej plotkami, po czym nawiązuje komunikację z kolejnymi -
-w ten sposób w skończonym czasie informacja zostanie przekazana do wszystkich instancji działających w ramach centrum danych.\\
-W Consulu rozróżniane są 2 poziomy komunikacji wykorzystujące protokół gossip:
+Klient, po nawiązaniu komunikacji z innym agentem, wymienia się z nim wszystkimi poznanymi wcześniej plotkami, po czym nawiązuje komunikację z kolejnymi agentami -
+w ten sposób w skończonym czasie informacja zostanie przekazana do wszystkich instancji działających w ramach centrum danych~\cite{consul-docs}.
+\bigskip
+
+W Consulu rozróżniane są 2 poziomy komunikacji, wykorzystujące protokół \textit{gossip}:
 \begin{itemize}
     \item LAN - operująca wewnątrz centrum danych, udział w niej biorą wszyscy klienci i serwery znajdujące się w centrum danych.
     Jego rolą jest zapewnienie automatycznego odkrywania serwisów, detekcja błędów i zapewnienie szybkiego rozpowszechniania
-    zdarzeń systemowych, jak wybór nowego lidera.
-    \item WAN - operująca pomiędzy centrami danych, udział w niej biorą instancje serwerowe z różnych centrów.
-    Pozwala on na komunikację pomiędzy centrami danych, ale także na globalizację detekcji błędów (a co za tym idzie możliwość izolacji źle działających centrów)
+    zdarzeń systemowych, takich jak wybór nowego lidera.
+    \item WAN - operująca pomiędzy centrami danych.
+    Udział w niej biorą instancje serwerowe z różnych centrów.
+    Pozwala on na komunikację pomiędzy centrami danych, ale także na globalizację detekcji błędów
+    (a co za tym idzie możliwość izolacji źle działających centrów)
     oraz na dołączenie zewnętrznych zależności do Consula
 \end{itemize}
 \bigskip
@@ -141,5 +154,6 @@ W Consulu rozróżniane są 2 poziomy komunikacji wykorzystujące protokół gos
 \end{figure}
 
 Consul, podobnie jak opisane w poprzednich rozdziałach Istio i Linkerd, składa się z 2 części: Control Plane i Data Plane.
-Elementy konsula opisane w poprzedniej sekcji, a więc Serwery i Klienci tworzą Control Plane.
-Z kolei po stronie Data Plane znajdują się bezpośrednio serwisy, oraz umieszczone obok nich Service Proxy (domyślnie jest to Envoy, opisany wcześniej w~\ref{subsec:envoy}).
+Elementy Consula opisane w poprzedniej sekcji, a więc Serwery i Klienci tworzą Control Plane.
+Z kolei po stronie Data Plane znajdują się bezpośrednio serwisy oraz umieszczone obok nich Service Proxy
+(domyślnie jest to Envoy, opisany w rozdziale ~\ref{subsec:envoy})~\cite{consul-docs}.

@@ -1,7 +1,7 @@
 \section{Linkerd}\label{sec:linkerd}
 
 Linkerd jest historycznie pierwszą powstałą implementacją Service Mesh.
-Jego pomysłodawca, William Morgan, jest także uważany za autora pojęcia "Service Mesh".
+Jego pomysłodawca, William Morgan, jest także uważany za autora pojęcia \textit{Service Mesh}.
 Linkerd zostało zaprojektowane w taki sposób, aby jego wykorzystanie było jak najprostsze - zachowując przy tym
 bardzo wysoką efektywność wykonywanych operacji, a jego architektura była możliwie jak najmniej skomplikowana~\cite{mastering-service-mesh}.
 \bigskip
@@ -13,20 +13,23 @@ Linkerd powstało w dwóch wersjach:
     Nie jest już aktywnie rozwijany - jedyne aktualizacje dotyczą procesu utrzymania~\cite{linkerd-github}.
     \item Linkerd 2.x - przepisane od zera w językach Rust (proxy) oraz Go (Control Plane).
     Autorzy projektu twierdzą, że ta wersja implementacji jest znacznie bardziej wydajna od poprzedniej.
-    Na ten moment można go uruchomić jedynie na Kubernetesie.
+    Na ten moment można go uruchomić jedynie na Kubernetesie~\cite{linkerd-github}.
+    W tym rozdziale omówiona zostanie właśnie ta wersja.
 \end{itemize}
+\bigskip
 
-W porównaniu do opisanego w poprzednim rozdziale Istio, Linkerd jest znacznie prostsze do skonfigurowania -
-co głównie wynika ze znaczniej prostszej architektury, ale także faktu, iż Linkerd wykorzystuje jeden proces na każdym węźle.
+W porównaniu do opisanego w poprzednim rozdziale Istio, Linkerd jest znacznie łatwiejsze do skonfigurowania -
+co głównie wynika ze znacznie prostszej architektury, ale także z faktu, iż Linkerd wykorzystuje jeden proces na każdym węźle.
 Z drugiej jednak strony Linkerd zapewnia znacznie mniej funkcjonalności niż Istio, co jest szczególnie widoczne
 w przypadku zarządzania ruchem sieciowym oraz szeroko rozumianym zapewnieniu bezpieczeństwa.
 Finalnie jednak Linkerd zapewnia znacznie większą wydajność niż wspomniane wcześniej konkurencyjne rozwiązanie~\cite{mastering-service-mesh}.
+\bigskip
 
 \subsection{Architektura Linkerd}\label{subsec:linkerd-architektura}
 
 Podobnie jak w przypadku Istio, w Linkerd kluczowym elementem architektury jest obecność Service Proxy, przez które
 przechodzi cały ruch przychodzący i wychodzący z serwisów.
-Analogicznie jak w przypadku konkurenyjnego rozwiązania, Service Proxy w Linkerd odpowiada za przekazywanie żądań między serwisami,
+Analogicznie jak w przypadku konkurencyjnego rozwiązania, Service Proxy w Linkerd odpowiada za przekazywanie żądań między serwisami,
 ale także za zbieranie różnych metryk czy szyfrowanie komunikacji za pomocą mTLS.
 \bigskip
 
@@ -61,14 +64,14 @@ Control Plane w Linkerd składa się z 4 części:
 \textbf{Controller} zapewnia API dla CLI, przez które użytkownik może kontrolować Control Plane.
 Sam Controller składa się z kilku mniejszych kontenerów~\cite{linkerd-docs,mastering-service-mesh}~:
 \begin{itemize}
-    \item Destination - wykorzystywany przez Service Proxy do zlokalizowania dokąd powino być przesłane żądanie.
-    Destination jest także używane do zbierania wstępnych informacji o serwisach, a później ich obserwacji czy konfiguracji.
-    \item Identity - odgrywa rolę menadżera certyfikatów dla Service Proxy.
-    Dzięki tym certyfikatom możliwe jest szyfrowanie połączenia między serwisami.
-    \item Proxy Injector - narzędzie nasłuchujące na utworzenie podów, po czym dołącza do nich kontenery \textit{proxy-init} i \textit{linkerd-proxy}
+    \item \textit{Destination} - wykorzystywany przez Service Proxy do zlokalizowania dokąd powinno być przesłane żądanie.
+        \textit{Destination} jest także używane do zbierania wstępnych informacji o serwisach, a później ich obserwacji czy konfiguracji.
+    \item \textit{Identity} - odgrywa rolę menadżera certyfikatów dla Service Proxy.
+    Dzięki tym certyfikatom możliwe jest szyfrowanie połączenia między serwisami oraz ustalenie ich tożsamości.
+    \item \textit{Proxy Injector} - narzędzie nasłuchujące na utworzenie podów, po którym dołącza do nich kontenery \textit{proxy-init} i \textit{linkerd-proxy}
     (jeśli zawierają odpowiednią konfigurację, wskazującą na chęć połączenia z Linkerd).
-    \item Service Profile Validator - komponent zapewniający walidację informacji o serwisie, zanim zostanie ona zapisana po stronie Linkerd.
-    \item Tap - kontener odpowiedzialny za odbieranie żądań i odpowiedzi na nie w czasie rzeczywistym od Service Proxy
+    \item \textit{Service Profile Validator} - komponent zapewniający walidację informacji o serwisie, zanim zostanie ona zapisana po stronie Linkerd.
+    \item \textit{Tap} - kontener odpowiedzialny za odbieranie żądań i odpowiedzi na nie w czasie rzeczywistym od Service Proxy
 \end{itemize}
 \bigskip
 
@@ -76,25 +79,25 @@ Sam Controller składa się z kilku mniejszych kontenerów~\cite{linkerd-docs,ma
 Przykładowo w połączeniu z danymi dostarczanymi z kontenera \textit{tap} możliwe jest wyświetlenie informacji o systemie w czasie rzeczywistym, takich jak ilość żądań na sekundę.
 \bigskip
 
-\textbf{Prometheus} to zewnętrzne narzędzie odpowiedzialne za zbieranie danych telemetrycznych
+\textbf{Prometheus}~\cite{prometheus} to zewnętrzne narzędzie odpowiedzialne za zbieranie danych telemetrycznych
 oraz monitorowanie Service Proxy będących bezpośrednią częścią systemu, ale także tych z zewnątrz, które zostały w inny sposób połączone z systemem.
 \bigskip
 
-\textbf{Grafana} to zewnętrzne narzędzie zintegrowane z Prometheus, pozwalające na wizualizację zebranych przez niego danych.
+\textbf{Grafana}~\cite{grafana} to zewnętrzne narzędzie zintegrowane z Prometheus, pozwalające na wizualizację zebranych przez niego danych.
 \bigskip
 
 Komunikacja użytkownika z Control Plane nie musi przebiegać przez opisane wyżej graficzne narzędzie \textit{Web} - podobnie jak w przypadku Kubernetesa
 cała funkcjonalność jest dostępna także z poziomu CLI.
-Skorzystanie z CLI jest wymogiem jedynie podczas instalacji środowiska.
+Skorzystanie z CLI jest wymogiem jedynie podczas instalacji środowiska~\cite{linkerd-docs}.
 
 \subsection{Data Plane}\label{subsec:linkerd-data-plane}
 Data Plane w Linkerd składa się Service Proxy połączonych siecią meshową, analogicznie jak jak w przypadku Istio.
-Jedyną różnicą jest tutaj zastosowane proxy - zamiast Envoy w tym przypadku wykorzystywane jest proxy dostarczane przez Buoyant - Linkerd proxy.
+Jedyną różnicą jest tutaj zastosowane proxy - zamiast Envoy w tym przypadku wykorzystywane jest proxy dostarczane przez firmę Buoyant - Linkerd proxy~\cite{linkerd-docs}.
 
 \subsection{Linkerd Proxy}\label{subsec:linkerd-proxy}
-Jak wcześniej wspomniano, Linkerd Proxy, podobnie jak samo Linkerd jest dostarczane przez firmę Buoyant.
-Podobnie jak Service Mesh, proxy jest napisane w taki sposób, żeby było jak najprostsze w użyciu, przy jednoczesnym zachowaniu wysokiej wydajności.
-Linkerd proxy działa jako dodatkowy proces umieszczany równolegle do procesu serwisu i jest od niego niezależny technologicznie.
+Jak wcześniej wspomniano, Linkerd Proxy, tak samo jak Linkerd, jest dostarczane przez firmę Buoyant.
+Podobnie jak Service Mesh, Proxy jest napisane w taki sposób, żeby było jak najprostsze w użyciu, przy jednoczesnym zachowaniu wysokiej wydajności.
+Linkerd Proxy działa jako dodatkowy proces umieszczany równolegle do procesu serwisu, pozostając od niego niezależnym technologicznie.
 \bigskip
 
 Linkerd Proxy wspiera zastosowanie różnych protokołów komunikacyjnych, takich jak między innymi HTTP/1.2, HTTP/2.0, TPC, gRPC czy web-socket.
@@ -102,6 +105,8 @@ Ponadto zapewnia automatyczny load-balancing (zarówno dla warstwy L7 jak i L4).
 \bigskip
 
 Architektonicznie Linkerd Proxy bardzo przypomina omówiony wcześniej Envoy.
-Linkerd Proxy przechwytuje cały ruch sieciowy przychodzący i wychodzący z serwisu, po czym przetwarza go w ustalony w konfiguracji sposób.
-W skład Linkerd Proxy wchodzi \textit{linkerd-init}, kontener uruchamiany przed startem samego proxy i odpowiedzialny za odpowiednie skonfigurowanie \textit{iptables} w kontenerze serwisu.
+Jego zadaniem jest przechwycenie całego ruchu sieciowego przychodzącego i wychodzącego z serwisu, po czym przetworzenie
+go w ustalony w konfiguracji sposób.
+W skład Linkerd Proxy wchodzi \textit{linkerd-init}, kontener uruchamiany przed startem samego proxy
+i odpowiedzialny za odpowiednie skonfigurowanie \textit{iptables} w kontenerze serwisu~\cite{linkerd-docs}.
 
