@@ -1,6 +1,6 @@
 \chapter{Podstawowe pojęcia}\label{ch:podstawowe-pojecia}
 
-W tym rozdziale omówione zostaną podstawowe pojęcia, zrozumienie których umożliwi lepsze zrozumienie konceptów przedstawionych w dalszych rozdziałach tej pracy.
+W tym rozdziale omówione zostaną podstawowe pojęcia, zgłębienie których umożliwi lepsze zrozumienie konceptów przedstawionych w dalszych rozdziałach tej pracy.
 
 \section{Architektura monolityczna}\label{sec:architektura-monolityczna}
 
@@ -11,11 +11,11 @@ bazę danych, serwer (obejmujący logikę biznesową systemu) oraz klienta (inte
 użytkownik systemu)~\cite{atlassian-monolith-vs-microservice}.
 \bigskip
 
-Zaletą architektury monolitycznej jest jej prostota - wszystkie funkcjonalności są stanowią jedną całość.
+Zaletą architektury monolitycznej jest jej prostota - wszystkie funkcjonalności stanowią jedną całość.
 Dzięki temu zapewnianie funkcjonalności, takich jak na przykład mechanizmy autoryzacji żądań czy obserwowalności
 ogranicza się do skonfigurowania ich w jednym miejscu.
 Ponadto zmniejszony jest nakład prac potrzebnych na zapewnienie odpowiedniej komunikacji między komponentami systemu,
-ponieważ ograniczają do 2 dróg komunikacji - między klientem i serwerem oraz serwerem i bazą danych~\cite{wady-zalety-monolity-mikroserwisy}.
+ponieważ jest ona ograniczona do 2 dróg - między klientem i serwerem oraz serwerem i bazą danych~\cite{wady-zalety-monolity-mikroserwisy}.
 \bigskip
 
 Z drugiej strony architektura monolityczna wraz ze wzrostem złożoności systemu staje się znacznie trudniejsza w utrzymaniu.
@@ -37,7 +37,7 @@ odejście od konieczności korzystania z tych samych technologii do wykonywania 
 \bigskip
 
 Najważniejszą zaletą architektury mikroserwisowej jest wspomniana wcześniej niezależność między serwisami.
-Pozwala ona także na ustalenie jawnych podziałów programistów na mniejsze zespoły - także że każdy zespół utrzymuje
+Pozwala ona także na ustalenie jawnych podziałów programistów na mniejsze zespoły - tak, aby każdy zespół utrzymywał
 jedną z części systemu - zmiany w kodzie jednego serwisu nie będą (zazwyczaj) wpływać na kod w innych serwisach.
 Procesy wdrażania czy skalowania stają się znacznie prostsze - w przeciwieństwie do architektury monolitycznej, nie ma konieczności
 uruchamiania pełnych kopii całego systemu - możliwe jest wdrażanie czy skalowanie pojedynczych serwisów.
@@ -46,7 +46,7 @@ działanie pozostałych nie zostaje wstrzymane~\cite{atlassian-monolith-vs-micro
 \bigskip
 
 Do wad architektury mikroserwisowej należy zaliczyć przede wszystkim jej złożoność - objawiającej się zarówno koniecznością
-uwzględnienia w architekturze komunikacji między serwisami, jak i koniecznością kontroli niezależnych od siebie zmian w bazie kodu
+uwzględnienia w niej komunikacji między serwisami, jak i koniecznością kontroli niezależnych od siebie zmian w bazie kodu
 źródłowego systemu.
 Konieczne staje się zapewnienie odpowiedniego zarządzania całym systemem, często w oparciu o jedną z metodyk wytwarzania oprogramowania
 (takich jak na przykład Scrum~\cite{scrum}).
@@ -56,7 +56,7 @@ prześledzić zdarzenia występujące w systemie.
 W przypadku architektury mikroserwisowej żądania często przetwarzane są przez wiele serwisów, przez co debugowanie musi uwzględnić
 także komunikację między nimi.
 Trzeba także zauważyć, iż mimo braku pojedynczego punktu awarii uniemożliwiającego działanie całego systemu, w przypadku
-awarii jednego z mikroserwisów przerwana może zostać obsługa żądań przez niego przetwarzanych~\cite{atlassian-monolith-vs-microservice}.
+awarii jednego z mikroserwisów przerwana może zostać obsługa przetwarzanych przez niego żądań~\cite{atlassian-monolith-vs-microservice}.
 \bigskip
 
 Service Mesh, jak nazwa wskazuje, opiera się właśnie na wykorzystaniu architektury mikroserwisowej.
@@ -68,7 +68,7 @@ dokładniej w rozdziałach~\ref{ch:service-mesh},~\ref{ch:implementacje-service-
 
 Środowisko chmurowe jest dostępnym na żądanie zbiorem zasobów komputerowych, najczęściej danych (lub miejsca do ich przechowywania)
 oraz mocy obliczeniowej, pozwalającej na ich przetwarzanie.
-Zazwyczaj są to środowiska charakteryzujące się wysoką dostępnością - użytkownik, czy też klient, powinien mieć możliwość
+Zazwyczaj są to środowiska charakteryzujące się wysoką dostępnością - użytkownik, czy też klient, powinien być w stanie dotrzeć
 do udostępnianych przez nie zasobów z możliwie każdego miejsca na Ziemi, w dowolnie wybranym przez siebie momencie.
 \bigskip
 
@@ -92,7 +92,7 @@ Wyróżnia się kilka podstawowych modeli przetwarzania opartych na środowiskac
 \end{itemize}
 \bigskip
 
-W tej pracy skupiać się będziemy na wdrażaniu usług na przygotowane wcześniej infrastruktury chmurowe - a więc na modelu PaaS.
+Ta praca skupi się na wdrażaniu usług na przygotowane wcześniej infrastruktury chmurowe - a więc na modelu PaaS.
 
 \section{Wirtualizacja, Konteneryzacja}\label{sec:wirtualizacja-konteneryzacja}
 
@@ -179,7 +179,7 @@ Klient usługi nie musi mieć świadomości, że dana usługa jest uruchomiona w
 będzie odpowiedzialny sam Kubernetes~\cite{kubernetes-up-and-running}.
 \bigskip
 
-Kubernetes w znaczy sposób upraszcza też wdrażanie systemów oraz zarządzanie ich stanem po wdrożeniu.
+Kubernetes znacząco upraszcza też wdrażanie systemów oraz zarządzanie ich stanem po wdrożeniu.
 Utworzenie odpowiednich plików konfiguracyjnych pozwala na wskazanie platformie, jaki jest oczekiwany stan systemu -
 a po stronie platformy zaczną działać odpowiednie mechanizmy, które dany stan będą próbowały utrzymać.
 Oznacza to, że przykładowo w sytuacji, w której jeden z podów z bliżej nieokreślonego powodu przestanie odpowiadać, to Kubernetes
@@ -228,7 +228,7 @@ Oznacza to, że każde żądanie do niego kierowane, musi najpierw przejść prz
 Dzięki temu możliwe jest wprowadzenie szeregu operacji wykonywanych na tychże żądaniach - jak na przykład wymuszenie ich
 autoryzacji czy logowanie faktu ich przybycia.
 API Gateway zazwyczaj jest traktowany jako osobna warstwa architektury systemu, co często objawia się wdrożeniem go oddzielnie
-od pozostałej części systemu - co znacznie upraszcza przeprowadzenie tego procesu~\cite{service-mesh-vs-api-gateway}.
+od jego pozostałych części - co znacznie upraszcza przeprowadzenie tego procesu~\cite{service-mesh-vs-api-gateway}.
 \bigskip
 
 Pojęcie Service Mesh zostanie dokładniej wyjaśnione w rozdziale~\ref{ch:service-mesh}, jednak przy omawianiu API Gateway koniczne
