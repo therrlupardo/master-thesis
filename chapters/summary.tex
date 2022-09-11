@@ -1,1 +1,44 @@
-\chapter{Podsumowanie}
+\chapter{Podsumowanie}\label{ch:summary}
+
+Celem tej pracy było przedstawienie idei wykorzystania Service Mesh w procesie wdrażania usług w systemach chmurowych.
+Omówiona została ogólna koncepcja samego rozwiązania, a także dokładna konstrukcja 4 przykładowych implementacji:
+Istio, Linkerd, Consul oraz Traefik Mesh.
+Następnie każda z nich została przeanalizowana względem spełniania zbioru zasad określanych akronimem ORASTAR:
+\begin{itemize}
+    \item Obserwowalność (ang. \textit{Observability})
+    \item Routing
+    \item Automatyczne skalowanie (ang. \textit{Automatic scaling})
+    \item Podział obowiązków (ang. \textit{Separation of duties})
+    \item Bezpieczeństwo (ang. \textit{Trust})
+    \item Automatyczna rejestracja i odkrywanie serwisów (ang. \textit{Automatic service registration and discovery})
+    \item Odporność (ang. \textit{Resiliency})
+\end{itemize}
+\bigskip
+
+Zgodnie z przeprowadzoną analizą, każda z implementacji posiada swoją niszę, w której znacznie wyróżnia się od pozostałych.
+Jednak najbardziej uniwersalnym rozwiązaniem wydaje się być Istio.
+Jest to rozbudowane rozwiązanie, zawierające szeroką gamę funkcjonalności dostarczanych wraz z domyślną jego instalacją.
+Co ważne, autorzy rozwiązania deklarują, że zapewnienie bezpieczeństwa systemom opartym na Istio jest dla nich bardzo istotne
+- przez co rozwiązanie zdecydowanie wyróżnia się na tym tle od pozostałych analizowanych implementacji Service Mesh.
+\bigskip
+
+Finalnie omówione zostały także możliwe podejścia to zapewnienia funkcjonalności należących do zbioru ORASTAR dla systemu
+opartego na architekturze mikroserwisowej, ale nie wykorzystującej Service Mesh.
+Można zauważyć, że znaczna część omawianych funkcjonalności może być uruchomiona w dowolnym systemie, jednak wymagać to będzie
+instalacji dodatkowych narzędzi.
+Taka operacja w większości przypadków wymagać będzie pracy zarówno programisty, jak i operatora.
+Ponadto część rozwiązań może być zależna od technologii, w której stworzony został dany serwis - co w architekturze mikroserwisowej,
+w której z założenia serwisy są od siebie niezależne technologicznie, może być problematyczne i wymusić tworzenie własnych rozwiązań,
+co ponownie zwiększy złożoność całego rozwiązania.
+\bigskip
+
+Warto także zauważyć, że część funkcjonalności jest bardzo trudna do osiągnięcia bez wykorzystania Service Mesh.
+Wiele artykułów zauważa, że często łatwiej jest wdrożyć wybraną implementację Service Mesh do istniejącego systemu,
+niż samodzielnie tworzyć rozwiązania, które zapewnią część z jego funkcjonalności.
+\bigskip
+
+Podsumowując, mimo iż Service Mesh jest konceptem złożonym, i jego wdrożenie może być czasochłonne, to ilość funkcjonalności
+którą oferuje znacznie przewyższa wartością czas poświęcony na jego uruchomienie.
+I mimo, iż sam nie wprowadza prawie żadnej funkcjonalności, której nie bylibyśmy z stanie zaimplementować samodzielnie,
+to w znacznym stopniu ułatwia ten proces.
+Dlatego też powinien być on rozwiązaniem wartym rozważenia przy wdrożeniach usług w środowiskach chmurowych.
