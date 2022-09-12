@@ -1,26 +1,26 @@
-\section{Trust}\label{sec:trust}
+\section{Bezpieczeństwo}\label{sec:trust}
 
 \subsection{Czym jest bezpieczeństwo?}\label{subsec:trust-definition}
 
 Bezpieczeństwo jest kluczowym aspektem jeśli chodzi o komunikację pomiędzy serwisami.
 Jej celem jest zarówno zapewnienie użytkownika, że dane jakie przekazuje do systemu nie będą dostępne
-dla osób pośrednich, jak i uniemożliwienie wykonywania operacji na tych danych tylko osobom do tego uprawnionym.
+dla osób pośrednich, jak i umożliwienie wykonywania operacji na tych danych tylko osobom do tego uprawnionym.
 Zapewnienie bezpieczeństwa systemu jest procesem złożonym, składającym się z wielu mniejszych części.
 \bigskip
 
 Pierwszą z nich jest zapewnienie użytkownika, że jego dane są przechowywane w sposób bezpieczny.
-Przede wszystkim chodzi to u wrażliwe dane dotyczące tego użytkownika, jak na przykład dane osobowe.
+Przede wszystkim chodzi to u dane wrażliwe dotyczące tego użytkownika, takie jak na przykład dane osobowe.
 Na bezpieczeństwo danych wpływ mają przede wszystkim sposób ich przechowywania (co jest zależne
 od architektury serwisów, bardziej niż samego Service Mesha), ale także sposób przekazywania tych danych,
-zarówno między użytkownikiem i systemem, jak i serwisami pomiędzy sobą nawzajem.
+zarówno między użytkownikiem a systemem, jak i serwisami pomiędzy sobą nawzajem.
 \bigskip
 
 Drugim elementem bezpieczeństwa jest zapewnienie dostępu do systemu i danych tylko osobom do tego uprawnionym.
 Kluczowe znaczenie tutaj mają pojęcia uwierzytelnienia i autoryzacji.
 Pierwsze z nich pozwala na potwierdzenie czy użytkownik jest tym, za kogo się podaje.
-Drugie natomiast pozwala na potwierdzenie, czy użytkownik powinien mieć dostęp do określonych danych bądź uprawnienia
-do wykonania jakiejś operacji w systemie.
-Service Mesh powinien wspierać zarówno jedną, jak i drugą operację.
+Drugie natomiast umożliwia weryfikację, czy klient powinien mieć dostęp do określonych danych bądź uprawnienia
+do wykonania konkretnej operacji w systemie.
+Service Mesh powinien wspierać zarówno jedną, jak i drugą funkcjonalność.
 \bigskip
 
 Trzeba także zwrócić uwagę na miejsce, w którym dostęp jest przyznawany.
@@ -28,32 +28,32 @@ W najprostszej architekturze zasady bezpieczeństwa są sprawdzane jedynie na we
 Oznacza to, że jeśli potencjalny atakujący przejdzie przez pierwszą warstwę zabezpieczeń,
 to uzyska dostęp do całego systemu.
 Bardziej skomplikowany wariant, nazywany ochroną w głąb, wymusza potwierdzenie bezpieczeństwa na każdym etapie
-komunikacji - a więc w przypadku systemu komputerowego zarówno na wejściu do sieci, jak i pomiędzy komponentami
+komunikacji, a więc, w przypadku systemu komputerowego, zarówno na wejściu do sieci, jak i pomiędzy komponentami
 wchodzącymi w jej skład.
 \bigskip
 
 Dodatkowym elementem, który należy uwzględnić przy zapewnieniu bezpieczeństwa systemu jest
-jego audytowalność - a więc możliwość zweryfikowania, kto jest odpowiedzialny za wykonanie
-zdarzenia, które wystąpiło w systemie.
+jego audytowalność.
+Jest to możliwość zweryfikowania, kto jest odpowiedzialny za wykonanie zdarzenia, które wystąpiło w systemie.
 Oznacza to przykładowo możliwość stwierdzenia, że błąd w serwisie A został wywołany żądaniem, które
-pochodzi z serwisu B, a zostało wywołane przez użytkownika \textit{administrator}.
+pochodzi z serwisu B, a zostało wywołane przez użytkownika X.
 W większości przypadków audytowalność wynika bezpośrednio z połączenia elementów opisanych w rozdziale~\ref{sec:observability}
-oraz mechanizmów dostarczania tożsamości podmiotom biorącym udział w żądaniu.
+oraz mechanizmów dostarczania tożsamości podmiotom biorącym udział w komunikacji.
 \bigskip
 
-W kolejnych sekcjach przeanalizowane zostanie podejście do bezpieczeństwa różnych implementacji Service Mesh,
-oraz możliwości konfiguracyjne które dane implementacje zapewniają.
+W kolejnych sekcjach przeanalizowane zostanie podejście do bezpieczeństwa występujące w różnych implementacjach Service Mesh,
+oraz możliwości ich konfiguracji.
 Finalnie zostanie wystawiona ocena, zależna od jakości zapewnianych usług powiązanych z bezpieczeństwem systemu
 oraz korzystającego z nich użytkownika.
 \bigskip
 
 \subsection{Zapewnienie bezpieczeństwa w ISTIO}\label{subsec:trust-istio}
 
-W przypadku Istio~\cite{istio-docs} bezpieczeństwo zapewniane jest poprzez zapewnienie dokładnej
-identyfikacji podmiotów komunikacyjnych, dokładnej konfiguracji różnych aspektów bezpieczeństwa,
+W przypadku Istio~\cite{istio-docs} bezpieczeństwo zapewniane jest poprzez umożliwienie dokładnej
+identyfikacji podmiotów biorących udział w komunikacji, konfiguracji różnych aspektów bezpieczeństwa,
 transparentnego szyfrowania TLS oraz różnych narzędzi AAA - pozwalających na zapewnienie
 uwierzytelnienia (ang. \textit{Authentication}), autoryzacji oraz audytowalności.
-Zdaniem autorów Istio, cechami opisującymi podejście do bezpieczeństwa w ich narzędziu są:
+Zdaniem autorów Istio~\cite{istio-docs}, cechami opisującymi podejście do bezpieczeństwa w ich narzędziu są:
 \begin{itemize}
     \item Bezpieczeństwo jako domyślna funkcjonalność - nie wymagająca żadnych dodatkowych
     zmian po stronie serwisów
@@ -65,91 +65,90 @@ Zdaniem autorów Istio, cechami opisującymi podejście do bezpieczeństwa w ich
 \bigskip
 
 Pierwszym elementem bezpieczeństwa jest zapewnienie możliwości zidentyfikowania klientów
-działających w systemie - zarówno użytkowników zewnętrznych, jak i serwisów wchodzących w skład
-systemu.
-Zapewnienie takiej tożsamości pozwoli na późniejsze sprawdzenie, czy dany podmiot faktycznie
+działających w systemie - zarówno użytkowników zewnętrznych, jak i serwisów wchodzących w jego skład.
+Zapewnienie takiej tożsamości pozwoli na późniejszą weryfikację, czy dany podmiot faktycznie
 powinien mieć dostęp do określonego zasobu bądź funkcjonalności.
 W Istio zapewnienie tożsamości jest oparte o wykorzystanie certyfikatów X.509.
-Certyfikaty, oraz powiązane z nimi klucze są poddawane rotacji przez agentów Istio, uruchamianych
-wraz z Envoy.
+Certyfikaty, oraz powiązane z nimi klucze, są poddawane rotacji przez agentów Istio, uruchamianych
+wraz z Envoy~\cite{istio-docs}.
 \bigskip
 
-Uwierzytelnienie w Istio jest podzielone na dwie kategorie:
+Uwierzytelnienie w Istio jest podzielone na dwie kategorie~\cite{istio-docs}:
 \begin{itemize}
     \item Uwierzytelnienie użytkownika - pozwalające na zweryfikowanie uprawnień użytkownika wywołującego
     dane żądanie.
     Domyślnie wykorzystywane jest do tego JWT - JSON Web Token - jednak wybór dostawcy
-    tokenów jest już zależny od deweloperów - może być to zarówno dostawca własnej produkcji,
-    ale także dowolny inny zapewniający OpenID Connect (na przykład Auth0 czy Keycloak).
+    tokenów jest już zależny od deweloperów.
+    Może być to zarówno dostawca własnej produkcji, jak i dowolny inny zapewniający OpenID Connect (na przykład Auth0 czy Keycloak).
     \item Uwierzytelnienie instancji serwisu - pozwalające na zapewnienie bezpieczeństwa komunikacji
     między serwisami.
-    W jego skład wchodzi zapewnienie tożsamości każdego z serwisów biorących udział w komunikacji,
-    szyfrowanie tejże komunikacji oraz zarządzanie kluczami i certyfikatami (ich generowaniem, dystrybucją i rotacją).
+    W jego skład wchodzi zapewnienie tożsamości każdego z serwisów biorących w niej udział,
+    szyfrowanie jej oraz zarządzanie kluczami i certyfikatami (ich generowaniem, dystrybucją i rotacją).
     Istio wyróżnia 3 poziomy bezpieczeństwa tego rodzaju uwierzytelnienia:
     \begin{itemize}
-        \item STRICT - zezwalające na komunikację jedynie z wykorzystaniem Mutual TLS
+        \item STRICT - zezwalające na komunikację jedynie z wykorzystaniem mTLS
         \item PERMISSIVE - pozwalające zarówno na komunikację jawną, jak i z wykorzystaniem
-        Mutual TLS (dokładniej opisane poniżej).
+        mTLS.
         Autorzy Istio zalecają korzystać z tego trybu jedynie w przypadku migracji, kiedy nie wszystkie
-        serwisy posiadają sidecar proxy
+        serwisy posiadają Sidecar Proxy
         \item DISABLED - wykorzystywana jest jedynie komunikacja jawna.
-        Nie powinno być używane, chyba że wykorzystywany jest zewnętrzny system bezpieczeństwa,
-        niewykorzystujący Istio.
+        Ta opcja nie powinna być używana, chyba że za zapewnienie szyfrowania komunikacji odpowiedzialny jest komponent
+        niezależny od Istio.
     \end{itemize}
 \end{itemize}
 \bigskip
 
 Zapewnienie bezpieczeństwa komunikacji pomiędzy serwisami odbywa się poprzez wykorzystanie
-uwierzytelnienia typu Mutual TLS.
+uwierzytelnienia typu mTLS (Mutual TLS).
 Oznacza to, że przed rozpoczęciem przesyłania danych między dwoma serwisami (klientem i serwerem),
-najpierw tworzą one połączenie pomiędzy sobą, sprawdzając nawzajem swoje tożsamości (tzw. \textit{Handshake}).
-Dopiero po potwierdzeniu swoich tożsamości serwerów uwierzytelniane jest samo żądanie.
-Jeśli żądanie zostało poprawnie uwierzytelnione, to zostanie przekazane do zrealizowania przez
-serwer (i potencjalnie przesłane do kolejnego serwisu, gdzie powtórzony zostanie opisany wyżej proces).
+najpierw tworzą one połączenie pomiędzy sobą, sprawdzając nawzajem swoje tożsamości (wykonując tak zwany \textit{Handshake}).
+Dopiero po potwierdzeniu tożsamości obu podmiotów uwierzytelniane jest samo żądanie.
+Jeśli proces ten przebiegnie poprawnie, przekazane zostanie ono do realizacji przez serwer
+(i potencjalnie przesłane do kolejnego serwisu, gdzie powtórzony zostanie opisany wyżej algorytm)~\cite{istio-docs}.
 \bigskip
 
 Autoryzacja w Istio jest procesem konfigurowalnym na wielu poziomach: sieci, przestrzeni nazw, żądania.
-Oznacza to, że możliwa jest autoryzacja zarówno uprawnień użytkownika zewnętrznego do wykonania
-danej operacji, jak i jednego serwisu do wywołania akcji z drugiego.
+Oznacza to, że możliwa jest autoryzacja do wykonania danej operacji zarówno uprawnień użytkownika zewnętrznego,
+jak i jednego serwisu do wywołania akcji z drugiego.
 \bigskip
 
 Autoryzacja w Istio jest przeprowadzona w sidecar proxy - Envoy - i składa się z 3 warstw:
 CUSTOM, DENY, ALLOW - weryfikowanych w tej właśnie kolejności.
 Polityki określone akcjami DENY oraz ALLOW pozwalają na stwierdzenie,
 jakie warunki musi spełniać żądanie, aby zostało odpowiednio zablokowane lub przepuszczone dalej.
-Z kolei akcje typu CUSTOM wprowadzają do procesu autoryzacji zewnętrznych dostawców (przykładowo opartych na \textit{OPA authorization}).
+Z kolei akcje typu CUSTOM wprowadzają do procesu autoryzacji zewnętrznych dostawców (przykładowo opartych na \textit{OPA authorization})~\cite{istio-docs}.
 \bigskip
 
 Podsumowując, Istio jest wyposażone w szereg funkcjonalności, które pozwalają na zapewnienie bezpieczeństwa systemu.
 Jego cechą szczególną, często wskazywaną jako najbardziej wyróżniającą Istio spośród innych implementacji Service Mesh,
 jest zapewnianie dokładnej tożsamości wszystkim podmiotom biorącym udział w przetwarzaniu żądania - a więc zarówno
-klientowi wywołującemu pierwotne żądanie, jak i wszystkim serwisom biorącym udział w jego przetwarzaniu.
+klientowi, który je wywołał, jak i wszystkim serwisom biorącym udział w procesie.
 Realizacja większości mechanizmów powiązanych z szeroko rozumianym bezpieczeństwem została wydzielona do jednego
-komponentów wchodzących w skład Control Plane - \textit{Citadel}, który został dokładniej opisany w rozdziale~\ref{sec:istio}.
+z komponentów wchodzących w skład Control Plane - \textit{Citadel}, który został dokładniej opisany w rozdziale~\ref{subsec:istio-control-plane}~\cite{istio-docs}.
 \bigskip
 
 Jak wcześniej wspomniano, dla autorów Istio szczególne znaczenie miało zapewnienie bezpieczeństwa jako funkcjonalności
-domyślnej dla działającego systemu.
-Dlatego też większa część opisywanych wyżej funkcjonalności jest włączona przy domyślnej instalacji - a programista
-po stronie serwisów nie musi wprowadzać żadnych modyfikacji, żeby mieć możliwość z nich korzystać.
+domyślnej dla uruchamianego systemu.
+Ze względu na to większa część opisanych wyżej funkcjonalności jest włączona przy domyślnej instalacji - a programista
+nie musi wprowadzać żadnych modyfikacji po stronie kodu źródłowego, żeby mieć możliwość z nich korzystać.
 \bigskip
 
 \subsection{Zapewnienie bezpieczeństwa w Linkerd}\label{subsec:trust-linkerd}
 
 W Linkerd, podobnie jak w Istio, komunikacja jest zabezpieczona automatycznie poprzez wykorzystanie protokołu mTLS.
-Analogicznie też jak w omawianym wyżej przykładzie, ta implementacja Service Mesh pozwala na ustalenie dokładnej tożsamości
+Analogicznie jak w omawianym wyżej przykładzie, ta implementacja Service Mesh pozwala na ustalenie dokładnej tożsamości
 serwisów biorących udział w komunikacji.
-W tym przypadku wykorzystywane jest połączenie certyfikatów (zapewnianych przez wbudowane w Linkerd Centrum Autoryzacji -
+W tym przypadku wykorzystywane jest połączenie certyfikatów (zapewnianych przez wbudowane w Linkerd Centrum Autoryzacji
 określane mianem \textit{identity}) oraz obecnych w Kubernetesie \textit{ServiceAccount} (a dokładniej powiązania pomiędzy nimi).
-Certyfikaty te są ważne przez 24 godziny, po czym są poddawane automatycznej rotacji.
+Certyfikaty te są ważne przez 24 godziny, po czym są poddawane automatycznej rotacji~\cite{linkerd-docs}.
 \bigskip
 
-Trzeba jednak zwrócić uwagę na fakt, iż kluczowym punktem centrum autoryzacji - tak zwaną kotwicą (ang. \textit{trust anchor})
+Trzeba jednak zwrócić uwagę na fakt, iż kluczowy punkt centrum autoryzacji, tak zwana kotwica (ang. \textit{trust anchor}),
 jest przyznawany jedynie na rok, a jego rotacja nie jest wykonywana w sposób automatyczny.
-Wymusza to wykonanie ręcznej rotacji (co jak określają sami twórcy Linkerd - nie jest prostą operacją) lub utworzenia
+Wymusza to wykonanie jego wymiany ręcznie (co jak określają sami twórcy Linkerd - nie jest prostą operacją) lub utworzenia
 własnej kotwicy, z dłuższym czasem ważności.
-W obu przypadkach jest to jednak czasochłonne zadanie, przez co zapewnienie tożsamości serwisom staje się trudniejsze
-niż w przypadku Istio.
+W obu przypadkach jest to jednak czasochłonne zadanie, przez co zapewnienie tożsamości serwisom staje się znacznie trudniejsze
+niż w przypadku Istio~\cite{linkerd-docs}.
 \bigskip
 
 Autoryzacja w Linkerd jest podzielona na 2 podstawowe mechanizmy:
@@ -159,14 +158,14 @@ Autoryzacja w Linkerd jest podzielona na 2 podstawowe mechanizmy:
 \end{itemize}
 \bigskip
 
-Polityki domyślne mogą być nałożone na przestrzeń nazw, żądanie czy konkretny pod - i ustalają jakie zasady będą wymuszone
-tym poziomie hierarchii w systemie~\cite{linkerd-docs}.
+Polityki domyślne mogą być nałożone na przestrzeń nazw, żądanie czy konkretny pod i ustalają jakie zasady będą wymuszone
+na tym poziomie hierarchii w systemie~\cite{linkerd-docs}.
 Wyróżnia się kilka typów polityk domyślnych:
 \begin{itemize}
     \item \texitit{all-unauthenticated} - zezwalający na przetwarzanie całego ruchu sieciowego, bez żadnych ograniczeń.
     Ten typ jest ustawiany domyślne dla systemów opartych o Linkerd.
     \item \textit{all-authenticated} - zezwalający na ruch sieciowy pochodzący z tego samego klastra lub innego klastra
-    (w przypadku systemów wieloklastrowych), niezależnie czy serwis wywołujący żądanie jest częścią systemu, czy też nie
+    (w przypadku systemów zbudowanych w oparciu o wiele klastrów), niezależnie czy serwis wywołujący żądanie jest częścią systemu, czy też nie
     \item \textit{cluster-authenticated} - zezwalający na ruch sieciowy pochodzący z tego samego klastra, gdzie serwisy muszą
     wchodzić w skład systemu
     \item \textit{cluster-unauthenticated} - zezwalającym na ruch sieciowy pochodzący z tego samego klastra, gdzie serwis
@@ -179,19 +178,19 @@ Polityki drobnoziarniste (ang. \textit{fine-grained policies}) są nakładane na
 Są tworzone za pomocą CRD i mogą być zmieniane dynamicznie podczas działania systemu, bez konieczności jego restartu.
 Tego typu polityki opisywane są przez kilka parametrów:
 \begin{itemize}
-    \item cel żądania - określany jako kombinacja parametrów \textit{Server} (określającego cały ruch sieciowy na konkretny
-    port, w całej przestrzeni nazw) oraz \textit{HTTPRoute} (określający konkretne ścieżki żądań).
+    \item cel żądania - określany jako kombinacja parametrów \textit{Server} (opisujący cały ruch sieciowy na konkretny
+    port, w całej przestrzeni nazw) oraz \textit{HTTPRoute} (definiujący konkretne ścieżki żądań).
     \item pochodzenie żądania - określane jako tożsamość powiązana z certyfikatem mTLS (\textit{MeshTLSAuthentication})
     lub tożsamość ustalana na podstawie wykorzystania adresu IP (\textit{NetworkAuthentication})
     \item zasady wprowadzane przez politykę - broniące dostępu do konkretnych celów żądania (\textit{AuthorizationPolicy})
-    lub tylko do serwera (\textit{ServerAuthorization}).
+    lub do serwera (\textit{ServerAuthorization}).
     Obecnie zalecane jest korzystanie z \textit{AuthorizationPolicy} - a \textit{ServerAuthorization} ma być wkrótce oznaczone
     jako \textit{deprecated}
 \end{itemize}
 \bigskip
 
 Podsumowując, Linkerd zawiera szereg funkcjonalności pozwalających na zapewnienie bezpieczeństwa systemu.
-Żądania w systemie są poddawane szyfrowaniu, a podmioty biorące w nich udział są poddawane uwierzytelnieniu opartemu
+Żądania w systemie są poddawane szyfrowaniu, a podmioty biorące w komunikacji są poddawane uwierzytelnieniu opartemu
 na wykorzystaniu certyfikatów mTLS.
 Autoryzacja z kolei jest procesem mocno konfigurowalnym, gdzie część zmian może być wprowadzana dynamicznie, do działającego
 systemu.
@@ -201,30 +200,30 @@ w sposób manualny.
 
 \subsection{Zapewnienie bezpieczeństwa w Consul}\label{subsec:trust-consul}
 
-Consul, w przeciwieństwie do opisanych wyżej rozwiązań, nie zawiera rozwiązań związanych z bezpieczeństwem
+Consul, w przeciwieństwie do opisanych wyżej implementacji, nie zawiera rozwiązań związanych z bezpieczeństwem
 w swojej domyślnej konfiguracji.
-Nie oznacza to jednak, że przy wykorzystaniu odpowiedniej konfiguracji nie ma możliwości skorzystania z zaawansowanych
-mechanizmów bezpieczeństwa~\cite{consul-docs}.
+Zapewnienie złożonych mechanizmów powiązanych z tą funkcjonalnością jest jednak możliwe - wymaga jednak poświęcenia
+większej ilości czasu~\cite{consul-docs}.
 \bigskip
 
-Komunikacja w Consulu odbywa się na 2 sposoby - przesyłanie informacji o stanie
+Komunikacja w Consulu odbywa się na 2 sposoby - poprzez przesyłanie informacji o stanie
 klastra poprzez protokół \textit{Gossip} oraz przesyłanie żądań poprzez protokół RPC.
 Dla każdego z nich zastosowane są oddzielne mechanizmy szyfrowania komunikacji.
 W pierwszym przypadku szyfrowanie wymaga od operatora jedynie ustalenia 32-bitowego klucza symetrycznego,
 który może zostać wygenerowany automatycznie przez Consul.
-Aby komunikacja działała poprawnie, wszystkie węzły wchodzące w skład klastra muszą współdzielić ten sam klucz.
+Aby komunikacja działała poprawnie, wszystkie węzły wchodzące w skład klastra muszą współdzielić ten sam klucz~\cite{consul-docs}.
 \bigskip
 
 W przypadku przesyłania żądań między serwisami istotne jest ustalenie tożsamości każdego z podmiotów biorących udział
 w komunikacji.
 W Consulu funkcjonuje wewnętrzne Centrum Autoryzacji, którego zadaniem jest wygenerowanie par kluczy dla każdego z podmiotów,
 oraz podpisanie ich, co zagwarantuje ich autentyczność.
-Następnie możliwe jest skorzystanie z kilku modeli weryfikacji uwierzytelnienia i autoryzacji:
+Następnie możliwe jest skorzystanie z kilku modeli weryfikacji uwierzytelnienia i autoryzacji~\cite{consul-docs}:
 \begin{itemize}
     \item \textit{verify\_outgoing} - wymuszający weryfikację tożsamości każdego podmiotu wysyłającego żądania
     \item \textit{verify\_server\_hostname} - wymuszający weryfikację pola \textit{hostname} dla połączeń wychodzących.
-    Ta funkcjonalność ma na celu ograniczenie sytuacji, w której przejęty zostaje jeden z podmiotów komunikacji
-    i po restarcie uruchomi się w trybie serwerowym, skutecznie umożliwiając ataki typu Man-in-the-Middle.
+    Ta funkcjonalność ma na celu ograniczenie sytuacji, w której przejęty zostaje jeden z podmiotów biorących udział w komunikacji
+    i po restarcie uruchomi się w trybie serwerowym, skutecznie umożliwiając ataki typu \textit{Man-in-the-Middle}.
     \item \textit{verify\_incoming} - wymuszający weryfikację tożsamości klienta dla żądań przychodzących.
     Skorzystanie z \textit{verify\_outgoing} i \textit{verify\_incoming} jednocześnie może wymusić korzystanie jedynie z protokołu TLS.
 \end{itemize}
@@ -233,16 +232,16 @@ Następnie możliwe jest skorzystanie z kilku modeli weryfikacji uwierzytelnieni
 Aby zapewnić autoryzację i uwierzytelnienie w systemie korzystającym z Consula można skorzystać z \textit{Access Control List}
 (określanego skrótem \textit{ACL}).
 Z jego wykorzystaniem możliwe jest zabezpieczenie zarówno komunikacji między serwisami, jak i między agentami.
-Głównym elementem ACL są tokeny - jest to zbiór informacji o tożsamości podmiotu wywołującego żądanie, zawierający także
-zbiór ról do niego należących - na których podstawie przyznany będzie (lub nie) dostęp do danej usługi / serwisu.
-Tokeny mogą być generowane bezpośrednio przez API/CLI dostarczane przez Consul, ale także wykorzystując zewnętrzne narzędzia,
-takie jak na przykład pochodzące z Kubernetesa \textit{Service Account Token} czy tokeny JWT.
+Głównym elementem ACL są tokeny, zawierające informację o tożsamości podmiotu wywołującego żądanie, a także
+zbiór ról do niego należących, na których podstawie przyznany będzie (lub nie) dostęp do danej usługi / serwisu.
+Tokeny mogą być generowane bezpośrednio przez API/CLI dostarczane przez Consul, ale także poprzez wykorzystanie zewnętrznych narzędzi,
+takich jak na przykład pochodzące z Kubernetesa \textit{Service Account Token} czy tokeny JWT~\cite{consul-docs}.
 \bigskip
 
-Udzielanie dostępu do serwisów, bądź jego odmawianie, jest konfigurowane przez operatorów w zbiorze polityk dotyczących systemu.
+Udzielanie dostępu do serwisów, bądź jego odmawianie, jest konfigurowalne przez operatorów w politykach dotyczących danego systemu.
 Każda z nich składa się ze zbioru reguł, określających bezpośrednie zasady korzystania z serwisu.
 Konfiguracja reguł pozwala na określenie zasobu, którego dotyczą, dodatkowego atrybutu określającego ziarnistość jej działania
-oraz finalnie zasady działania danej reguły.
+oraz finalnie zasady działania danej reguły~\cite{consul-docs}.
 Wyróżnia się 3 zasady działania reguł:
 \begin{itemize}
     \item \textit{read} - pozwalającą na odczyt zasobu, ale nie na jego modyfikację
@@ -258,42 +257,43 @@ na nieograniczony dostęp do każdego zasobu dla podmiotu posiadającego token d
 Polityki nie są jednak przydzielane do podmiotów biorących udział w komunikacji w sposób bezpośredni.
 Są one zbierane w grupy, określane mianem ról.
 Pozwala to na zwiększenie ziarnistości polityk oraz umożliwia ich ponowne użycie.
-Dodatkowo polityki przypisane do danej roli mogą być zmieniane dynamicznie, co nie wymusi rotacji tokenów.
+Dodatkowo polityki przypisane do danej roli mogą być zmieniane dynamicznie, bez konieczności poddawania tokenów rotacji~\cite{consul-docs}.
 \bigskip
 
-Podsumowując, bezpieczeństwo w Consulu nie jest zapewniane przy domyślnej konfiguracji, jednak zastosowanie odpowiedniej
+Podsumowując, bezpieczeństwo w Consulu nie jest zapewniane przy domyślnej instalacji, jednak zastosowanie odpowiedniej
 konfiguracji pozwala na bardzo dokładną personalizację zasad działania systemu.
-Oba rodzaje komunikacji występującej w systemi opartym na Consulu są szyfrowane w różny sposób.
+Oba rodzaje komunikacji występującej w systemie opartym na Consulu są szyfrowane w różny sposób.
 Natomiast uwierzytelnienie i autoryzacja wynikają z zastosowania mechanizmu opartego o przypisywanie ról do podmiotów,
 w których określane są zasady udzielające lub odmawiające dostępu do serwisów bądź usług.
 \bigskip
 
-Finalnie warto dodać, że komercyjna wersja Consula - Consul Enterprise - rozszerzając funkcjonalność między innymi
+Finalnie warto dodać, że komercyjna wersja Consula - Consul Enterprise - rozszerza tą funkcjonalność między innymi
 o możliwość przydzielania reguł w politykach do całych przestrzeni nazw oraz zwiększając ziarnistość reguł opisujących
 dostęp do wbudowanej w Consula bazy danych typu klucz wartość.
 \bigskip
 
 \subsection{Zapewnienie bezpieczeństwa w Traefik}\label{subsec:trust-traefik}
 
-W przypadku Treafik Mesh zapewnienie bezpieczeństwa systemu wydaje się znacznie trudniejsze niż w implementacjach
+W przypadku Treafik Mesh zapewnienie bezpieczeństwa systemu wydaje się być znacznie trudniejsze niż w implementacjach
 opisanych w poprzedzających sekcjach.
-Głównie wynika to z ubogiej dokumentacji dotyczącej omawianych zagadnień - przez co proces ten może wymagać od operatorów,
+Wynika to z ubogiej dokumentacji dotyczącej omawianych zagadnień - przez co proces ten może wymagać od operatorów,
 możliwe że także programistów, poświęcenia znacznie większej ilości czasu.
 \bigskip
 
 Bezpieczeństwo komunikacji między serwisami w Traefik Mesh jest możliwe dzięki wykorzystaniu certyfikatów zapewniających
-tożsamość podmiotów oraz wykorzystaniu protokołu mTLS.
-Żadna z tych funkcjonalności nie jest jednak domyślnie zapewniana przy instalacji tej implementacji Service Mesh.
+tożsamość podmiotów oraz skorzystaniu z protokołu mTLS.
+Żadna z tych funkcjonalności nie jest jednak domyślnie zapewniana przy domyślnej instalacji tego rozwiązania.
 W przypadku certyfikatów operator musi ręcznie skonfigurować dostawcę ACME - środowiska automatycznego zarządzania certyfikatami -
 takiego jak na przykład \textit{Let's Encrypt}.
 Dostawca ACME musi być skonfigurowany w sposób statyczny - a więc nie może zostać zmieniony podczas działania systemu, bez
 jego ponownego uruchomienia.
-Ta zasada nie dotyczy jednak samych certyfikatów - są one dynamicznie wczytywane z lokalizacji podanej w konfiguracji serwisu,
-w związku z czym można je dynamicznie wymienić poprzez bezpośrednią zmianę wskazywanego pliku na nową wersję.
+Ta zasada nie dotyczy jednak samych certyfikatów.
+Są one dynamicznie wczytywane z lokalizacji podanej w konfiguracji serwisu,
+w związku z czym można je dynamicznie zaktualizować poprzez bezpośrednią zmianę wskazywanego pliku na nową wersję~\cite{traefik-docs}.
 \bigskip
 
 W celu skorzystania z mTLS konieczne jest zapewnienie odpowiedniej konfiguracji.
-Wymaga ona wskazania lokalizacji zaufanych centrów autoryzacji oraz wyboru jednego z typów ich weryfikacji:
+Wymaga ona wskazania lokalizacji zaufanych centrów autoryzacji oraz wyboru jednego z typów ich weryfikacji~\cite{traefik-docs}:
 \begin{itemize}
     \item \textit{NoClientCert} - brak wymagania jakiegokolwiek certyfikatu
     \item \textit{RequestClientCert} - inicjujący zapytanie o certyfikat, ale ignorujący odpowiedź i pozwalający na
@@ -302,7 +302,7 @@ Wymaga ona wskazania lokalizacji zaufanych centrów autoryzacji oraz wyboru jedn
     on podpisany przez wskazane centra autoryzacji
     \item \textit{VerifyClientCertIfGiven} - jeśli klient posiada certyfikat, jest on weryfikowany w centrum autoryzacji.
     W przypadku braku certyfikatu przetwarzanie żądania jest kontynuowane.
-    \item \textit{RequireAndVerifyClientCert} - wymaga posiadania certyfikatu podpisanego przez jedno ze wskazanych certrów
+    \item \textit{RequireAndVerifyClientCert} - wymaga posiadania certyfikatu podpisanego przez jedno ze wskazanych centrów
     autoryzacji
 \end{itemize}
 \bigskip
@@ -316,29 +316,27 @@ W celu zapewnienia uwierzytelnienia w Traefiku można skorzystać z kilku mechan
     \item \textit{DigestAuth} - jest to mechanizm działający na takiej samej zasadzie co \textit{BasicAuth} - z tą różnicą,
     iż \textit{DigestAuth} uniemożliwia dostępu użytkownikom wskazanym w konfiguracji.
     \item \textit{ForwardAuth} - jest to mechanizm pozwalający na skorzystanie z zewnętrznego narzędzia do uwierzytelnienia
-    podmiotów komunikacji.
+    podmiotów biorących udział w komunikacji.
     Konfiguracja tego mechanizmu pozwala na ustalenie dokładnych elementów nagłówków żądania, które powinny być przenoszone
     między faktycznym zapytaniem, a tym przesyłanym do zewnętrznego systemu uwierzytelniającego.
-    \item \textit{IpWhitelist} - mechanizm umożliwiający / uniemożliwiający przetwarzania z konkretnych adresów IP
+    \item \textit{IpWhitelist} - mechanizm umożliwiający / uniemożliwiający przetwarzania żądań pochodzących z konkretnych adresów IP
 \end{itemize}
 \bigskip
 
 Wersja komercyjna Traefika - Treafik Enterprise - pozwala na skorzystanie ze znacznie większej liczby funkcjonalności powiązanych
 z bezpieczeństwem systemu.
-Jednymi z nich są zapewnienie wbudowanych kont ACME Premium, zawierających znacznie zwiększone limity ilości certyfikatów per
-domena) czy wsparcie dla rozpowszechniania tych certyfikatów w wieloklastrowych systemach.
+Jednymi z nich są zapewnienie wbudowanych kont ACME Premium, zawierających znacznie zwiększone limity maksymalnej
+liczby certyfikatów dla danej domeny czy wsparcie dla rozpowszechniania tych certyfikatów w systemach zbudowanych w oparciu o wiele klastrów.
 Do przechowywania certyfikatów można też skorzystać z bezpiecznych serwerów, takich jak Vault.
-\bigskip
-
 Wersja Enterprise pozwala także na skorzystanie ze znacznie większej liczby mechanizmów uwierzytelniających podmioty komunikacji,
-takich jak na przykład LDAP, JWT czy OAuth 2.0.
+takich jak na przykład LDAP, JWT czy OAuth 2.0~\cite{traefik-docs}.
 \bigskip
 
 Podsumowując, Traefik Mesh w swojej podstawowej wersji zawiera znacznie mniej funkcjonalności niż inne implementacje Service Mesh.
 Ponadto trzeba zauważyć, że większość z dostarczanych przez niego opcji należy do raczej trywialnych - a część
 z typów weryfikacji certyfikatów wydaje się być raczej nieużyteczna produkcyjnie (jak choćby sprawdzenie certyfikatu, ale
 zignorowanie zarówno sytuacji, w której jest on dostępny, jak i tej w której nie został dostarczony w ogóle).
-Żeby zapewnić namiastkę bezpieczeństwa systemu trzeba skorzystać z komercyjnej wersji narzędzia.
+Żeby zapewnić namiastkę bezpieczeństwa systemu trzeba więc skorzystać z komercyjnej wersji narzędzia.
 
 \subsection{Podsumowanie zapewnienia bezpieczeństwa w różnych implementacjach Service Mesh}\label{subsec:trust-summary}
 
@@ -361,14 +359,14 @@ z maszyn wirtualnych, wymaga zastosowania większej ilości mechanizmów bezpiec
 Na podkreślenie zasługuje tu fakt szyfrowania zarówno komunikacji między serwisami (wykorzystując mTLS), ale także szyfrowanie
 symetryczne komunikacji powiązanej z wymianą informacji o stanie klastra.
 Zapewnienie autoryzacji opiera się tu na wykorzystaniu kontrolnych list dostępu (ACL) opierających ten proces na tokenach
-dostępu, podzielonych na mniejsze politki i reguły.
-Dodatkowo komercyjna wersja Consula pozwala na znaczne rozszerzenie funkcjonalności - jednak i bez niej zasób ten jest bardzo
-szeroki.
+dostępu, podzielonych na mniejsze polityki i reguły.
+Dodatkowo komercyjna wersja Consula pozwala na znaczne rozszerzenie funkcjonalności - jednak wersja podstawowa zawiera wszystkie
+elementy analizowane w tej pracy.
 Z tego powodu Consul ustępuje w rankingu jedynie Istio.
 \bigskip
 
 Linkerd, podobnie jak Istio, zapewnia wbudowane centrum autoryzacji, dzięki któremu możliwe jest szeroko rozumiane
-zarządzanie certyfikatami, umożliwiającymi uwierzytelnienie podmiotów w komunikacji.
+zarządzanie certyfikatami umożliwiającymi uwierzytelnienie podmiotów w komunikacji.
 Autoryzacja pozwala na ustalenie ogólnych zasad dla wszystkich żądań oraz wyspecyfikowanie wyjątków od reguł w postaci
 drobnoziarnistych polityk.
 Trzeba jednak zwrócić uwagę, iż kotwica bezpieczeństwa (ang. \textit{trust anchor}) musi być ręcznie wymieniana, co jak
