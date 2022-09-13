@@ -1,22 +1,22 @@
-\section{Resiliency}
+\section{Odporność}
 \label{sec:resiliency}
 
 \subsection{Czym jest odporność?}\label{subsec:resilliency-definition}
 
-Odpornością w systemach komputerowych można określić sposób, w jaki dany system reaguje na potencjalnie niebezpieczne
-sytuacje - zarówno jeśli chodzi o bezpieczeństwo użytkownika bądź danych w systemie przechowywanych (co było dokładniej
+Odpornością w systemach komputerowych można określić sposób, w jaki reagują one na potencjalnie niebezpieczne
+sytuacje - zarówno jeśli chodzi o bezpieczeństwo użytkownika i / lub danych w systemie przechowywanych (co było dokładniej
 opisane w sekcji~\ref{sec:trust}), ale także o sytuacje niebezpieczne patrząc z perspektywy dostępności
-czy ogólnie rozumianego działania systemu jako ogółu.
+czy ogólnie rozumianego działania systemu jako ogółu~\cite{microservices-resilience-patterns}.
 \bigskip
 
 Pełną odporność systemu można osiągnąć dzięki wykorzystaniu mechanizmów opisanych w poprzednich sekcjach, takich jak:
 \begin{itemize}
     \item Obserwowalność - pozwalającą na podjęcie odpowiedniej reakcji na stan, w jakim znajduje się obecnie serwis,
-    czy też na zdiagnozowanie problemu, który już się w systemie pojawił
-    \item Routing - równomierne rozkładanie żądań pomiędzy instancje serwisów, zapobiegające przeciążeniom
-    \item Automatyczne skalowanie - pozwalające na podjęcie odpowiedniej reakcji przykładowo na zbyt duże obciążenie systemu
+    czy też na zdiagnozowanie problemu, który już się w systemie pojawił~\ref{sec:observability}
+    \item Routing - równomierne rozkładanie żądań pomiędzy instancje serwisów, zapobiegające przeciążeniom~\ref{sec:routing}
+    \item Automatyczne skalowanie - pozwalające na podjęcie odpowiedniej reakcji przykładowo na zbyt duże obciążenie systemu~\ref{sec:automatic-scalling}
     \item Automatyczna rejestracja i odkrywanie serwisów - w połączeniu z automatycznym skalowaniem pozwala na dynamiczną reakcję
-    systemu na zaistniałą sytuację
+    systemu na zaistniałą sytuację~\ref{sec:service-discovery}
 \end{itemize}
 \bigskip
 
@@ -30,140 +30,141 @@ Przede wszystkim rozważane będzie:
 \end{itemize}
 \bigskip
 
-\subsection{Zapewnienie odporności w ISTIO}\label{subsec:resilliency-istio}
+\subsection{Zapewnienie odporności w Istio}\label{subsec:resilliency-istio}
 
 Istio zapewnia szereg mechanizmów, umożliwiających uodpornienie systemu na potencjalnie niechciane sytuacje.
 Podstawowe z nich zostały już opisane w sekcjach~\ref{sec:observability},~\ref{sec:routing}, ~\ref{sec:automatic-scalling} i ~\ref{sec:service-discovery}.
-Te mechanizmy nie zostaną uwzględnione w ocenie spełniania zasady odporności - jednak wciąż odgrywają w niej znaczącą
+Te mechanizmy nie zostaną uwzględnione w ocenie spełniania zasady odporności, jednak wciąż odgrywają w niej znaczącą
 rolę.
 \bigskip
 
-Obserwowalność, a dokładniej metryki czy rozproszone ślady zbierane przez Istio, pozwalają operatorowi czy programiście na weryfikację co
-się wydarzyło w systemie, a dzięki temu potencjalne zdiagnozowanie problemu i prewencję przed jego ponownym wystąpieniem.
+Obserwowalność, a dokładniej metryki czy rozproszone ślady zbierane przez Istio, pozwalają operatorowi czy programiście na weryfikację, co
+się wydarzyło w systemie, a dzięki temu umożliwiają potencjalne zdiagnozowanie problemu i / lub zabezpieczenie systemu przed jego ponownym wystąpieniem.
 Zapewnienie odpowiedniej konfiguracji automatycznego skalowania pozwoli także na utworzenie dodatkowych instancji serwisów,
-jeśli będzie taka potrzeba (przykładowo w momencie wystąpienia zwiększonego ruchu sieciowego - a co za tym idzie
+jeśli będzie taka potrzeba (przykładowo w momencie wystąpienia dużego natężenia ruchu sieciowego lub
 zwiększeniu obciążenia istniejących instancji serwisów).
 Z kolei odpowiednia konfiguracja routingu pozwoli na równomierne rozprowadzanie żądań pomiędzy instancjami serwisów,
-co pozwoli na równoważenie obciążenia - a co za tym idzie zwiększenie ich dostępności.
+co umożliwi równoważenie obciążenia, a dzięki temu zwiększy ich dostępność~\cite{istio-docs}.
 \bigskip
 
-Samo Istio zapewnia też inne mechanizmy wysokiej dostępności czy reakcji na awarie systemów.
-Dwoma najprostszymi jest umożliwienie określenia w konfiguracji czasu, po którym przerywane będą żądania, oraz ilości
-ponowień nieudanych żądań.
-Oba te parametry są ze sobą ściśle powiązane - gdyż pozwalają na uniknięcie sytuacji, w której tymczasowo zwiększone
-obciążenie, bądź inny problem z serwisem, uniemożliwią użytkownikowi otrzymanie odpowiedzi na zlecone żądanie.
+Samo Istio zapewnia też inne mechanizmy wysokiej dostępności czy reakcji na awarie serwisów.
+Dwoma najprostszymi z nich są umożliwienie określenia w konfiguracji czasu, po którym przerywane będą żądania, oraz liczby prób
+ponowienia nieudanych żądań.
+Oba te parametry są ze sobą ściśle powiązane, ponieważ pozwalają na uniknięcie sytuacji, w której tymczasowo zwiększone
+obciążenie, bądź inny problem z serwisem, uniemożliwią użytkownikowi otrzymanie odpowiedzi na zlecone żądanie~\cite{istio-resiliency}.
 \bigskip
 
-Określenie czasu, po którym zostanie przerwane żądanie, czy też ilości prób ponowienia jego przetwarzania pozwoli jednak
+Określenie czasu, po którym zostanie przerwane żądanie, czy też ilości prób ponowienia jego przetwarzania, pozwoli jednak
 tylko na obejście prostych, tymczasowych problemów występujących w sieci.
 Poważniejsze problemy, takie jak kompletna awaria serwisu, wymagają bardziej złożonych rozwiązań.
-Jednym z nich jest \textit{Circuit breaking} - proces pozwalający na wyłączenie danej instancji serwisu z obiegu żądań,
+Jednym z nich jest \textit{Circuit breaking} - proces pozwalający na wyłączenie danej instancji serwisu z obiegu przetwarzania żądań,
 żeby nie powodowała eskalacji problemu na inne serwisy bądź elementy systemu.
 \textit{Circuit breaker} jest ustawiany w Istio za pomocą odpowiedniej konfiguracji \textit{destination rule},
-w której można sprecyzować częstotliwość błędów, po której instancja powinna zostać odłączona od puli działających instancji.
+w której można sprecyzować częstotliwość błędów, po której instancja powinna zostać oznaczona jako niedostępna~\cite{istio-resiliency}.
 \bigskip
 
 Dodatkową funkcjonalnością w Istio, którą warto omówić przy odporności, jest możliwość jej testowania.
 Istio udostępnia mechanizmy takie jak \textit{fault injection} czy \textit{latency injection}, które pozwalają
-na sprawdzenie zachowania systemu jeśli odpowiednio serwisy będą zwracać błędy lub w sieci pojawi się odpowiednie opóźnienie~\cite{istio-resiliency}.
+na sprawdzenie zachowania systemu, jeśli odpowiednio serwisy będą zwracać błędy lub w sieci pojawi się opóźnienie~\cite{istio-resiliency}.
 
 \subsection{Zapewnienie odporności w Linkerd}\label{subsec:resilliency-linkerd}
 
 Linkerd, podobnie jak Istio, do zapewnienia odporności wykorzystuje mechanizmy powiązane z obserwowalnością, routingiem
 czy automatycznym skalowaniem / rejestracją serwisów.
-Podobnie jak Istio, pozwala też na skonfigurowanie mechanizmów takich jak terminacja żądań po przekroczeniu określonego
-czasu, ponawianie nieudanych żądań czy \textit{circuit breaking}.
-Implementacja ta pozwala jednak na skorzystanie z innych funkcjonalności, umożliwiających zwiększenie odporności całego systemu,
-takich jak \textit{service profile}.
+Podobnie jak Istio, pozwala też na skonfigurowanie mechanizmów takich jak przerywanie żądań po przekroczeniu określonego
+czasu, ponawianie tych nieudanych czy \textit{circuit breaking}.
+Implementacja ta pozwala jednak na skorzystanie także z innych funkcjonalności, umożliwiających zwiększenie odporności całego systemu,
+takich jak na przykład \textit{service profile}~\cite{linkerd-docs}.
 \bigskip
 
 \textit{Service profile} jest zasobem Kubernetesowym (CRD), pozwalającym na zgrupowanie informacji o danym serwisie -
 szczególnie listy udostępnianych przez niego usług.
-Pozwala to na zbieranie metryk dla każdej z usług z osobna, a co za tym idzie znacznie upraszcza znajdowanie wąskich gardeł
-czy innych potencjalnych problemów występujących w danym serwisie.
+Pozwala to na zbieranie metryk dla każdej z usług z osobna, a co za tym idzie znacznie upraszcza lokalizację wąskich gardeł
+czy innych potencjalnych problemów występujących w danym serwisie~\cite{linkerd-docs}.
 \bigskip
 
-Testowanie odporności systemu opartego na Linkerd jest trudniejsze niż w przypadku Istio - ponieważ jest tutaj dostępne
+Testowanie odporności systemu opartego na Linkerd jest trudniejsze niż w przypadku Istio, ponieważ jest tutaj dostępne
 jedynie \textit{fault injection}.
 
 \subsection{Zapewnienie odporności w Consul}\label{subsec:resilliency-consul}
 
 W Consulu, podobnie jak Linkerd oraz Istio, znaczna część mechanizmów odpowiadających za odporność systemu wynika bezpośrednio
 z funkcjonalności opisywanych w poprzednich sekcjach tego rozdziału.
-Ta implementacja jednak znacznie różni się od innych ze względu na swoją architekturę - a dokładniej ze względu na występujących
-w niej agentów - pełniących rolę zarządzającą całym klastrem.
-W związku z tym zapewnienie odporności systemu musi także uwzględniać niedostępność tychże agentów.
+Ta implementacja jednak znacznie różni się od innych ze względu na swoją architekturę.
+Dokładniej ze względu na występujących w niej agentów, pełniących rolę zarządzającą całym klastrem.
+W związku z tym zapewnienie odporności systemu musi także uwzględniać niedostępność tychże agentów~\cite{consul-docs}.
 \bigskip
 
 Agenci, opisani dokładniej w rozdziale~\ref{sec:consul}, tworzą tak zwane \textit{quorum}, na którym podejmowane są decyzje co do stanu klastra,
 w tym także o przyjmowaniu nowych instancji do dostępnej puli czy też usuwaniu ich z niej.
-Minimalną, a także domyślną, liczbą agentów dla klastra są 3.
+Minimalną, a także domyślną, liczbą agentów dla klastra jest 3.
 Do podjęcia decyzji związanej z klastrem potrzebna jest decyzja \textit{quorum} składającego się z co najmniej 2 agentów,
-a więc domyślna konfiguracja zapewnia 1 element więcej, niż jest to potrzebne - dzięki czemu możliwe jest poprawne
-działanie systemu mimo awarii jednego z agentów.
+a więc domyślna konfiguracja zapewnia 1 element więcej, niż jest to potrzebne.
+Dzięki czemu możliwe jest poprawne działanie systemu mimo awarii jednego z agentów~\cite{consul-docs}.
 \bigskip
 
-Zapewnienie odporności agentów wymaga dodatkowych zmian konfiguracyjnych.
-Zalecanymi praktykami przez twórców Consula jest dołączanie dodatkowych serwerów głosujących, a więc agentów, którzy
+Zapewnienie odporności agentów wymaga wprowadzenia dodatkowych zmian w konfiguracji.
+Praktyką zalecaną przez twórców Consula jest dołączanie dodatkowych serwerów głosujących, a więc agentów, którzy
 nie reprezentują węzła w klastrze, ale tylko biorą udział w głosowaniu.
 Dzięki temu nawet przy awarii większej liczby agentów, \textit{quorum} wciąż będzie mogło podjąć decyzje związane z całym klastrem.
-W większych środowiskach zalecane jest także rozkładanie serwerów pomiędzy różne geograficzne strefy dostępności,
-natomiast wersja Enterprise Conusla pozwala także na tworzenie zapasowych głosujących - którzy zastąpią niedziałających
-agentów, jeśli zajdzie taka potrzeba.
+W większych środowiskach zalecane jest także rozkładanie serwerów pomiędzy różne geograficzne strefy dostępności.
+Wersja Enterprise Conusla pozwala także na tworzenie zapasowych głosujących, którzy zastąpią niedziałających
+agentów, jeśli zajdzie taka potrzeba~\cite{consul-docs}.
 \bigskip
 
-Zapewnienie wysokiej dostępności w Consulu jest możliwe poprzez tworzenie dodatkowych instancji różnych serwisów rozłożonych
+Zapewnienie wysokiej dostępności w Consulu jest możliwe poprzez tworzenie dodatkowych instancji serwisów rozłożonych
 pomiędzy różnymi centrami danych.
-W celu zapewnienia poprawnego przekierowywania żądań pomiędzy centrami danych konieczne jest utworzenie \textit{Service Resolvera},
-w którym zdefiniowana będzie informacja, gdzie powinny być przekierowane żądania w przypadku wystąpienia błędów.
+W celu zapewnienia poprawnego przekierowywania żądań pomiędzy centrami danych konieczne jest utworzenie \textit{Service Resolver},
+w którym zdefiniowana będzie informacja, dokąd powinny być skierowane usługi w przypadku wystąpienia błędów.
 \bigskip
 
 W przeciwieństwie jednak do Istio i Linkerd, Consul nie pozwala na sprecyzowanie czasu, po którym żądania będą automatycznie
-przerywane, ani nie pozwala na automatyczne ponawianie nieudanych żądań.
-Ponadto brakuje tu możliwości symulacji problemów sieciowych (\texit{latency injection}, \textit{fault injection}).
+przerywane, ani na automatyczne ponawianie tych nieudanych.
+Ponadto brakuje tu możliwości symulacji problemów sieciowych (\texit{latency injection}, \textit{fault injection})~\cite{consul-docs}.
 
 \subsection{Zapewnienie odporności w Traefik}\label{subsec:resilliency-traefik}
 
 Traefik Mesh, analogicznie do pozostałych analizowanych implementacji Service Mesh, do zapewnienia odporności wykorzystuje
 mechanizmy opisane w poprzednich sekcjach tego rozdziału.
 Podobnie też jak Istio i Linkerd, pozwala też na skonfigurowanie ponawiania żądań.
-Natomiast ustawianie czasu, po którym żądania będą przerywane, jest tutaj znacznie dokładniejsze niż w przypadku wspomnianych
-implementacji, gdyż możliwe jest nakładanie konfiguracji na specyficzne rodzaje żądań (na przykład na przekazywanie żądań
-między serwerami lub czas oczekiwania na żądania typu \textit{keep-alive}), a nie na wszystkie zbiorczo, jak w pozostałych implementacjach.
-\textit{Circuit breaking} w Traefiku jest dołączany przy domyślnym uruchomieniu - wymaga jedynie ustawienia odpowiedniej
-konfiguracji, która odblokuje jego działanie.
+Natomiast ustawianie czasu, po którym będą one przerywane, jest tutaj znacznie dokładniejsze niż w przypadku wspomnianych
+implementacji, gdyż możliwe jest nakładanie konfiguracji na specyficzne rodzaje żądań, a nie na wszystkie zbiorczo, jak w pozostałych implementacjach.
+Przykładami wspomnianej ziarnistości konfiguracji może być przypisanie jej tylko do żądań przesyłanych pomiędzy serwami,
+czy też określenie czasu oczekiwania na zapytania typu \textit{keep-alive}.
+\textit{Circuit breaking} w Traefiku jest dołączany przy domyślnym uruchomieniu.
+Wymaga jedynie odblokowania jego działania poprzez ustawienie odpowiedniej konfiguracji~\cite{traefik-docs}.
 \bigskip
 
 Z dodatkowych funkcjonalności, niedostępnych dla pozostałych implementacji, Traefik udostępnia możliwość ograniczenia
 liczby żądań występujących między serwisami.
 Dzięki temu możliwe będzie określenie, w którym momencie do danego serwisu przestaną być kierowane nowe żądania, a następnie
 kiedy będą one mogły być ponownie do niego skierowane.
-Konfiguracja pozwala też na określenie zasad zależnych także od źródła żądania, przykładowo pozwalając zablokować wszystkie
-żądania pochodzące z określonego adresu IP\.
+Konfiguracja pozwala też na sprecyzowanie zasad zależnych także od źródła żądania, przykładowo pozwalając zablokować wszystkie
+ pochodzące z określonego adresu IP\cite{traefik-docs}.
 
 \subsection{Podsumowanie zapewnienia odporności w różnych implementacjach Service Mesh}\label{subsec:resilliency-summary}
 
 Podsumowując, wszystkie omawiane implementacje Service Mesh opierają znaczną część swojej odporności na elementach
-omawianych w poprzednich sekcjach (przeded wszystkim na obserwowalności, routingu i automatycznym skalowaniu/rejestracji serwisów).
+omawianych w poprzednich sekcjach (przede wszystkim na obserwowalności, routingu i automatycznym skalowaniu/rejestracji serwisów).
 \bigskip
 
 Consul ze względu na swoją architekturę zapewnia dodatkowe mechanizmy związane z bezpośrednią odpornością samego
 Service Mesh.
 Kosztem tego wydaje się jednak znacznie zmniejszona funkcjonalność w kontekście odporności systemu na nim uruchomionego.
 Consul nie pozwala także na wprowadzenie \textit{fault injection}.
-Dlatego też jest oceniony najniżej ze wszystkich implementacji
+Dlatego też jest oceniony najniżej ze wszystkich implementacji.
 \bigskip
 
-Linkerd i Istio zapewniają bardzo podobne funkcjonalności w kontekście zapewnienia odporności.
+Linkerd i Istio zapewniają bardzo podobne funkcjonalności powiązane z odpornością systemu.
 Linkerd wyróżnia się agregacją metryk dla konkretnych instancji serwisów, natomiast Istio pozwala na skorzystanie z \textit{latency injection}.
 O ile możliwość przetestowania systemu na różne sposoby jest bardzo istotnym elementem przy szeroko rozumianych wdrożeniach,
-to funkcjonalność dostępna w Linkerd zdaje się mieć znacznie szersze zastosowania - w zwiążku z czym Linkerd będzie ocenione
+to funkcjonalność dostępna w Linkerd zdaje się mieć znacznie szersze zastosowania - w związku z czym Linkerd będzie ocenione
 minimalnej wyżej od Istio.
 \bigskip
 
 Traefik wydaje się być najlepszą implementacją Service Mesh w kontekście zapewnienia odporności uruchomionego na nim systemu.
 Zapewnia prawie wszystkie funkcjonalności co pozostałe implementacje, rozszerzając je o unikalne dla siebie
-specyficzne czasy przerywania żądań czy udostępniając możliwość ograniczenia przesyłania żądań do konkretnych instancji serwisów.
+specyficzne czasy przerywania żądań czy udostępniając możliwość ograniczenia ich przesyłania do konkretnych instancji serwisów.
 \bigskip
 
 \begin{table}[h]
