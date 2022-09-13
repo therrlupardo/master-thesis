@@ -19,16 +19,16 @@ wdrażania usług w środowiskach chmurowych.
 
 \section{Podsumowanie analizy}\label{sec:podsumowanie-analizy}
 
-W tym rozdziale omówione zostało 7 zasad, układających się w akronim ORASTAR - a także sposób ich spełniania przez
+W tym rozdziale omówionych zostało 7 zasad, układających się w akronim ORASTAR oraz sposób, w jaki są one wypełniane przez
 różne implementacje Service Mesh: Istio, Linkerd, Consul oraz Traefik.
-Dla każdej z implementacji została wystawiona ocena liczbowa, będąca odwzorowaniem jej wypełniania w porównaniu do
-pozostałych implementacji.
+Dla każdej z zasad implementacje zostały uszeregowane względem jakości wypełniania jej elementów.
+W zależności od miejsca w szeregu, rozwiązania typu Service Mesh zostały ocenione w skali liczbowej - od 0 do 3.
 \bigskip
 
 W większości przypadków implementacje były oceniane w skali 4-stopniowej (od 0 do 3), jednak w przypadku
-gdy 2 lub więcej implementacji spełniało zasadę wykorzystując dokładnie takie same mechanizmy,
-były oceniane na tą samą ocenę - zmniejszając jednocześnie maksymalną ocenę, jaka była wystawiana
-dla danej zasady.
+gdy 2 lub więcej z nich spełniało zasadę wykorzystując dokładnie takie same lub bardzo podobne mechanizmy,
+były one oceniane na tą samą ocenę - zmniejszając jednocześnie maksymalną ilość punktów, która była wystawiana
+dla danej funkcjonalności.
 Przypadki takie w poniższej tabeli zostały oznaczone symbolem gwiazdki (\ast).
 \bigskip
 
@@ -64,7 +64,7 @@ Zbiorczo, oceny każdej z implementacji względem wszystkich zasad ORASTAR zosta
 \end{table}
 
 Uzyskana ocena punktowa wskazuje, że teoretycznie najlepszą implementacją Service Mesh jest Istio.
-Pozostałe implementacje uzyskały bardzo podobne wyniki, przez co wybór najlepszej implementacji jest może być ściśle
+Pozostałe implementacje uzyskały bardzo podobne wyniki, przez co wybór najlepszej z nich może być ściśle
 zależny od wymagań systemu, w ramach którego ma funkcjonować Service Mesh.
 \bigskip
 
@@ -85,7 +85,7 @@ pozostałych implementacji Service Mesh.
 
 Największą zaletą Linkerd jest prostota.
 Instalacja tej implementacji jest procesem trywialnym, jednak dzieje się to kosztem ubogiej liczby funkcjonalności oferowanych
-podczas domyślnej instalacji.
+podczas domyślnej wersji tego procesu.
 Linkerd nie wyróżnia się znacznie w żadnej z omawianych funkcjonalności - jednak w większości przypadków nie jest oceniona najniżej.
 Wyjątkiem od tej reguły jest automatyczne skalowanie i rejestracja serwisów - co jednak wynika z dodatkowych funkcjonalności
 w innych implementacjach, bardziej niż z klarownych braków po stronie Linkerd.
@@ -97,8 +97,8 @@ Dzięki temu, mimo posiadania relatywnie najbardziej ubogiej funkcjonalności, m
 Podobnie jak Linkerd, Consul utrzymuje stały - średni - poziom w każdej z omawianych funkcjonalności.
 Wyróżnia się przede wszystkim w zapewnianiu automatycznej rejestracji i odkrywaniu serwisów, co w dużej mierze wynika ze
 wspomnianej wcześniej niezależności od Kubernetesa.
-Warto zauważyć także, że w pracy omówiona została głównie niekomercyjna wersja Consula - wersja komercyjna zawiera większą
-ilość funkcjonalności, dzięki czemu może znaleźć zastosowanie także dla bardziej wymagających użytkowników.
+Warto zauważyć także, że w pracy omówiona została głównie niekomercyjna wersja Consula.
+Płatna opcja zawiera większą ilość funkcjonalności, dzięki czemu może znaleźć zastosowanie także dla bardziej wymagających użytkowników.
 \bigskip
 
 Traefik Mesh, podobnie jak Linkerd, jest bardzo prostym rozwiązaniem.
@@ -106,16 +106,16 @@ Jego największymi zaletami jest zapewnienie obserwowalności oraz odporności s
 Trzeba jednak zauważyć istotne braki i nieścisłości w mechanizmach odpowiedzialnych za zapewnienie bezpieczeństwa
 systemu - przez co ogólna ocena tego rozwiązania jest bardzo negatywna, pomimo uzyskania drugiego najwyższego wyniku
 punktowego spośród wszystkich omawianych implementacji.
-Trzeba jednak zauważyć, że w przypadku Traefika, podobnie jak Consula, istnieje płatna wersja komercyjna - Traefik Enterprise
-- która znacznie rozszerza zbiór funkcjonalności, w tym także tych związanych z bezpieczeństwem.
+Trzeba jednak zauważyć, że w przypadku Traefika, podobnie jak Consula, istnieje także płatna wersja komercyjna - Traefik Enterprise
+- która znacznie rozszerza zbiór funkcjonalności tego rozwiązania, w tym także tych związanych z bezpieczeństwem.
 W tej pracy omawiana jednak była głównie wersja podstawowa, która byłaby zalecana jedynie w przypadku braku konieczności
 zapewnienia jakiegokolwiek bezpieczeństwa systemu - a więc raczej rzadko.
 \bigskip
 
-Podsumowując, implementacją wydającą się być najbardziej uniwersalną i użyteczną wydaje się być Istio.
+Podsumowując, najbardziej uniwersalną i użyteczną implementacją Service Mesh wydaje się być Istio.
 Consul odegra swoją rolę najlepiej w sytuacji, w której system opiera się na wykorzystaniu serwisów uruchomionych poza Kubernetesem.
 Linkerd broni się głównie swoją prostotą, jeśli przy wyborze implementacji istotne jest spokojne wdrażanie i stopniowe
-dodawanie funkcjonalności to może być najlepsza opcja.
-Traefik ze wzgledu na swoje braki związane z bezpieczeństwem nie jest zalecany do użycia - wyjątkiem od tej sytuacji może
+dodawanie funkcjonalności, może być to najlepsza opcja.
+Traefik ze względu na swoje braki związane z bezpieczeństwem nie jest zalecany do użycia - wyjątkiem od tej sytuacji może
 być jedynie jego wersja komercyjna.
 \bigskip
