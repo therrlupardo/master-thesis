@@ -1,7 +1,7 @@
 \chapter{Budowa systemów bez wykorzystania Service Mesh}\label{ch:budowa-systemów-bez-wykorzystania-service-mesh}
 
-Koncept Service Mesh jest bardzo złożony - niezależnie od wybranej implementacji.
-Z tego też powodu przed rozpoczęciem wdrożenia konieczne jest przeanalizowanie, czy tak naprawdę jest on
+Koncept Service Mesh jest bardzo złożony, niezależnie od wybranej implementacji.
+Z tego też powodu przed rozpoczęciem wdrożenia konieczne jest przeanalizowanie, czy jest on
 faktycznie rozwiązaniem koniecznym - czy nie ma możliwości osiągnięcia tych samych funkcjonalności, wykorzystując
 znacznie mniej zasobów i czasu operatorów oraz programistów.
 \bigskip
@@ -28,7 +28,7 @@ Zazwyczaj ich instalacja sprowadza się do dwóch kroków:
     \item Skonfigurowanie każdego serwisu w celu umożliwienia mu komunikacji z uruchomioną usługą monitorującą.
     Zazwyczaj sprowadzi się to do instalacji odpowiedniej biblioteki oraz umieszczenia wpisu w konfiguracji serwisu.
     Trzeba jednak zwrócić uwagę na sytuację, w której różne serwisy są utworzone w oparciu o różne technologie -
-    nie zawsze takie biblioteki będą dostępne.
+    tego typu biblioteki nie są/będą zawsze dostępne.
     Może okazać się konieczne utworzenie własnej ich implementacji do komunikacji z danym narzędziem.
 \end{itemize}
 \bigskip
@@ -61,7 +61,7 @@ takie jak Kubernetes czy Docker Swarm.
 Po stronie operatora pozostaje jedynie uruchomienie nowej instancji danego serwisu (automatyczne skalowanie
 zostanie rozważone w następnej sekcji).
 W dużym uproszczeniu polegać to będzie na grupowaniu instancji tego samego serwisu w grupy i równomierne
-rozkładanie żądań pomiędzy nie.
+rozkładanie żądań między nimi.
 \bigskip
 
 Inaczej sytuacja wygląda w przypadku \textit{shift traffic}.

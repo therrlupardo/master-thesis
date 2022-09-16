@@ -78,7 +78,7 @@ takich jak na przykład \textit{service profile}~\cite{linkerd-docs}.
 \bigskip
 
 \textit{Service profile} jest zasobem Kubernetesowym (CRD), pozwalającym na zgrupowanie informacji o danym serwisie -
-szczególnie listy udostępnianych przez niego usług.
+szczególnie, listy udostępnianych przez niego usług.
 Pozwala to na zbieranie metryk dla każdej z usług z osobna, a co za tym idzie znacznie upraszcza lokalizację wąskich gardeł
 czy innych potencjalnych problemów występujących w danym serwisie~\cite{linkerd-docs}.
 \bigskip
@@ -100,12 +100,12 @@ w tym także o przyjmowaniu nowych instancji do dostępnej puli czy też usuwani
 Minimalną, a także domyślną, liczbą agentów dla klastra jest 3.
 Do podjęcia decyzji związanej z klastrem potrzebna jest decyzja \textit{quorum} składającego się z co najmniej 2 agentów,
 a więc domyślna konfiguracja zapewnia 1 element więcej, niż jest to potrzebne.
-Dzięki czemu możliwe jest poprawne działanie systemu mimo awarii jednego z agentów~\cite{consul-docs}.
+Dzięki temu możliwe jest poprawne działanie systemu mimo awarii jednego z agentów~\cite{consul-docs}.
 \bigskip
 
 Zapewnienie odporności agentów wymaga wprowadzenia dodatkowych zmian w konfiguracji.
 Praktyką zalecaną przez twórców Consula jest dołączanie dodatkowych serwerów głosujących, a więc agentów, którzy
-nie reprezentują węzła w klastrze, ale tylko biorą udział w głosowaniu.
+nie reprezentują węzła w klastrze, jedynie biorąc udział w głosowaniu.
 Dzięki temu nawet przy awarii większej liczby agentów, \textit{quorum} wciąż będzie mogło podjąć decyzje związane z całym klastrem.
 W większych środowiskach zalecane jest także rozkładanie serwerów pomiędzy różne geograficzne strefy dostępności.
 Wersja Enterprise Conusla pozwala także na tworzenie zapasowych głosujących, którzy zastąpią niedziałających
@@ -124,9 +124,9 @@ Ponadto brakuje tu możliwości symulacji problemów sieciowych (\texit{latency 
 
 \subsection{Zapewnienie odporności w Traefik}\label{subsec:resilliency-traefik}
 
-Traefik Mesh, analogicznie do pozostałych analizowanych implementacji Service Mesh, do zapewnienia odporności wykorzystuje
+Traefik Mesh, analogicznie do pozostałych analizowanych implementacji Service Mesh, w celu zapewnienia odporności wykorzystuje
 mechanizmy opisane w poprzednich sekcjach tego rozdziału.
-Podobnie też jak Istio i Linkerd, pozwala też na skonfigurowanie ponawiania żądań.
+Podobnie też jak Istio i Linkerd, pozwala na skonfigurowanie ponawiania żądań.
 Natomiast ustawianie czasu, po którym będą one przerywane, jest tutaj znacznie dokładniejsze niż w przypadku wspomnianych
 implementacji, gdyż możliwe jest nakładanie konfiguracji na specyficzne rodzaje żądań, a nie na wszystkie zbiorczo, jak w pozostałych implementacjach.
 Przykładami wspomnianej ziarnistości konfiguracji może być przypisanie jej tylko do żądań przesyłanych pomiędzy serwami,
@@ -159,11 +159,11 @@ Linkerd i Istio zapewniają bardzo podobne funkcjonalności powiązane z odporno
 Linkerd wyróżnia się agregacją metryk dla konkretnych instancji serwisów, natomiast Istio pozwala na skorzystanie z \textit{latency injection}.
 O ile możliwość przetestowania systemu na różne sposoby jest bardzo istotnym elementem przy szeroko rozumianych wdrożeniach,
 to funkcjonalność dostępna w Linkerd zdaje się mieć znacznie szersze zastosowania - w związku z czym Linkerd będzie ocenione
-minimalnej wyżej od Istio.
+minimalnie wyżej od Istio.
 \bigskip
 
 Traefik wydaje się być najlepszą implementacją Service Mesh w kontekście zapewnienia odporności uruchomionego na nim systemu.
-Zapewnia prawie wszystkie funkcjonalności co pozostałe implementacje, rozszerzając je o unikalne dla siebie
+Zapewnia większość funkcjonalności oferowanych przez pozostałe implementacje, rozszerzając je o unikalne dla siebie
 specyficzne czasy przerywania żądań czy udostępniając możliwość ograniczenia ich przesyłania do konkretnych instancji serwisów.
 \bigskip
 

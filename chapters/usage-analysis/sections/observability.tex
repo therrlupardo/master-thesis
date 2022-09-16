@@ -50,8 +50,9 @@ Obserwowalność w Istio skłąda się z 3 części:
     \begin{itemize}
         \item Metryki na poziomie Service Proxy - metryki zbierane przez Service Proxy, związane z ruchem sieciowym
         przez nie przechodzącym, ale także z samą instancją Proxy.
-        Konfiguracja Envoy pozwala operatorowi na podjęcie decyzji, które z szerokiej gamy metryk zbieranych przez proxy
-        powinny być generowane - domyślnie większość z nich jest wyłączona, żeby uniknąć nadmiernego zużycia zasobów.
+        Konfiguracja Envoy pozwala operatorowi na podjęcie decyzji, które z szerokiej gamy metryk, zbieranych przez proxy,
+        powinny być generowane.
+        Domyślnie większość z nich jest wyłączona, żeby uniknąć nadmiernego zużycia zasobów.
         \item Metryki na poziomie serwisu - Istio pozwala na generowanie zbioru metryk umożliwiających obserwację komunikacji między serwisami.
         Metryki te określane są mianem \textit{złotych sygnałów} - a są to opóźnienie, ruch sieciowy, błędy oraz nasycenie.
         Domyślnie, metryki te są eksportowane do powiązanej z Istio instancji Prometheus~\cite{prometheus}.
@@ -63,7 +64,7 @@ Obserwowalność w Istio skłąda się z 3 części:
     Odpowiednia analiza śladów może pozwolić operatorom na zrozumienie zależności między serwisami,
     a także zlokalizowanie potencjalnych wąskich gardeł w komunikacji między nimi.
     Za zbieranie danych powiązanych ze śladami odpowiedzialne są Service Proxy, które automatycznie generują odpowiednie dane po otrzymaniu dowolnego żądania.
-    Istio jest bezpośrednio odpowiedzialne tylko za zbieranie danych - za ich prezentację dla użytkownika odpowiedzialne muszą być zewnętrzne narzędzia,
+    Istio jest odpowiada tylko za zbieranie danych - za ich prezentację dla użytkownika odpowiedzialne muszą być zewnętrzne narzędzia,
     takie jak na przykład Jaeger~\cite{jaeger} czy Zipkin~\cite{zipkin} - dla których jednak istnieje wsparcie ze strony Istio.
     \item Logi dostępu - jest to zbiór danych, pozwalający na określenie kto i kiedy chciał uzyskać dostęp do konkretnego zasobu czy serwisu.
 \end{itemize}
@@ -109,7 +110,7 @@ będzie wyeksportowanie danych do zewnętrznego narzędzia~\cite{linkerd-docs}.
 Śledzenie żądań w Linkerd wymaga instalacji kolejnego pluginu, ale także wprowadzenia modyfikacji bezpośrednio do kodu serwisu.
 Jest to wymuszone faktem, iż Linkerd do tworzenia wizualizacji rozproszonego śledzenia żądań wykorzystuje specjalne nagłówki w żądaniach,
 więc serwis musi je w odpowiedni sposób prepagować dalej.
-Linkerd pozwala na wykorzystanie dowolnego narzędzia związanego ze zbieraniem rozproszonych śladów - o ile wpiera ono OpenTelemetry~\cite{linkerd-docs}.
+Linkerd pozwala na wykorzystanie dowolnego narzędzia związanego ze zbieraniem rozproszonych śladów - o ile wspiera ono OpenTelemetry~\cite{linkerd-docs}.
 
 \subsection{Zapewnienie obserwowalności w Consul}\label{subsec:observability-consul}
 
@@ -155,7 +156,7 @@ Metryki zbierane przez Traefik można podzielić na 4 grupy:
     \item Metryki typu EntryPoint - określające liczbę żądań przychodzących do systemu, czas ich trwania oraz liczbę aktywnych połączeń z systemem
     \item Metryki routera - podobnie jak wyżej, jednak zamiast z punktu wejściowego metryki są zbierane z instancji routera
     \item Metryki serwisu - jak w dwóch powyższych, tylko dotyczące żądań przetworzonych przez konkretną instancję serwisu.
-    Ponadto serwis zbiera także informacje o ilości ponowionych żądań oraz binarnie określonym swoim stanie (działa lub nie działa)
+    Ponadto serwis zbiera także informacje o ilości ponowionych żądań oraz o binarnie określonym swoim stanie (działa lub nie działa)
 \end{itemize}
 Traefik jest zintegrowany z szeregiem narzędzi służących do przetwarzania metryk, takimi jak na przykład Datadog~\cite{datadog},
 InfluxDB (także w 2 wersji)~\cite{influx-db} lub Prometheus~\cite{prometheus}.

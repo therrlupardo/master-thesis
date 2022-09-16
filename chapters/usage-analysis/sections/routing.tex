@@ -51,7 +51,7 @@ pomiędzy różne instancje tej samej wersji serwisu (traffic split)~\cite{istio
 Za zarządzanie połączeniami przychodzącymi i wychodzącymi odpowiedzialne są bramy Ingress i Exgress.
 Obie z nich są reverse proxy, zaimplementowanymi w oparciu o Envoy
 (a więc ten sam element, który jest używany jako sidecar proxy dołączane do serwisów).
-W konfiguracji Istio możliwe jest między innymi określenie, do których serwisów powinien być bezpośredni
+W konfiguracji Istio możliwe jest między innymi określenie, do których serwisów powinien zostać zapewniony bezpośredni
 dostęp z zewnątrz systemu, jak i z jakimi zewnętrznymi serwisami komunikować się mogą te znajdujące się wewnątrz Service Mesh.
 Warto tutaj dodać, że korzystając z odpowiedniej konfiguracji \textit{Service Entry} możliwe jest także
 zdefiniowanie zasad, które zostaną nałożone na zewnętrzny serwis - analogicznych do tych nadawanych serwisom
@@ -82,7 +82,7 @@ W Istio możliwe jest osiągnięcie wszystkich analizowanych elementów routingu
 
 W domyślnej wersji Linkerd możliwości zarządzania konfiguracją routingu są bardzo ograniczone.
 Podobnie jak w przypadku obserwowalności, konieczne jest tutaj zainstalowanie dodatkowych pluginów.
-Wtedy jednak zbiór funkcjonalności znacznie się rozszerza, umożliwiając operatorowi wiele operacji powiązanych
+Znacząco rozszerza to zbiór funkcjonalności, umożliwiając operatorowi wiele operacji powiązanych
 z odpowiednim przekazywaniem żądań w systemie.
 \bigskip
 
@@ -157,7 +157,7 @@ automatycznego wykrywania błędnie działających serwisów i odłączania ich 
 \bigskip
 
 Podsumowując, Consul Service Mesh zapewnia dużą konfigurowalność związaną z przesyłaniem żądań pomiędzy serwisami,
-w tym także, czy też przede wszystkim, pomiędzy serwisami umieszczonymi w różnych klastrach opartych
+w tym także - czy też przede wszystkim - pomiędzy serwisami umieszczonymi w różnych klastrach opartych
 o tę właśnie implementację Service Mesh.
 Trzeba jednak zauważyć, że brakuje możliwości symulacji zwiększonego ruchu sieciowego czy też występowania błędów w sieci.
 
@@ -176,7 +176,7 @@ Nie wspiera on jednak bramy wyjściowej z systemu, co ogranicza możliwość kon
 
 Mechanizm \textit{circuit breaking} w Treafiku jest domyślnie wyłączony, jego uruchomienie wymaga
 jednak minimalnych zmian w konfiguracji Service Mesh.
-Dla każdego serwisu tworzona jest osobna instancja \textit{circuit breakera} - która dba o jego stan.
+Dla każdego serwisu tworzona jest osobna instancja \textit{circuit breakera}, która dba o jego stan.
 Sam \textit{circuit breaker} może przyjąć 3 stany:
 \begin{itemize}
     \item Closed - gdy serwis działa w normalny sposób
@@ -196,7 +196,7 @@ znacznie obniżają ocenę implementacji względem spełniania zasady routingu.
 Zarządzanie ruchem sieciowym w Service Mesh jest jednym z podstawowych aspektów, na który patrzą operatorzy
 i programiści przed podjęciem decyzji o skorzystaniu z tego narzędzia czy też później o wyborze konkretnej jego implementacji.
 W każdym z opisywanych przykładów można bez większych problemów skonfigurować \textit{traffic split} czy \textit{traffic shift}.
-Pozostałe jednak funkcjonalności są dostępne tylko w części implementacji - stąd na decyzję o wyborze konkretnej
+Jednak pozostałe funkcjonalności są dostępne tylko w części implementacji - stąd na decyzję o wyborze konkretnej
 z nich musi wpłynąć faktyczne zapotrzebowanie.
 Wyjątkiem od tej sytuacji byłby wybór Istio - które pozwala na skorzystanie ze wszystkich analizowanych elementów
 konfiguracyjnych zarządzania ruchem sieciowym.
@@ -224,8 +224,8 @@ Samo \textit{fault injection} jest dostępne także w Linkerd.
 Consul oraz Treafik nie wspierają żadnego z nich.
 \bigskip
 
-Finalnie, na wyróżnienie w kategorii zarządzania ruchem sieciowym zdecydowanie zasługuje Istio - ze względu na
-wsparcie dla największej liczby funkcjonalności z nim związanych, a ponadto dostępnych po domyślnej
+Finalnie, na wyróżnienie w kategorii zarządzania ruchem sieciowym zdecydowanie zasługuje Istio - zarówno ze względu na
+wsparcie dla największej liczby funkcjonalności z nim związanych, jak i dużej ilości takowych dostępnych po domyślnej
 instalacji.
 Linkerd zawiera mniejszą liczbę funkcjonalności, które jednak są dostępne w postaci rozszerzeń wymagających dodatkowej instalacji.
 Consul wyróżnia się przede wszystkim obecnością bramy łączącej różne klastry opierające się na wykorzystaniu Consul Service Mesh,

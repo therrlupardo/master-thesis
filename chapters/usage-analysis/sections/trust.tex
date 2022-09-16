@@ -3,7 +3,7 @@
 \subsection{Czym jest bezpieczeństwo?}\label{subsec:trust-definition}
 
 Bezpieczeństwo jest kluczowym aspektem jeśli chodzi o komunikację pomiędzy serwisami.
-Jej celem jest zarówno zapewnienie użytkownika, że dane jakie przekazuje do systemu nie będą dostępne
+Jego celem jest zarówno zapewnienie użytkownika, że dane jakie przekazuje do systemu nie będą dostępne
 dla osób pośrednich, jak i umożliwienie wykonywania operacji na tych danych tylko osobom do tego uprawnionym.
 Zapewnienie bezpieczeństwa systemu jest procesem złożonym, składającym się z wielu mniejszych części.
 \bigskip
@@ -36,7 +36,7 @@ Dodatkowym elementem, który należy uwzględnić przy zapewnieniu bezpieczeńst
 jego audytowalność.
 Jest to możliwość zweryfikowania, kto jest odpowiedzialny za wykonanie zdarzenia, które wystąpiło w systemie.
 Oznacza to przykładowo możliwość stwierdzenia, że błąd w serwisie A został wywołany żądaniem, które
-pochodzi z serwisu B, a zostało wywołane przez użytkownika X.
+pochodzi z serwisu B, a zostało zainicjowane przez użytkownika X.
 W większości przypadków audytowalność wynika bezpośrednio z połączenia elementów opisanych w rozdziale~\ref{sec:observability}
 oraz mechanizmów dostarczania tożsamości podmiotom biorącym udział w komunikacji.
 \bigskip
@@ -192,7 +192,7 @@ Tego typu polityki opisywane są przez kilka parametrów:
 Podsumowując, Linkerd zawiera szereg funkcjonalności pozwalających na zapewnienie bezpieczeństwa systemu.
 Żądania w systemie są poddawane szyfrowaniu, a podmioty biorące w komunikacji są poddawane uwierzytelnieniu opartemu
 na wykorzystaniu certyfikatów mTLS.
-Autoryzacja z kolei jest procesem mocno konfigurowalnym, gdzie część zmian może być wprowadzana dynamicznie, do działającego
+Autoryzacja z kolei jest procesem mocno konfigurowalnym, gdzie część zmian może być wprowadzana dynamicznie do działającego
 systemu.
 Problemem jednak jest rotacja tak zwanej kotwicy bezpieczeństwa (\textit{trust anchor}), której rotacją trzeba się zająć
 w sposób manualny.
@@ -202,11 +202,11 @@ w sposób manualny.
 
 Consul, w przeciwieństwie do opisanych wyżej implementacji, nie zawiera rozwiązań związanych z bezpieczeństwem
 w swojej domyślnej konfiguracji.
-Zapewnienie złożonych mechanizmów powiązanych z tą funkcjonalnością jest jednak możliwe - wymaga jednak poświęcenia
+Zapewnienie złożonych mechanizmów powiązanych z tą funkcjonalnością jest jednak możliwe - ale wymaga poświęcenia
 większej ilości czasu~\cite{consul-docs}.
 \bigskip
 
-Komunikacja w Consulu odbywa się na 2 sposoby - poprzez przesyłanie informacji o stanie
+Komunikacja w Consulu odbywa się na 2 sposoby - stosując przesyłanie informacji o stanie
 klastra poprzez protokół \textit{Gossip} oraz przesyłanie żądań poprzez protokół RPC.
 Dla każdego z nich zastosowane są oddzielne mechanizmy szyfrowania komunikacji.
 W pierwszym przypadku szyfrowanie wymaga od operatora jedynie ustalenia 32-bitowego klucza symetrycznego,
@@ -276,13 +276,13 @@ dostęp do wbudowanej w Consula bazy danych typu klucz wartość.
 
 W przypadku Treafik Mesh zapewnienie bezpieczeństwa systemu wydaje się być znacznie trudniejsze niż w implementacjach
 opisanych w poprzedzających sekcjach.
-Wynika to z ubogiej dokumentacji dotyczącej omawianych zagadnień - przez co proces ten może wymagać od operatorów,
-możliwe że także programistów, poświęcenia znacznie większej ilości czasu.
+Wynika to z ubogiej dokumentacji dotyczącej omawianych zagadnień - przez co proces ten może wymagać od operatorów
+(możliwe, że także programistów) poświęcenia znacznie większej ilości czasu.
 \bigskip
 
 Bezpieczeństwo komunikacji między serwisami w Traefik Mesh jest możliwe dzięki wykorzystaniu certyfikatów zapewniających
 tożsamość podmiotów oraz skorzystaniu z protokołu mTLS.
-Żadna z tych funkcjonalności nie jest jednak domyślnie zapewniana przy domyślnej instalacji tego rozwiązania.
+Żadna z tych funkcjonalności nie jest jednak zapewniana przy domyślnej instalacji tego rozwiązania.
 W przypadku certyfikatów operator musi ręcznie skonfigurować dostawcę ACME - środowiska automatycznego zarządzania certyfikatami -
 takiego jak na przykład \textit{Let's Encrypt}.
 Dostawca ACME musi być skonfigurowany w sposób statyczny - a więc nie może zostać zmieniony podczas działania systemu, bez
@@ -377,7 +377,7 @@ Przez ten fakt Linkerd musi być ocenione niżej niż Istio i Consul.
 Traefik Mesh w swojej podstawowej wersji zawiera znacznie mniejszą ilość funkcjonalności niż wymienione wyżej implementacja Service Mesh.
 Większość funkcjonalności jest domyślnie wyłączona i wymaga przynajmniej utworzenia wpisów w konfiguracji (a w niektórych przypadkach
 ręcznego utworzenia części mechanizmów).
-Trzeba też zauważyć, że znaczna część wykorzystywanych modeli wydaje się mieć znikome zastosowanie produkcyjne (jeśli
+Należy też zauważyć, że znaczna część wykorzystywanych modeli wydaje się mieć znikome zastosowanie produkcyjne (jeśli
 celem jest faktyczne wprowadzanie bezpieczeństwa systemu).
 W związku z tym Traefik jest oceniony najgorzej ze wszystkich implementacji.
 

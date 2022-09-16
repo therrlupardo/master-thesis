@@ -2,11 +2,11 @@
 \label{ch:orastar}
 Jak wcześniej wspomniano w rozdziale~\ref{ch:service-mesh}, Service Mesh dostarcza wiele funkcjonalności do działającego systemu.
 Na rynku funkcjonuje także wiele jego implementacji, różniących się budową i działaniem.
-W każdej z sekcji w ramach tego rozdziału zostanie dokładniej omówiona jedna z zasad należących do zbioru ORASTAR oraz
-dla każdej z implementacji Service Mesh omówionych w rozdziale~\ref{ch:implementacje-service-mesh} przedstawione zostaną
+Każda z sekcji tego rozdziału skupi się na omawianiu pojedynczych zasad należących do zbioru ORASTAR.
+Oprócz tego dla każdej z implementacji Service Mesh omówionych w rozdziale~\ref{ch:implementacje-service-mesh} przedstawione zostaną
 elementy odpowiedzialne za obsługę danej funkcjonalności (o ile została zaimplementowana).
-Finalnie, dla każdej z implementacji przyznana zostanie ocena w skali od 0 do 3, określająca stopień spełnienia danej zasady przez daną implementację.
-Następnie oceny zostaną podsumowane, i na ich podstawie wybrana zostanie implementacja zapewniająca największe wsparcie dla procesu
+Finalnie, dla każdej z implementacji przyznana zostanie ocena w skali od 0 do 3, określająca stopień spełnienia danej zasady przez dane rozwiązanie.
+Następnie oceny zostaną podsumowane, i na ich podstawie wybrana zostanie jedna, zapewniająca największe wsparcie dla procesu
 wdrażania usług w środowiskach chmurowych.
 
 \input{chapters/usage-analysis/sections/observability}
@@ -106,7 +106,7 @@ Jego największymi zaletami jest zapewnienie obserwowalności oraz odporności s
 Trzeba jednak zauważyć istotne braki i nieścisłości w mechanizmach odpowiedzialnych za zapewnienie bezpieczeństwa
 systemu - przez co ogólna ocena tego rozwiązania jest bardzo negatywna, pomimo uzyskania drugiego najwyższego wyniku
 punktowego spośród wszystkich omawianych implementacji.
-Trzeba jednak zauważyć, że w przypadku Traefika, podobnie jak Consula, istnieje także płatna wersja komercyjna - Traefik Enterprise
+Warto odnotować, że w przypadku Traefika, podobnie jak Consula, istnieje także płatna wersja komercyjna - Traefik Enterprise
 - która znacznie rozszerza zbiór funkcjonalności tego rozwiązania, w tym także tych związanych z bezpieczeństwem.
 W tej pracy omawiana jednak była głównie wersja podstawowa, która byłaby zalecana jedynie w przypadku braku konieczności
 zapewnienia jakiegokolwiek bezpieczeństwa systemu - a więc raczej rzadko.

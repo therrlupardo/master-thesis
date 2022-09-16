@@ -20,7 +20,7 @@ W tym momencie zostanie do niej dołączona odpowiednia konfiguracja oraz sideca
 
 W przypadku Service Mesh istotne jest znalezienie sposobu na zapewnienie tego typu odkrywania i rejestracji.
 W większości przypadków jest to kwestia powiązania Service Mesh z platformą, na której jest on uruchomiony
-(azwyczaj Kubernetesem), lub dołączeniem odpowiedniego zewnętrznego narzędzia.
+(zazwyczaj Kubernetesem), lub dołączeniem odpowiedniego zewnętrznego narzędzia.
 
 \subsection{Zapewnienie automatycznej rejestracji i odkrywania serwisów w ISTIO}\label{subsec:service-discovery-istio}
 
@@ -63,7 +63,7 @@ Traefik w celu zapewnienia automatycznej rejestracji i odkrywania serwisów, pod
 wykorzystuje API dostarczane przez platformę, na której został uruchomiony.
 Różnica jednak między opisanymi wcześniej rozwiązaniami a Traefikiem jest taka, że dla niego
 korzystanie z Kubernetesa nie jest ograniczeniem, a jedynie jedną z opcji.
-Dla niego Kubernetes jest jednym z \textit{providerów}, które są nieustannie odpytywane przez Treafik Proxy
+Jest on przykładem jednego z \textit{providerów}, które są nieustannie odpytywane przez Treafik Proxy
 - a po wykryciu zmian automatycznie aktualizowane są wszystkie ścieżki routingu.
 Trzeba tutaj zauważyć, że \textit{providerem} będzie nie tylko Kubernetes, ale
 także dowolny inny dostawca usług chmurowych czy baza typu klucz-wartość~\cite{traefik-docs}.
@@ -95,7 +95,7 @@ w związku z czym musi być oceniony lepiej niż Linkerd i Istio.
 Consul z założenia działa w oderwaniu od Kubernetesa,
 w związku z czym zapewnienie odkrywania i rejestracji serwisów nie może być zależne od dostarczanych przez niego mechanizmów,
 tak jak inne implementacje Service Mesh.
-Autorzy Consula zapewnili stworzyli własne rozwiązanie zapewniające tę funkcjonalność,
+Autorzy Consula stworzyli własne rozwiązanie zapewniające tę funkcjonalność,
 działającą nie tylko dla serwisów odpalanych w kontenerach, ale także tych na maszynach wirtualnych.
 Dzięki temu Consul zdaje się być najbardziej uniwersalny w tym aspekcie - a co za tym idzie
 otrzymuje najwyższą ocenę.
