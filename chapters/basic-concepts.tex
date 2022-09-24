@@ -151,7 +151,8 @@ Serwerem określany jest \textit{Daemon Dockera}, czyli proces zarządzający je
     \label{fig:dockerArchitecture}
 \end{figure}
 
-Klientem Dockera można określić dowolne narzędzie, które komunikuje się z \textit{deamonami} za pomocą API REST.
+Klientem Dockera można określić dowolne narzędzie, które komunikuje się z \textit{deamonami} za pomocą programistycznego
+interfejsu aplikacji (ang. \textit{Application Programming Interface}, oznaczany dalej skrótem API) REST.
 Klient odgrywa rolę zleceniodawcy - przykładowo wskazując serwerowi kontener, który powinien być uruchomiony (czy też raczej wskazując obraz,
 na podstawie którego \textit{daemon} powinien taki kontener stworzyć), a także w jaki sposób powinien on być dodatkowo skonfigurowany (sieci, wolumeny, wyeksportowane porty..)
 \bigskip
@@ -233,7 +234,8 @@ od jego pozostałych części - co znacznie upraszcza przeprowadzenie tego proce
 
 Pojęcie Service Mesh zostanie dokładniej wyjaśnione w rozdziale~\ref{ch:service-mesh}, jednak przy omawianiu API Gateway koniczne
 jest wskazaniu kilku podobieństw i różnic między tymi dwoma rozwiązaniami.
-Przede wszystkim ich cechą wspólną jest zapewnienie komunikacji między serwisami w warstwie aplikacji modelu OSI - L7 - a więc w warstwie
+Przede wszystkim ich cechą wspólną jest zapewnienie komunikacji między serwisami w warstwie aplikacji modelu
+\textit{Open System Interconnect}(oznaczanego dalej skrótem OSI) - L7 - a więc w warstwie
 odpowiedzialnej za komunikację między użytkownikiem końcowym a systemem.
 Poza tym jednak Service Mesh skupia się na zapewnieniu dalszej komunikacji między serwisami (warstwa transportowa - L4),
 gdzie API Gateway skupia się na dostarczeniu funkcjonalności dla samego API systemu - często dostarczając je jako

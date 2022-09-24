@@ -11,7 +11,7 @@ W związku z tym kluczowym aspektem staje się komunikacja między nimi - i dopi
 wykonanie zadań zlecanych przez żądania przychodzące do systemu~\cite{wady-zalety-monolity-mikroserwisy}.
 \bigskip
 
-Podczas tworzenia mikroserwisu działającego w ramach systemu opartego o MSA programista musi się jednak zatroszczyć
+Podczas tworzenia mikroserwisu działającego w ramach systemu opartego o architekturę mikroserwisową programista musi się jednak zatroszczyć
 o wiele elementów, które nie należą bezpośrednio do odpowiedzialności tworzonego przez niego mikroserwisu.
 Połączenie między serwisami powinno być zabezpieczone, a one same powinny przechowywać swój stan na
 potrzeby późniejszej analizy błędów czy wydajności systemu~\cite{wady-zalety-monolity-mikroserwisy}.
@@ -173,10 +173,13 @@ Dzięki temu cała komunikacja pozostaje między nimi, a decyzję o przesłaniu 
 Trzeba jednak zauważyć, że ponownie pojawia się tutaj problem z udostępnianiem konfiguracji między pośrednikami.
 Z jednej strony chcemy przekazać całą konfigurację jak najszybciej, wykorzystując jak najmniej zasobów.
 Z drugiej strony konfiguracja powinna być przekazywana bezpośrednio do serwisów, których ona dotyczy.
-W przypadku Istio takim podziałem zajmuje się Pivot - co także będzie opisane dalej w~\ref{sec:istio}.
+W przypadku Istio takim podziałem zajmuje się Pivot - co także będzie opisane dalej w rozdziale~\ref{sec:istio}.
 \bigskip
 
-Dodatkowo obecność sidecar'ów zwiększa łączną objętość klastra - proporcjonalnie do liczby wykorzystywanych mikroserwisów.
+Dodatkowo obecność sidecar'ów zwiększa łączną objętość klastra (rozumianą jako ilość przestrzeni dyskowej czy pamięci operacyjnej,
+wymaganej do uruchomienia klastra.
+Zwiększyć się może także ilość fizycznych maszyn koniecznych do wykonania tej operacji)
+- proporcjonalnie do liczby wykorzystywanych mikroserwisów.
 Niezależnie, czy do obsługi dwóch różnych mikroserwisów będą potrzebne sidecar'y o tej samej lub innej konfiguracji,
 zawsze konieczna będzie obecność osobnego sidecar'u dla każdego z nich~\cite{whats-sm-and-why-need-one}.
 

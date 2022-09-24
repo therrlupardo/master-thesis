@@ -33,7 +33,7 @@ rozprowadzanie żądań (\textit{Load balancing} i \textit{Routing}), zapewnieni
 uwierzytelnienia i autoryzacji) oraz obserwowalności serwisu.
 \bigskip
 
-Główną składową Data Plane jest Service Proxy (domyślnie jest to Envoy~\ref{subsec:envoy}, ale Istio pozwala także na wykorzystanie innych
+Główną składową Data Plane jest Service Proxy (domyślnie jest to Envoy (opisany dokładniej w rozdziale~\ref{subsec:envoy}), ale Istio pozwala także na wykorzystanie innych
 rodzajów proxy, takich jak na przykład NGINX czy Consul).
 Data plane jest odpowiedzialne zarówno za ruch wewnątrz systemu (a więc bezpośrednią komunikację między serwisami wchodzącymi
 w skład systemu), jak i za komunikację tychże serwisów ze światem zewnętrznym.
@@ -129,7 +129,7 @@ Nie ma wtedy potrzeby ustalania wspólnych zasad dla wszystkich serwisów - moż
 
 Virtual Services zapewnia możliwość skorzystania z poniższych funkcjonalności:
 \begin{itemize}
-    \item Reguły routingu (ang. \textit{routing rules})- Istio pozwala na przekierowywanie żądań w zależności od nagłówków HTTP czy też innych parametrów sieciowych.
+    \item Reguły routingu (ang. \textit{routing rules})- Istio pozwala na przekierowywanie żądań w zależności od nagłówków HTTP (\textit{Hypertext Transfer Protocol}) czy też innych parametrów sieciowych.
     Pilot umożliwia Service Proxy dynamiczny wybór docelowego serwisu, przez co klient żądania może pozostać nieświadomy istnienia różnych jego wersji.
     \item Wstrzykiwanie błędów (ang. \textit{fault injection}) - proces polegający na symulacji występowania błędów sieciowych w systemie.
     Istio umożliwia skorzystanie z dwóch typów błędów: opóźnień (symulacja błędów wynikających przykładowo ze zwiększonego ruchu sieciowego)
@@ -203,14 +203,16 @@ Konfigurację Mixera określa się za pomocą poniższego zbioru elementów~\cit
 \subsubsection{Citadel}
 Citadel to komponent odpowiedzialny bezpośrednio za zapewnienie bezpieczeństwa komunikacji między serwisami oraz między końcowymi użytkownikami a systemem.
 Wprowadza on mechanizmy nadawania tożsamości serwisom i użytkownikom, a później jej uwierzytelnianie - a także szeroko pojętą autoryzację serwisów do komunikacji z innymi serwisami~\cite{istio-up-and-running}.
-Citadel jest też implementacją Infrastruktury Klucza Publicznego (PKI) oraz odpowiada za generowanie, rotację i odwoływanie kluczy wykorzystywanych podczas komunikacji~\cite{mastering-service-mesh}.
+Citadel jest też implementacją Infrastruktury Klucza Publicznego (ang. \textit{Public Key Infrastructure}, oznaczane dalej skrótem PKI)
+oraz odpowiada za generowanie, rotację i odwoływanie kluczy wykorzystywanych podczas komunikacji~\cite{mastering-service-mesh}.
 
 
 \subsection{Envoy}\label{subsec:envoy}
 Jak wcześniej wspomniano, jako Sidecar Proxy dla Istio wykorzystywana jest rozszerzona wersja Envoy~\cite{envoy}, dostarczanego przez firmę Lyft.
 Jest to dobrze przetestowany, wydajny komponent, powodujący niewielkie opóźnienia podczas komunikacji między serwisami.
 Jego zadaniem jest zarządzanie ruchem sieciowym oraz zbieranie danych telemetrycznych ze wszystkich żądań wchodzących i wychodzących z serwisów.
-Operuje na 3 i 4 warstwie systemu OSI wykorzystując różne protokoły, takie jak HTTP/1.1, HTTP/2, gRCP czy TCP~\cite{mastering-service-mesh}.
+Operuje na 3 i 4 warstwie systemu OSI wykorzystując różne protokoły, takie jak HTTP/1.1, HTTP/2, gRCP (\textit{Google Remote Procedure Call})
+czy TCP (\textit{Transmission Control Protocol})~\cite{mastering-service-mesh}.
 \bigskip
 
 Z założenia Envoy funkcjonuje jako Sidecar Proxy - a więc jest dodatkowym kontenerem dołączanym do tego samego poda, co kontener zawierający faktyczny serwis.

@@ -77,7 +77,7 @@ Uwierzytelnienie w Istio jest podzielone na dwie kategorie~\cite{istio-docs}:
 \begin{itemize}
     \item Uwierzytelnienie użytkownika - pozwalające na zweryfikowanie uprawnień użytkownika wywołującego
     dane żądanie.
-    Domyślnie wykorzystywane jest do tego JWT - JSON Web Token - jednak wybór dostawcy
+    Domyślnie wykorzystywane jest do tego JWT - JSON (\textit{JavaScript Object Notation}) Web Token - jednak wybór dostawcy
     tokenów jest już zależny od deweloperów.
     Może być to zarówno dostawca własnej produkcji, jak i dowolny inny zapewniający OpenID Connect (na przykład Auth0 czy Keycloak).
     \item Uwierzytelnienie instancji serwisu - pozwalające na zapewnienie bezpieczeństwa komunikacji
@@ -86,7 +86,7 @@ Uwierzytelnienie w Istio jest podzielone na dwie kategorie~\cite{istio-docs}:
     szyfrowanie jej oraz zarządzanie kluczami i certyfikatami (ich generowaniem, dystrybucją i rotacją).
     Istio wyróżnia 3 poziomy bezpieczeństwa tego rodzaju uwierzytelnienia:
     \begin{itemize}
-        \item STRICT - zezwalające na komunikację jedynie z wykorzystaniem mTLS
+        \item STRICT - zezwalające na komunikację jedynie z wykorzystaniem Mutual Transport Layer Security (oznaczanego dalej skrótem mTLS)
         \item PERMISSIVE - pozwalające zarówno na komunikację jawną, jak i z wykorzystaniem
         mTLS.
         Autorzy Istio zalecają korzystać z tego trybu jedynie w przypadku migracji, kiedy nie wszystkie
@@ -283,7 +283,9 @@ Wynika to z ubogiej dokumentacji dotyczącej omawianych zagadnień - przez co pr
 Bezpieczeństwo komunikacji między serwisami w Traefik Mesh jest możliwe dzięki wykorzystaniu certyfikatów zapewniających
 tożsamość podmiotów oraz skorzystaniu z protokołu mTLS.
 Żadna z tych funkcjonalności nie jest jednak zapewniana przy domyślnej instalacji tego rozwiązania.
-W przypadku certyfikatów operator musi ręcznie skonfigurować dostawcę ACME - środowiska automatycznego zarządzania certyfikatami -
+W przypadku certyfikatów operator musi ręcznie skonfigurować dostawcę środowiska automatycznego zarządzania certyfikatami
+(dalej oznaczanego skrótem ACME - ang. \textit{Automatic Certificate Management Environment})
+-
 takiego jak na przykład \textit{Let's Encrypt}.
 Dostawca ACME musi być skonfigurowany w sposób statyczny - a więc nie może zostać zmieniony podczas działania systemu, bez
 jego ponownego uruchomienia.

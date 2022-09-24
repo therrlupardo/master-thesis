@@ -17,7 +17,7 @@ zasada Odporności, opisana dokładniej w sekcji~\ref{sec:resiliency}.
 
 Stan serwisu nie ogranicza się jednak do opcji \textit{poprawnie} i \textit{niepoprawnie} działający.
 Obserwowalność serwisu pozwala na weryfikację nie tyle czy on działa, ale także \textit{jak dobrze} działa.
-W tym celu zazwyczaj wykorzystywane są metryki określane mianem \textit{Złotych sygnałów}~\cite{istio-docs}:
+W tym celu zazwyczaj wykorzystywane są metryki określane mianem \textit{Złotych sygnałów} (ang. \textit{Golden Signals})~\cite{istio-docs}:
 \begin{itemize}
     \item Przepustowość - ilość żądań, które system jest w stanie przetworzyć w określonym czasie.
     Przykładowo obserwacja tej metryki może pozwolić na stwierdzenie, czy ilość instancji jest wystarczająca do obsłużenia
@@ -152,7 +152,7 @@ Domyślnie ta operacja jest wykonywana co 5 minut~\cite{traefik-docs}.
 
 Metryki zbierane przez Traefik można podzielić na 4 grupy:
 \begin{itemize}
-    \item Metryki globalne - związane ze zmianami konfiguracji Service Mesh oraz wygasaniem certyfikatów TLS
+    \item Metryki globalne - związane ze zmianami konfiguracji Service Mesh oraz wygasaniem certyfikatów \textit{Transport Layer Security} (oznaczanego dalej skrótem TLS)
     \item Metryki typu EntryPoint - określające liczbę żądań przychodzących do systemu, czas ich trwania oraz liczbę aktywnych połączeń z systemem
     \item Metryki routera - podobnie jak wyżej, jednak zamiast z punktu wejściowego metryki są zbierane z instancji routera
     \item Metryki serwisu - jak w dwóch powyższych, tylko dotyczące żądań przetworzonych przez konkretną instancję serwisu.

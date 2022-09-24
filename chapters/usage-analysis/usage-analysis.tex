@@ -5,9 +5,17 @@ Na rynku funkcjonuje także wiele jego implementacji, różniących się budową
 Każda z sekcji tego rozdziału skupi się na omawianiu pojedynczych zasad należących do zbioru ORASTAR.
 Oprócz tego dla każdej z implementacji Service Mesh omówionych w rozdziale~\ref{ch:implementacje-service-mesh} przedstawione zostaną
 elementy odpowiedzialne za obsługę danej funkcjonalności (o ile została zaimplementowana).
-Finalnie, dla każdej z implementacji przyznana zostanie ocena w skali od 0 do 3, określająca stopień spełnienia danej zasady przez dane rozwiązanie.
-Następnie oceny zostaną podsumowane, i na ich podstawie wybrana zostanie jedna, zapewniająca największe wsparcie dla procesu
-wdrażania usług w środowiskach chmurowych.
+\bigskip
+
+Finalnie, implementacje zostaną posortowane względem subiektywnej oceny jakości spełnienia przez nie danej zasady należącej do zbioru ORASTAR.
+W zależności od miejsca w uzyskanym rankingu, każdej z nich przyznane zostanie 0, 1, 2 lub 3 punkty - gdzie wyższe miejsce
+oznaczać będzie więcej punktów.
+Na koniec wszystkie przyznane punkty zostaną zsumowane i na podstawie uzyskanego wyniku wybrana zostanie jedna z implementacji,
+zapewniająca największe wsparcie dla procesu wdrażania usług w środowisku chmurowym.
+Wszystkie analizowane elementy będą miały równe wagi.
+Wynika to z faktu określonego przez twórców zbioru zasad ORASTAR - perfekcyjny Service Mesh powinien spełniać je wszystkie
+w takim samym stopniu~\cite{mastering-service-mesh}.
+\bigskip
 
 \input{chapters/usage-analysis/sections/observability}
 \input{chapters/usage-analysis/sections/routing}
@@ -25,8 +33,8 @@ Dla każdej z zasad implementacje zostały uszeregowane względem jakości wype�
 W zależności od miejsca w szeregu, rozwiązania typu Service Mesh zostały ocenione w skali liczbowej - od 0 do 3.
 \bigskip
 
-W większości przypadków implementacje były oceniane w skali 4-stopniowej (od 0 do 3), jednak w przypadku
-gdy 2 lub więcej z nich spełniało zasadę wykorzystując dokładnie takie same lub bardzo podobne mechanizmy,
+W większości przypadków implementacje były oceniane w skali 4-stopniowej (od 0 do 3, opisanej dokładniej na początku tego rozdziału),
+jednak w przypadku gdy 2 lub więcej z nich spełniało zasadę wykorzystując dokładnie takie same lub bardzo podobne mechanizmy,
 były one oceniane na tą samą ocenę - zmniejszając jednocześnie maksymalną ilość punktów, która była wystawiana
 dla danej funkcjonalności.
 Przypadki takie w poniższej tabeli zostały oznaczone symbolem gwiazdki (\ast).
