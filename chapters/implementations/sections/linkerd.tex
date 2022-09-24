@@ -23,6 +23,7 @@ Wynika to zarówno z dużo prostszej architektury oraz faktu, iż Linkerd wykorz
 Z drugiej jednak strony Linkerd zapewnia znacznie mniej funkcjonalności niż Istio, co jest szczególnie widoczne
 w przypadku zarządzania ruchem sieciowym oraz szeroko rozumianemu zapewnieniu bezpieczeństwa.
 Finalnie jednak Linkerd zapewnia znacznie większą wydajność niż wspomniane wcześniej konkurencyjne rozwiązanie~\cite{mastering-service-mesh}.
+Wspomniane wyżej funkcjonalności oraz ich implementacja w Linkerd są dokładniej opisane w rozdziale~\ref{ch:orastar}.
 \bigskip
 
 \subsection{Architektura Linkerd}\label{subsec:linkerd-architektura}
@@ -67,12 +68,14 @@ Sam Controller składa się z kilku mniejszych kontenerów~\cite{linkerd-docs,ma
 \begin{itemize}
     \item \textit{Destination} - wykorzystywany przez Service Proxy do zlokalizowania dokąd powinno być przesłane żądanie.
         \textit{Destination} jest także używane do zbierania wstępnych informacji o serwisach, a później ich obserwacji czy konfiguracji.
+    Przykłady wykorzystania \textit{destination} są opisane w rozdziale~\ref{sec:routing}
     \item \textit{Identity} - odgrywa rolę menadżera certyfikatów dla Service Proxy.
     Dzięki tym certyfikatom możliwe jest szyfrowanie połączenia między serwisami oraz ustalenie ich tożsamości.
+    Dokładniej te procesy będą opisane w rozdziale~\ref{sec:trust}.
     \item \textit{Proxy Injector} - narzędzie dołączające kontenery \textit{proxy-init} i \textit{linkerd-proxy}
     w momencie, gdy wykryje nowo utworzone pody (jeśli zawierają odpowiednią konfigurację, wskazującą na chęć połączenia z Linkerd).
     \item \textit{Service Profile Validator} - komponent zapewniający walidację informacji o serwisie, zanim zostanie ona zapisana po stronie Linkerd.
-    \item \textit{Tap} - kontener odpowiedzialny za odbieranie żądań i odpowiedzi na nie w czasie rzeczywistym od Service Proxy
+    \item \textit{Tap} - kontener odpowiedzialny za odbieranie żądań i wysyłanie odpowiedzi na nie w czasie rzeczywistym od Service Proxy
 \end{itemize}
 \bigskip
 
@@ -87,13 +90,13 @@ oraz monitorowanie Service Proxy będących bezpośrednią częścią systemu, a
 \textbf{Grafana}~\cite{grafana} to zewnętrzne narzędzie zintegrowane z Prometheus, pozwalające na wizualizację zebranych przez niego danych.
 \bigskip
 
-Komunikacja użytkownika z Control Plane nie musi przebiegać przez opisane wyżej graficzne narzędzie \textit{Web} - podobnie jak w przypadku Kubernetesa
+Komunikacja użytkownika z Control Plane nie musi przebiegać przez opisane wyżej graficzne narzędzie \textit{Web} - podobnie jak w przypadku Kubernetesa,
 cała funkcjonalność jest dostępna także z poziomu CLI.
 Skorzystanie z CLI jest wymogiem jedynie podczas instalacji środowiska~\cite{linkerd-docs}.
 
 \subsection{Data Plane}\label{subsec:linkerd-data-plane}
 Data Plane w Linkerd składa się z Service Proxy połączonych siecią meshową, analogicznie jak jak w przypadku Istio.
-Jedyną różnicą jest tutaj zastosowane proxy - zamiast Envoy w tym przypadku wykorzystywane jest proxy dostarczane przez firmę Buoyant - Linkerd proxy~\cite{linkerd-docs}.
+Jedyną różnicą jest tutaj zastosowane proxy - zamiast Envoy w tym przypadku wykorzystywane jest Linkerd proxy, dostarczane przez firmę Buoyant~\cite{linkerd-docs}.
 
 \subsection{Linkerd Proxy}\label{subsec:linkerd-proxy}
 Jak wcześniej wspomniano, Linkerd Proxy, tak samo jak Linkerd, jest dostarczane przez firmę Buoyant.

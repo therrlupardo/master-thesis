@@ -32,16 +32,19 @@ serwisów należących do Service Mesh.
 Jest odpowiedzialny za sprawdzanie stanu serwisów (ang. \textit{Health checking}), odpowiednie rozkładanie i
 rozprowadzanie żądań (\textit{Load balancing} i \textit{Routing}), zapewnienie bezpieczeństwa (w postaci między innymi
 uwierzytelnienia i autoryzacji) oraz obserwowalności serwisu.
+Funkcjonalności te zostaną dokładniej opisane w rozdziale~\ref{ch:orastar}.
 \bigskip
 
-Główną składową Data Plane jest Service Proxy (domyślnie jest to Envoy (opisany dokładniej w rozdziale~\ref{subsec:envoy}), ale Istio pozwala także na wykorzystanie innych
-rodzajów proxy, takich jak na przykład NGINX czy Consul).
+Główną składową Data Plane jest Service Proxy (domyślnie jest to Envoy (opisany dokładniej w rozdziale~\ref{subsec:envoy}),
+ale Istio pozwala także na wykorzystanie innych rodzajów proxy, takich jak na przykład NGINX czy Consul).
 Data plane jest odpowiedzialne zarówno za ruch wewnątrz systemu (a więc bezpośrednią komunikację między serwisami wchodzącymi
 w skład systemu), jak i za komunikację tychże serwisów ze światem zewnętrznym.
-W obu przypadkach obecność proxy jest niezauważalna - klient wysyłający żądanie nie ma świadomości, że pomiędzy
-nim a serwisem, z którym się próbuje skomunikować istnieje proxy.
-Service Proxy jest dołączane do każdego z serwisów jako tzw\. \textit{sidecar} - którego idea została opisana w poprzednim rozdziale.
-W przypadku Istio pozwala to na abstrakcję części informacji związanych z ruchem sieciowym poza serwisy - dzięki czemu Mixer
+Dla każdego z wymienionych wyżej rodzajów ruchu sieciowego możliwe jest wykorzystanie jednego z wielu protokołów komunikacyjnych,
+takich jak na przykład HTTP/1.1, HTTP/2, gRPC czy TCP.
+W obu przypadkach obecność proxy jest niezauważalna.
+Klient wysyłający żądanie nie ma świadomości, że pomiędzy nim a serwisem, z którym się próbuje skomunikować istnieje proxy.
+Service Proxy jest dołączane do każdego z serwisów jako tzw.  \textit{sidecar}, którego idea została opisana w poprzednim rozdziale.
+W przypadku Istio pozwala to na abstrakcję części informacji związanych z ruchem sieciowym poza serwisy, dzięki czemu Mixer
 (część Control Plane, opisana poniżej) będzie mógł wyegzekwować decyzje wynikające z ustalonych polityk i konfiguracji oraz przesłać odpowiednie
 metryki związane z zachowaniem całego systemu.
 \bigskip
@@ -53,8 +56,9 @@ Jego zadaniem jest zapewnianie polityk oraz konfiguracji, na podstawie których 
 są połączone w mesh.
 Sam w sobie Control Plane nie ma bezpośredniej styczności z żądaniami czy pakietami przechodzącymi przez system.
 Zapewnia jednak mechanizmy, pozwalające na efektywną obsługę Data Plane
-(z perspektywy operatora - zazwyczaj jest to interfejs konsolowy lub graficzny),
-a także umożliwienie wykorzystania mechanizmów bezpieczeństwa, takich jak przypisywanie tożsamości do serwisów czy tworzenie i rotację certyfikatów sieciowych.
+(z perspektywy operatora, zazwyczaj jest to interfejs konsolowy lub graficzny),
+a także umożliwienie wykorzystania mechanizmów bezpieczeństwa, takich jak przypisywanie tożsamości do serwisów czy tworzenie i rotację certyfikatów sieciowych,
+co jest dokładniej opisane w rozdziale~\ref{sec:trust}~\cite{mastering-service-mesh}.
 \bigskip
 
 W Istio Control Plane składa się z 4 podstawowych elementów:
@@ -84,6 +88,17 @@ Galley jest zbudowane z kilku mniejszych elementów:
     (głównie na potrzeby Pilota i Mixera)
     \item implementacji serwera \textit{Mesh Configuration Protocol} (MCP), służącego do rozprowadzania konfiguracji między Sidecar Proxy
 \end{itemize}
+\bigskip
+
+\textbf{Mesh Configuration Protocol} jest protokołem wykorzystywanym do rozpowszechniania konfiguracji pomiędzy elementami Istio.
+Opiera się on na modelu producent/konsument - gdzie domyślnie rolę tego pierwszego przyjmuje Galley, a drugiego inne komponenty Control Plane,
+takie jak na przykład Pilot oraz Mixer (opisane dokładniej w kolejnych sekcjach).
+MCP opiera się o wykorzystanie pary dwukierunkowych strumieni gRPC - \textit{ResourceSource} i \textit{ResourceSink}.
+Pierwszy z nich jest wykorzystywany, gdy źródłem danych jest serwer, a klient celem ich przekazywania - a więc w typowym scenariuszu
+występującym w Istio.
+Drugi z nich pozwala na implementację sytuacji odwrotnej, w której serwer jest celem przesyłu danych, a klient ich źródłem.
+Pozwala to na przesyłanie komunikacji między Pilotem i Galley znajdującymi się w różnych klastrach~\cite{mesh-configuration-protocol}.
+
 
 \subsubsection{Pilot}
 Pilot jest najważniejszym elementem Control Plane.
@@ -122,6 +137,7 @@ co Envoy dla pojedynczego serwisu.
 \bigskip
 
 \textbf{Virtual Service} jest prymitywem odpowiedzialnym za zdefiniowanie ścieżek, po których przechodzą żądania z \textit{Ingress Gateway} do konkretnych serwisów.
+Jest on tworzony jako definicja zasobu Kubernetesa (CRD).
 Odgrywa bardzo ważną rolę w procesie zarządzania ruchem sieciowym także dlatego, że to właśnie w ramach \textit{Virtual Service} implementowane są reguły
 konfiguracyjne, przekazywane przez użytkownika do Service Mesh.
 Serwisy wirtualne można ułożyć w hierarchię, tak że ruch będzie przechodził od jednego serwisu do drugiego w ustalonej kolejności.
@@ -134,29 +150,35 @@ Virtual Services zapewnia możliwość skorzystania z poniższych funkcjonalnoś
 \begin{itemize}
     \item Reguły routingu (ang. \textit{routing rules})- Istio pozwala na przekierowywanie żądań w zależności od nagłówków HTTP (\textit{Hypertext Transfer Protocol}) czy też innych parametrów sieciowych.
     Pilot umożliwia Service Proxy dynamiczny wybór docelowego serwisu, przez co klient żądania może pozostać nieświadomy istnienia różnych jego wersji.
+    Korzystanie z tej funkcjonalności jest dokładniej opisane w rozdziale~\ref{sec:routing}.
     \item Wstrzykiwanie błędów (ang. \textit{fault injection}) - proces polegający na symulacji występowania błędów sieciowych w systemie.
     Istio umożliwia skorzystanie z dwóch typów błędów: opóźnień (symulacja błędów wynikających przykładowo ze zwiększonego ruchu sieciowego)
     oraz przerwań (symulacja błędów wynikających z awarii konkretnych serwisów).
     Dzięki tej funkcjonalności możliwa jest obserwacja odporności systemu i potencjalne jej wzmocnienie.
+    Korzystanie z tej funkcjonalności jest dokładniej opisane w rozdziale~\ref{sec:routing}.
 \end{itemize}
 \bigskip
 
 \textbf{Service entry} jest prymitywem, który pozwala na dodanie zewnętrznych serwisów (leżących poza klastrem) do Service Mesh, dzięki czemu będą mogły
 być na niego nakładane takie same reguły jak na inne serwisy w ramach systemu.
 Umożliwia to tworzenie systemów opartych na wielu klastrach Kubernetes, a także dodawanie serwisów uruchomionych na maszynach wirtualnych.
+Podobnie jak Virtual Service, Service Entry jest tworzone jako CRD.
 \bigskip
 
 \textbf{Destination rule} to prymityw odpowiedzialny za nałożenie odpowiednich polityk na żądanie, po tym jak została już dla niego dobrana odpowiednia ścieżka przetwarzania.
 Zazwyczaj wykorzystuje się go w celu zapewnienia load balancingu, ustalenia maksymalnej ilości równoległych połączeń lub pomijania instancji powodujących błędy.
+Podobnie jak opisane wyżej prymitywy, Destination rule jest definiowany jako CRD.
 Wykorzystanie \textit{Destination rule} pozwala na określenie między innymi:
 \begin{itemize}
     \item \textit{Load balancing} - rozkładania żądań pomiędzy repliki tego samego serwisu.
     W Istio utrzymywane jest stałe połączenie ze wszystkimi replikami serwisu, a wybór tego, do którego ma być faktycznie
-    przekazane żądanie jest dokonywany na podstawie określonego w konfiguracji parametru (round-robin, losowy, oparty na wagach lub do tego, który ma najmniej oczekujących żądań)
+    przekazane żądanie jest dokonywany na podstawie określonego w konfiguracji parametru (round-robin, losowy, oparty na wagach lub do tego, który ma najmniej oczekujących żądań).
+    Funkcjonalność ta jest opisana dokładniej w rozdziale~\ref{sec:routing}.
     \item \textit{circuit breaking} - proces mający na celu ograniczenie ilości błędów, poprzez wyłączanie źle działających serwisów z procesu ustalania ścieżek dla żądań.
     Pozwala to na znaczne zwiększenie odporności całego systemu.
     Przykładem wykorzystania może być ustalenie maksymalnej liczby jednoczesnych połączeń do danej instancji serwisu - jeśli zostanie przekroczona, serwis nie będzie
     mógł zostać wybrany do przetworzenia kolejnych żądań.
+    Funkcjonalność ta jest opisana dokładniej w rozdziałach~\ref{sec:routing} i~\ref{sec:resiliency}.
     \item \textit{Blue/Green deployment} - równoczesne uruchomienie dwóch wersji serwisu.
     Wykorzystanie \textit{destination rule} pozwala na określenie, do której wersji powinny trafiać żądania,
     co jest bardzo przydatne w sytuacji, gdy w nowszej wersji pojawiają się błędy -

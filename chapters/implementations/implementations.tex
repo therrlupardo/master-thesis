@@ -3,13 +3,24 @@ Jak wspomniano w poprzednim rozdziale, Service Mesh doczekał się dużej ilośc
 wewnętrzną budową, ale także zapewnianymi funkcjonalnościami (w tym dostępną dla nich konfiguracją).
 \bigskip
 
-W rozdziale omówione zostaną 4 implementacje Service Mesh:
+W kolejnych sekcjach omówione zostaną 4 implementacje Service Mesh:
 \begin{enumerate}
-    \item Istio
-    \item Linkerd
-    \item Consul
-    \item Traefik
+    \item Istio (~\ref{sec:istio})
+    \item Linkerd (~\ref{sec:linkerd})
+    \item Consul (~\ref{sec:consul})
+    \item Traefik (~\ref{sec:traefik})
 \end{enumerate}
+\bigskip
+
+Ten rozdział skupi się na wewnętrznej budowie wymienionych wyżej implementacji Service Mesh.
+Przedstawione zostaną komponenty wchodzące w skład każdej z nich, wraz z opisem pełnionej przez nie funkcji oraz możliwościami
+ich konfiguracji.
+Omówiona zostanie także komunikacja pomiędzy wspomnianymi elementami architektury danego rozwiązania.
+\bigskip
+
+Funkcjonalności zapewniane przez różne implementacje Service Mesh, z podziałem na wspomniany wcześniej zbiór zasad ORASTAR,
+zostaną dokładniej omówione w rozdziale~\ref{ch:orastar}.
+
 
 \input{chapters/implementations/sections/istio}
 \input{chapters/implementations/sections/linkerd}

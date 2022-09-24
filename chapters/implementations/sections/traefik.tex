@@ -39,14 +39,19 @@ wchodzący do klastra (na rysunku~\ref{fig:traefikArchitecture} podpisane jako T
 
 Traefik Proxy pozwala na zapewnienie poniższych funkcjonalności:
 \begin{itemize}
-    \item \textit{Service Discovery} - pozwalające na dynamiczne dołączanie serwisów, bez konieczności ręcznej ich konfiguracji przez operatora
-    \item \textit{Load Balancing} - rozprowadzanie żądań pomiędzy różne instancje tej samej wersji serwisu
+    \item \textit{Service Discovery} - pozwalające na dynamiczne dołączanie serwisów, bez konieczności ręcznej ich konfiguracji przez operatora.
+    Funkcjonalność ta jest dokładniej opisana w rozdziale~\ref{sec:service-discovery}.
+    \item \textit{Load Balancing} - rozprowadzanie żądań pomiędzy różne instancje tej samej wersji serwisu.
+    Funkcjonalność ta jest dokładniej opisana w rozdziale~\ref{sec:routing}
     \item \textit{API Gateway} - przechwytywanie ruchu sieciowego, zapewnianie takich mechanizmów jak uwierzytelnienie czy ograniczenie ilości żądań
-    przychodzących do systemu
-    \item \textit{Zarządzanie certyfikatami} - wbudowane wsparcie dla \textit{Let's Encrypt}~\cite{lets-encrypt}, wsparcie dla mechanizmów bezpieczeństwa mikroserwisów
+    przychodzących do systemu.
+    Idea API Gateway została opisana w rozdziale~\ref{sec:api-gateway}.
+    \item \textit{Zarządzanie certyfikatami} - wbudowane wsparcie dla \textit{Let's Encrypt}~\cite{lets-encrypt}, wsparcie dla mechanizmów bezpieczeństwa mikroserwisów.
+    Jest to jeden z elementów powiązanych z bezpieczeństwem, dokładniej opisany w~\ref{sec:trust}.
     \item \textit{Kubernetes Ingress} - możliwość uruchomienia Traefik Proxy jako punkt wejściowy do Kubernetesa (zastosowane w Traefik Mesh)
     \item \textit{Obserwowalność} - wbudowany dashboard, możliwość połączenia z narzędziami monitorującymi (takimi jak Jaeger~\cite{jaeger} czy Zipkin~\cite{zipkin})
-    czy umożliwiającymi wizualizację zebranych danych (takimi jak Grafana\cite{grafana})
+    czy umożliwiającymi wizualizację zebranych danych (takimi jak Grafana\cite{grafana}).
+    Zapewnienie tej funkcjonalności w Traefiku zostało dokładniej opisane w rozdziale~\ref{sec:observability}.
 \end{itemize}
 \bigskip
 
@@ -59,7 +64,7 @@ Funkcjonalności zapewniane przez Traefik Pilot:
 \begin{itemize}
     \item Ujednolicony monitoring Treafik Proxy i serwisów
     \item Możliwość przeprowadzania audytów bezpieczeństwa, notyfikacje o problemach związanych z bezpieczeństwem
-    \item Możliwość tworzenia własnych pluginów rozszerzających funkcjonalność Pilota
+    \item Możliwość tworzenia własnych pluginów rozszerzających funkcjonalność Pilota.
 \end{itemize}
 
 \subsection{Treafik Enterprise}\label{subsec:treafik-enterprise}
@@ -87,3 +92,5 @@ Funkcjonalności zapewniane przez Traefik Enterprise:
 \end{figure}
 
 \bigskip
+
+W rozdziale~\ref{ch:orastar} omówione zostały głównie funkcjonalności pochodzące z darmowej wersji Traefik Mesh.

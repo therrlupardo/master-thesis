@@ -19,8 +19,10 @@ Consul składa się z dwóch głównych części:
 Głównymi funkcjonalnościami oferowanymi przez Consul są:
 \begin{itemize}
     \item Wsparcie dla korzystania z wielu centrów danych - Consul pozwala na dynamiczne dołączanie i odłączanie elementów do klastra, bazując na \textit{Gossip protocol}
+    (opisanym dokładniej w~\ref{subsec:zarzadzanie-protokoami})
     \item Service Discovery dla serwisów umieszczanych w ramach klastra Kubernetes wykorzystuje mechanizmy platformy.
-    W przypadku maszyn wirtualnych czy środowisk opartych na fizycznych maszynach Consul pozwala na automatyczną rejestrację poprzez wypełnienie odpowiedniego kontraktu.
+    W przypadku maszyn wirtualnych czy środowisk opartych na fizycznych maszynach Consul pozwala na automatyczną rejestrację
+    poprzez wypełnienie odpowiedniego kontraktu.
     \item Consul zapewnia wewnętrzną bazę danych typu klucz-wartość, w której przechowywana jest między innymi konfiguracja systemu.
     \item Consul zapewnia także segmentację sieci, dzięki czemu komunikacja między serwisami jest bezpieczniejsza.
 \end{itemize}
@@ -35,9 +37,9 @@ serwisów uruchamianych jako pody w Kubernetesie, z takimi uruchamianymi na masz
 Architektura Consula (zaprezentowana na rysunku~\ref{fig:consulOverallArchitecture}) opiera się na luźnym powiązaniu między centrami danych - w taki sposób, że
 awaria jednego z nich nie będzie miała bezpośredniego wpływu na działanie systemu jako całości.
 Komunikacja opiera się na dwupoziomowym \textit{gossip protocol}.
-Pierwszy poziom znajduje się wewnątrz każdego z centrów danych - tak że węzły i serwisy na nich rezydujące
+Pierwszy poziom, określany mianem LAN, znajduje się wewnątrz każdego z centrów danych - tak że węzły i serwisy na nich rezydujące
 komunikują się bezpośrednio między sobą.
-Drugi natomiast opisuje komunikację między różnymi centrami danych.
+Drugi natomiast jest określany jako WAN i opisuje komunikację między różnymi centrami danych.
 Protokół jest opisany dokładniej w sekcji~\ref{subsec:zarzadzanie-protokoami}.
 \bigskip
 
@@ -79,7 +81,8 @@ Jeśli po określonym w konfiguracji czasie klient dalej nie zwróci odpowiedzi,
 przekazywany do centrum danych za pomocą \textit{gossip protocol}~\cite{consul-docs}.
 \bigskip
 
-\textbf{Serwer} odgrywa rolę zarządzającą centrum danych, poprzez odpowiednie uzupełnianie i odczyt danych z rozproszonej bazy danych typu klucz-wartość.
+\textbf{Serwer} odgrywa rolę zarządzającą centrum danych, poprzez odpowiednie uzupełnianie i odczyt danych z rozproszonej
+bazy danych typu klucz-wartość.
 Jak wcześniej wspomniano, typowo w ramach jednego centrum danych tę rolę odgrywa 3 lub 5 instancji (zawsze liczba nieparzysta).
 Jedna z instancji Serwera odgrywa rolę lidera, która wyróżnia się możliwością zapisu do bazy danych.
 Pozostałe mogą tylko je odczytać lub zlecić liderowi zapis~\cite{consul-docs}.
@@ -128,8 +131,8 @@ W ten sposób spójność danych jest zachowana tak długo, jak dostępne są ws
 \textbf{Gossip protocol} jest protokołem wykorzystywanym przez Consul do utrzymywania stanu i zarządzania komunikacją między klientami i serwerami.
 Ideą działania tego protokołu, nazywanego też protokołem epidemicznym, jest rozpowszechnianie informacji
 (w tym przypadku różnego rodzaju zdarzeń systemowych) na zasadzie plotek.
-Klient, po nawiązaniu komunikacji z innym agentem, wymienia się z nim wszystkimi poznanymi wcześniej plotkami, po czym nawiązuje komunikację z kolejnymi agentami -
-w ten sposób w skończonym czasie informacja zostanie przekazana do wszystkich instancji działających w ramach centrum danych ~\cite{consul-docs}.
+Klient, po nawiązaniu komunikacji z innym agentem, wymienia się z nim wszystkimi poznanymi wcześniej plotkami, po czym nawiązuje komunikację z kolejnymi agentami.
+W ten sposób w skończonym czasie informacja zostanie przekazana do wszystkich instancji działających w ramach centrum danych~\cite{consul-docs}.
 \bigskip
 
 Dzięki wykorzystaniu tego protokołu rozluźniane są powiązania między serwisami - nie ma konieczności tworzenia bezpośrednich
