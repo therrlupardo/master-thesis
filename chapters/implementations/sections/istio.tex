@@ -5,9 +5,10 @@ Istio jest pierwszą implementacją, która działała w oparciu o wstrzykiwanie
 Powstała w efekcie połączenia 3 projektów, utworzonych, kolejno, przez IBM (control plane obsługujące ruch sieciowy),
 Google (control plane zapewniające uwierzytelnienie czy zbieranie danych telemetrycznych z żądań przechodzących przez sieć)
 oraz Lyft (Envoy, sidecar dla serwisów, dokładniej opisany w rozdziale~\ref{subsec:envoy}).
-\bigksip
+\bigskip
 
-Istio składa się z dwóch głównych części:
+Architektura Istio została przedstawiona na rysunku~\ref{fig:istioArchitecture}.
+Można w niej wyróżnić 2 główne części:
 \begin{itemize}
     \item Control Plane - odpowiedzialnego za zarządzanie i koordynację pracy Sidecar Proxy
     \item Data Plane - zbioru wyżej wspomnianych Service Proxy oraz sąsiadujących z nimi serwisów
@@ -88,11 +89,13 @@ Galley jest zbudowane z kilku mniejszych elementów:
 Pilot jest najważniejszym elementem Control Plane.
 Jego głównym zadaniem jest zarządzenie ruchem sieciowym przechodzącym przez Service Mesh,
 poprzez udostępnianie w czasie rzeczywistym konfiguracji ustalanej przez Galley~\cite{mastering-service-mesh}.
+Uproszczony schemat topologii Pilota został zaprezentowany na rysunku~\ref{fig:pilotTopology}.
+\bigskip
 
 \begin{figure}[h]
     \centering
     \includegraphics[width=16cm]{assets/images/pilot-topology}
-    \caption{Schemat topologii Pilot . Źródło: ~\cite{istio-docs}}
+    \caption{Schemat topologii Pilot. Źródło: ~\cite{istio-docs}}
     \label{fig:pilotTopology}
 \end{figure}
 
@@ -169,6 +172,7 @@ które umożliwiają przykładowo zbieranie logów z serwisów).
 Mixer komunikuje się z elementami wchodzącymi w skład infrastruktury poprzez zestaw adapterów (zarówno natywnych, jak i zewnętrznych) -
 określających co ma być wysyłane, do kogo i kiedy~\cite{istio-up-and-running}.
 Głównym celem Mixera jest wymuszenie przestrzegania różnego rodzaju polityk przez Service Proxy oraz zbieranie wszelkich metryk (a więc zapewnienie obserwowalności).
+Topologia Mixera została przedstawiona na rysunku~\ref{fig:mixerTopology}.
 \bigskip
 
 Sidecar Proxy komunikują się z Mixerem przed każdym żądaniem (w celu potwierdzenia jego zgodności z ustalonymi politykami)

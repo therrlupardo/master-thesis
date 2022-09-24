@@ -15,7 +15,7 @@ Pozwala to na stopniowe jego wdrażanie, dzięki czemu proces może być bardzie
 \bigskip
 
 \subsection{Architektura Traefik Mesh}\label{subsec:architektura-traefik-mesh}
-Architektura Traefik Mesh jest znacznie prostsza niż ta z omawianych wcześniej rozwiązań.
+Architektura Traefik Mesh (zaprezentowana na rysunku~\ref{fig:traefikArchitecture}) jest znacznie prostsza niż ta z omawianych wcześniej rozwiązań.
 Wykorzystanie podejścia \textit{host/node proxy} zamiast \textit{service proxy} w znaczny sposób upraszcza zarządzanie konfiguracją
 - z samego faktu mniejszej liczby elementów, które takiej potrzebują.
 Zmniejsza to także ilość zasobów konieczną do przetworzenia żądań, a co za tym idzie ogólny koszt wykorzystania systemu.
@@ -34,7 +34,7 @@ Trzeba jednak zauważyć, że zmniejsza to możliwości konfiguracji systemu tra
 Traefik Proxy, znane też po prostu pod nazwą Traefik, jest kluczowym elementem w oparciu o który działa Traefik Mesh.
 Jego wykorzystanie pozwala na znaczne uproszczenie wielu operacji wykonywanych w architekturze mikroserwisowej.
 W przypadku omawianego wyżej Traefik Mesh, Traefik Proxy odgrywa rolę \textit{Ingress Gateway} - a więc bramy, przez którą przechodzi cały ruch sieciowy
-wchodzący do klastra (na diagramie~\ref{fig:traefikArchitecture} podpisane jako Traefik Ingress)~\cite{traefik-docs}.
+wchodzący do klastra (na rysunku~\ref{fig:traefikArchitecture} podpisane jako Traefik Ingress)~\cite{traefik-docs}.
 \bigskip
 
 Traefik Proxy pozwala na zapewnienie poniższych funkcjonalności:
@@ -66,6 +66,7 @@ Funkcjonalności zapewniane przez Traefik Pilot:
 Traefik Mesh jest bardzo prostym rozwiązaniem, zapewniającym relatywnie niewielką funkcjonalność w porównaniu do Istio czy Linkerd.
 Firma TraefikLabs dostarcza także komercyjne rozwiązanie - Traefik Enterprise - będące narzędziem służącym do
 komunikacji, zabezpieczania oraz monitorowania mikroserwisów w dużej skali - a Traefik Mesh jest jego bardzo ważnym elementem~\cite{traefik-docs}.
+Schemat jego architektury został zaprezentowany na rysunku~\ref{fig:traefikEnterpriseArchitecture}.
 \bigskip
 
 Funkcjonalności zapewniane przez Traefik Enterprise:

@@ -32,12 +32,13 @@ serwisów uruchamianych jako pody w Kubernetesie, z takimi uruchamianymi na masz
 
 \subsection{Architektura Consul}\label{subsec:architektura-consul}
 
-Architektura Consula opiera się na luźnym powiązaniu między centrami danych - w taki sposób, że
+Architektura Consula (zaprezentowana na rysunku~\ref{fig:consulOverallArchitecture}) opiera się na luźnym powiązaniu między centrami danych - w taki sposób, że
 awaria jednego z nich nie będzie miała bezpośredniego wpływu na działanie systemu jako całości.
 Komunikacja opiera się na dwupoziomowym \textit{gossip protocol}.
 Pierwszy poziom znajduje się wewnątrz każdego z centrów danych - tak że węzły i serwisy na nich rezydujące
 komunikują się bezpośrednio między sobą.
 Drugi natomiast opisuje komunikację między różnymi centrami danych.
+Protokół jest opisany dokładniej w sekcji~\ref{subsec:zarzadzanie-protokoami}.
 \bigskip
 
 \begin{figure}[h]
@@ -89,7 +90,7 @@ W przypadku komunikacji między różnymi centrami danych, stronami biorącymi w
 Warto jednak zauważyć, że dane nie są duplikowane pomiędzy centrami danych - a jedynie wymieniane za pomocą wspomnianego protokołu.
 \bigskip
 
-\subsubsection{Zarządzanie protokołami}
+\subsection{Zarządzanie protokołami}\label{subsec:zarzadzanie-protokoami}
 Consul opiera się na wykorzystaniu zestawu protokołów do wykrywania błędów w systemie:
 \begin{itemize}
     \item RAFT
@@ -128,7 +129,14 @@ W ten sposób spójność danych jest zachowana tak długo, jak dostępne są ws
 Ideą działania tego protokołu, nazywanego też protokołem epidemicznym, jest rozpowszechnianie informacji
 (w tym przypadku różnego rodzaju zdarzeń systemowych) na zasadzie plotek.
 Klient, po nawiązaniu komunikacji z innym agentem, wymienia się z nim wszystkimi poznanymi wcześniej plotkami, po czym nawiązuje komunikację z kolejnymi agentami -
-w ten sposób w skończonym czasie informacja zostanie przekazana do wszystkich instancji działających w ramach centrum danych~\cite{consul-docs}.
+w ten sposób w skończonym czasie informacja zostanie przekazana do wszystkich instancji działających w ramach centrum danych ~\cite{consul-docs}.
+\bigskip
+
+Dzięki wykorzystaniu tego protokołu rozluźniane są powiązania między serwisami - nie ma konieczności tworzenia bezpośrednich
+połączeń pomiędzy nimi.
+Pozwala to zarówno na zmniejszenie ilości zapisywanej konfiguracji po stronie konkretnego serwisu, ale także na zwiększenie odporności
+na błędy całego systemu (jeśli awarii ulegnie jeden z jego elementów, pozostałe mogą komunikować się dalej bez przeszkód)
+oraz jego skalowalności (informacja przenoszona jako plotka roznosi się w bardzo wydajny sposób)~\cite{gossip-protocol-blockchain}.
 \bigskip
 
 W Consulu rozróżniane są 2 poziomy komunikacji, wykorzystujące protokół \textit{gossip}:
@@ -146,6 +154,12 @@ W Consulu rozróżniane są 2 poziomy komunikacji, wykorzystujące protokół \t
 
 \subsection{Consul jako Service Mesh}\label{subsec:consul-jako-service-mesh}
 
+Consul, podobnie jak opisane w poprzednich rozdziałach Istio i Linkerd, składa się z 2 części: Control Plane i Data Plane.
+Elementy Consula opisane w poprzedniej sekcji, a więc Serwery i Klienci, tworzą Control Plane.
+Z kolei po stronie Data Plane znajdują się bezpośrednio serwisy oraz umieszczone obok nich Service Proxy
+(domyślnie jest to Envoy, opisany w rozdziale ~\ref{subsec:envoy})~\cite{consul-docs}.
+Schemat architektury Consula jako Service Mesh został zaprezentowany na rysunku~\ref{fig:consulServiceMeshArchitecture}.
+
 \begin{figure}[h!]
     \centering
     \includegraphics[width=14cm]{assets/images/consul_service_mesh_architecture}
@@ -153,7 +167,3 @@ W Consulu rozróżniane są 2 poziomy komunikacji, wykorzystujące protokół \t
     \label{fig:consulServiceMeshArchitecture}
 \end{figure}
 
-Consul, podobnie jak opisane w poprzednich rozdziałach Istio i Linkerd, składa się z 2 części: Control Plane i Data Plane.
-Elementy Consula opisane w poprzedniej sekcji, a więc Serwery i Klienci tworzą Control Plane.
-Z kolei po stronie Data Plane znajdują się bezpośrednio serwisy oraz umieszczone obok nich Service Proxy
-(domyślnie jest to Envoy, opisany w rozdziale ~\ref{subsec:envoy})~\cite{consul-docs}.

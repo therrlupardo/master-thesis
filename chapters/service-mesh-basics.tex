@@ -87,6 +87,7 @@ powinna wspierać określony zestaw zasad, określany akronimem ORASTAR:
 \section{Budowa Service Mesh}\label{sec:budowa-service-mesh}
 
 Typowo Service Mesh składa się z 2 części: Control Plane i Data Plane.
+Podstawowy schemat architektury tego rozwiązania został przedstawiony na rysunku~\ref{fig:meshArchitecture}.
 
 \begin{figure}[h]
     \centering
@@ -98,7 +99,8 @@ Typowo Service Mesh składa się z 2 części: Control Plane i Data Plane.
 \subsection{Data Plane}\label{subsec:data-plane}
 
 Data plane składa się ze wszystkich serwisów wchodzących w skład systemu oraz dodatkowych kontenerów,
-w których uruchomione są narzędzia odpowiedzialne za pośredniczenie w komunikacji między serwisami a resztą świata~\cite{mastering-service-mesh}.
+w których uruchomione są narzędzia odpowiedzialne za pośredniczenie w komunikacji między serwisami a resztą świata (lub sobą nawzajem)~\cite{mastering-service-mesh}.
+Na rysunku~\ref{fig:meshArchitecture} serwisy i kontenery pośredniczące zostały oznaczone odpowiednio zielonym i niebieskim kolorem.
 \bigskip
 
 W przeciwieństwie do Control Plane, ta część systemu ma bezpośrednią styczność z żądaniami i pakietami przechodzącymi przez

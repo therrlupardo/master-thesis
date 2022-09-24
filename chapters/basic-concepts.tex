@@ -132,15 +132,15 @@ jest opisywany typowo w pliku Dockerfile.
 Dzięki wykorzystaniu spójnego formatu utworzenie kontenerów staje się bardzo proste - a wraz z nim cały proces wdrożenia~\cite{docker-praktyczne-zastosowania}.
 \bigskip
 
-Architektura Dockera opiera się na wykorzystaniu architektury typu klient-serwer.
+Docker opiera się na wykorzystaniu architektury typu klient-serwer (została ona zaprezentowana na rysunku~\ref{fig:dockerArchitecture}).
 Serwerem określany jest \textit{Daemon Dockera}, czyli proces zarządzający jego obiektami, takimi jak:
 \begin{itemize}
-    \item Obrazy - schematy określające instrukcję uruchomienia konkretnego kontenera.
+    \item Obrazy (ang. \textit{Images})- schematy określające instrukcję uruchomienia konkretnego kontenera.
     Tego typu instrukcje są zapisywane we wspomnianym wcześniej pliku Dockerfile
-    \item Kontenery - uruchomione instancje obrazów.
+    \item Kontenery (ang. \textit{Containers}) - uruchomione instancje obrazów.
     Z definicji kontenery są niezależne od siebie, jednak zależności można zwiększyć wykorzystując sieci i/lub wolumeny
-    \item Sieci - obiekty opisujące komunikację pomiędzy kontenerami uruchomionymi w ramach Dockera
-    \item Wolumeny - obiekty opisujące dane tworzone/zbierane przez kontenery
+    \item Sieci (ang. \textit{Networks})- obiekty opisujące komunikację pomiędzy kontenerami uruchomionymi w ramach Dockera
+    \item Wolumeny (ang. \textit{Volumes})- obiekty opisujące dane tworzone/zbierane przez kontenery
 \end{itemize}
 \bigskip
 
@@ -157,11 +157,10 @@ Klient odgrywa rolę zleceniodawcy - przykładowo wskazując serwerowi kontener,
 na podstawie którego \textit{daemon} powinien taki kontener stworzyć), a także w jaki sposób powinien on być dodatkowo skonfigurowany (sieci, wolumeny, wyeksportowane porty..)
 \bigskip
 
-Kolejnym ważnym elementem Dockera jest \textbf{rejestr}.
+Kolejnym ważnym elementem Dockera jest \textbf{rejestr} (ang. \textit{registry}).
 Jest to baza danych, pozwalająca na przechowywanie gotowych obrazów Dockera.
 Dzięki jego obecności możliwe jest proste uruchomienie większości znanych narzędzi (wystarczy wskazać \textit{daemonowi} odpowiedni adres obrazu w rejestrze).
 Dostępny jest publiczny rejestr Dockera - Docker Hub~\cite{docker-hub}, jednak w środowiskach produkcyjnych popularne jest także tworzenie prywatnych rejestrów.
-
 
 \section{Kubernetes}\label{sec:kubernetes}
 
@@ -189,12 +188,13 @@ W analogiczny sposób można zlecać wdrożenie nowych wersji aplikacji, czy te�
 \bigskip
 
 Architektonicznie, Kubernetes składa się z zestawu maszyn fizycznych, zwanych węzłami, na których rozmieszczone są pody -
-składowe części aplikacji, zazwyczaj składające się z jednego lub więcej kontenerów aplikacyjnych.
+składowe części aplikacji, zazwyczaj złożone z jednego lub więcej kontenerów aplikacyjnych.
 Za zarządzanie działaniem całego klastra odpowiedzialna jest warstwa sterująca.
-Rozłożenie klastra na wiele maszyn ma na celu zwiększenie niezawodności i odporności na awarie uruchomionych na nim systemów~\cite{kubernetes-docs}.
+Rozłożenie go na wiele maszyn ma na celu zwiększenie niezawodności i odporności na awarie uruchomionych na nim systemów~\cite{kubernetes-docs}.
 \bigskip
 
-Warstwa sterująca w Kubernetesie skłąda się z poniższych elementów:
+Warstwa sterująca w Kubernetesie (ang. \textit{Control Plane}, oznaczona na rysunku~\ref{fig:componentsOfKubernetes} przerywaną niebieską linią)
+składa się z poniższych elementów:
 \begin{itemize}
     \item \textit{kube-apiserver} - element warstwy sterującej, odpowiedzialny za wyeksportowanie API służącego do zarządzania klastrem
     \item \textit{etcd} - baza danych typu klucz-wartość, w której przechowywane są dane powiązane z klastrem Kubernetes.
@@ -207,7 +207,7 @@ Warstwa sterująca w Kubernetesie skłąda się z poniższych elementów:
 \end{itemize}
 \bigskip
 
-Węzły wchodzące w skład klastra Kubernetes składają się z:
+Węzły (ang. \textit{Node}, oznaczone na rysunku~\ref{fig:componentsOfKubernetes} jasno-szarym kolorem) wchodzące w skład klastra Kubernetes składają się z:
 \begin{itemize}
     \item \textit{kubelet} - agent działający wewnątrz każdego poda, odpowiedzialny za uruchomienie kontenerów w jego wnętrzu
     \item \textit{kube-proxy} - element uruchomiony wewnątrz każdego poda, odpowiedzialny za zapewnienie komunikacji między wnętrzem poda, a światem zewnętrznym
