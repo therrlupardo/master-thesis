@@ -184,6 +184,12 @@ Zwiększyć się może także ilość fizycznych maszyn koniecznych do wykonania
 - proporcjonalnie do liczby wykorzystywanych mikroserwisów.
 Niezależnie, czy do obsługi dwóch różnych mikroserwisów będą potrzebne sidecar'y o tej samej lub innej konfiguracji,
 zawsze konieczna będzie obecność osobnego sidecar'u dla każdego z nich~\cite{whats-sm-and-why-need-one}.
+\bigskip
+
+Warto zwrócić uwagę na możliwość odejścia od scentralizowanych elementów występujących w architekturze systemów komputerowych,
+którą zapewnia Service Mesh.
+Dzięki przeniesieniu odpowiedzialności na sidecar'y, możliwe jest uniknięcie wąskich gardeł typu wspólnych \textit{load balancer'ów}.
+Jedynym wąskim gardłem staje się w tej sytuacji Control Plane, a dokładniej jego elementy odpowiedzialne za konfigurację Data Plane.
 
 \subsection{Control Plane}\label{subsec:control-plane}
 Control Plane pozwala na połączenie wyizolowanych \textit{sidecar proxy} w jeden rozproszony system~\cite{sm-data-vs-control-plane}.
