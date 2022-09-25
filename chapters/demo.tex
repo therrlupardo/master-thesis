@@ -1,0 +1,70 @@
+\chapter{Przykłady wykorzystania Service Mesh w środowisku laboratoryjnym}\label{ch:demo}
+
+\textcolor{red}{FIXME: do ustalenia konkretna treść tego rozdziału podczas rozmowy z promotorem, na razie propozycja jak to mniej więcej może wyglądać.}
+\bigskip
+
+W poprzednich rozdziałach przeanalizowane zostały teoretyczne możliwości różnych implementacji Service Mesh.
+Pozwoliło to na wykazanie szeregu cech, które powinny spełniać najlepsze z rozwiązań oraz selekcję potencjalnie najlepszego z nich.
+W tym rozdziale przedstawione zostaną przykłady, pozwalające na weryfikację możliwości udostępnianych operatorowi przez
+Istio, a więc implementację, która według analizy zapewnia największe możliwości.
+\bigskip
+
+\textcolor{red}{FIXME: czy dopisywać tu też coś o dostarczanych dashboardach i ogólnie o takiej wstępnej obserwowalności?}
+\bigskip
+
+Rozdział składać się będzie z kilku części.
+Pierwszą z nich będzie określenie wymagań, które musi spełniać środowisko laboratoryjne, w którym przedstawione będą mogły być
+funkcjonalności dostarczane przez Istio.
+Kolejną będzie opis instalacji wspomnianego narzędzia.
+Finalnie przedstawiony zostanie zbiór konfiguracji, z wykorzystaniem której możliwa będzie weryfikacja sposobów, w jakich
+Istio spełnia wymagania wynikające z dwóch zasad ORASTAR - routingu oraz bezpieczeństwa.
+Zostały one wybrane ze względu na fakt, iż w obu z nich ta implementacja Service Mesh podczas analizy została oceniona
+lepiej od wszystkich pozostałych.
+\bigskip
+
+W przypadku routingu przedstawione zostaną przykłady pozwalające na osiągnięcie poniższych funkcjonalności:
+\begin{itemize}
+    \item \textit{Traffic Shift}
+    \item \textit{Fault injection}
+    \item \textit{Latency injection}
+    \item \textit{Request timeouts}
+\end{itemize}
+\bigskip
+
+W przypadku bezpieczeństwa przeanalizowane zostaną przykłady pozwalające na konfigurację szyfrowania komunikacji za pośrednictwem
+mTLS, wykorzystanie tokenów JWT do uwierzytelnienia i autoryzacji użytkownika końcowego oraz metody umożliwiające przeprowadzenie audytu systemu.
+\bigskip
+
+\section{Wymagania początkowe}\label{sec:requirements}
+
+Docker, Kubernetes, najlepiej jakaś wersja Linuxa.
+Konieczne będzie dołączenie instrukcji instalacji Dockera i Kubernetesa?
+
+\section{Instalacja Istio}\label{sec:istio-installation}
+
+Kroki konieczne do uruchomienia przykładów powiązanych z Istio
+
+\section{Przykłady konfiguracji powiązanej z routingiem}\label{sec:lab-routing}
+\subsection{Traffic Shift}\label{subsec:lab-routing-traffic-shift}
+\subsection{Fault injection}\label{subsec:lab-routing-fault-injection}
+\subsection{Latency injection}\label{subsec:lab-routing-latency-injection}
+\subsection{Request timeouts}\label{subsec:lab-routing-request-timeouts}
+
+\section{Przykłady konfiguracji powiązanej z bezpieczeństwem}\label{sec:lab-security}
+\subsection{Wykorzystanie mTLS}\label{subsec:lab-security-mtls}
+\subsection{Uwierzytelnienie i autoryzacja oparta na tokenach JWT}\label{subsec:lab-security-jwt}
+\subsection{Przeprowadzanie audytów systemu}\label{subsec:lab-security-audit}
+
+\section{Podsumowanie przeprowadzonych przykładów laboratoryjnych}\label{sec:demo-summary}
+
+Tu można będzie opisać, że na podstawie przeprowadzonych testów laboratoryjnych udało się potwierdzić, że elementy
+wskazane podczas analizy jako kluczowe dla zapewnienia funkcjonalności routingu oraz bezpieczeństwa faktycznie są możliwe
+do osiągnięcia z wykorzystaniem Istio.
+Do rozważenia pozostaje tutaj sposób dołączenia konfiguracji - czy umieścić ją w rozdziale jako listeningi,
+dołączyć do pracy w postaci instrukcji laboratoryjnych (a w rozdziale tylko opisać słownomuzycznie, ewentualnie opierając się na fragmentach konfiguracji),
+czy po prostu możliwe będzie dołączenie repozytorium z kodem źródłowym.
+\textcolor{red}{FIXME: Do ustalenia w jaki sposób demonstrować konfigurację}
+
+
+
+

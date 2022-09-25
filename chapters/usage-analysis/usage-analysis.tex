@@ -25,6 +25,7 @@ w takim samym stopniu~\cite{mastering-service-mesh}.
 \input{chapters/usage-analysis/sections/automatic-service-registration-and-discovery}
 \input{chapters/usage-analysis/sections/resiliency}
 
+
 \section{Podsumowanie analizy}\label{sec:podsumowanie-analizy}
 
 W tym rozdziale omówionych zostało 7 zasad, układających się w akronim ORASTAR oraz sposób, w jaki są one wypełniane przez
@@ -37,7 +38,7 @@ W większości przypadków implementacje były oceniane w skali 4-stopniowej (od
 jednak w przypadku gdy 2 lub więcej z nich spełniało zasadę wykorzystując dokładnie takie same lub bardzo podobne mechanizmy,
 były one oceniane na tą samą ocenę - zmniejszając jednocześnie maksymalną ilość punktów, która była wystawiana
 dla danej funkcjonalności.
-Przypadki takie w poniższej tabeli zostały oznaczone symbolem gwiazdki (\ast).
+Przypadki takie w poniższej tabeli zostały oznaczone symbolem gwiazdki \ast.
 \bigskip
 
 Zbiorczo, oceny każdej z implementacji względem wszystkich zasad ORASTAR zostały zaprezentowane w tabeli~\ref{tab:orastar-summary-table}.
@@ -49,22 +50,22 @@ Zbiorczo, oceny każdej z implementacji względem wszystkich zasad ORASTAR zosta
         \hline
         & Istio & Linkerd & Consul & Traefik \\
         \hline
-        Observability                                & 2     & 1       & 0      & 3     \\
+        Observability                                    & 2     & 1       & 0      & 3       \\
         \hline
-        Routing                                      & 3     & 2       & 1      & 0      \\
+        Routing                                          & 3     & 2       & 1      & 0       \\
         \hline
-        Automatic scalling*                          & 0     & 0       & 0      & 0      \\
+        Automatic scalling\ast                           & 0     & 0       & 0      & 0       \\
         \hline
-        Separation of duties*                        & 0     & 0       & 0      & 0      \\
+        Separation of duties\ast                         & 0     & 0       & 0      & 0       \\
         \hline
-        Trust                                        & 3     & 1       & 2      & 0      \\
+        Trust                                            & 3     & 1       & 2      & 0       \\
         \hline
-        Automatic service registration and discovery*& 0     & 0       & 2      & 1      \\
+        Automatic service registration and discovery\ast & 0     & 0       & 2      & 1       \\
         \hline
-        Resiliency                                   & 1     & 2       & 0      & 3      \\
+        Resiliency                                       & 1     & 2       & 0      & 3       \\
         \hline
         \hline
-        Łączna ocena                                 & 9     & 6       & 5      & 7      \\
+        Łączna ocena                                     & 9     & 6       & 5      & 7       \\
         \hline
     \end{tabular}
     \caption{Podsumowanie ocen różnych implementacji Service Mesh względem zasad ORASTAR}
