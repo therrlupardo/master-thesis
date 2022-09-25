@@ -35,25 +35,165 @@ W przypadku bezpieczeństwa przeanalizowane zostaną przykłady pozwalające na 
 mTLS, wykorzystanie tokenów JWT do uwierzytelnienia i autoryzacji użytkownika końcowego oraz metody umożliwiające przeprowadzenie audytu systemu.
 \bigskip
 
+
 \section{Wymagania początkowe}\label{sec:requirements}
 
-Docker, Kubernetes, najlepiej jakaś wersja Linuxa.
-Konieczne będzie dołączenie instrukcji instalacji Dockera i Kubernetesa?
+Laboratoria zostały przygotowane w oparciu o system operacyjny Ubuntu 20.04.
+Do przeprowadzenia eksperymentów konieczne będzie zainstalowanie Kubernetesa (zalecany \textit{minikube})
+oraz Dockera, którego kontenery będą wykorzystywane podczas budowania klastra.
+
+\textcolor{red}{FIXME: czy konieczne jest dostarczenie przykładowej instrukcji instalacji Dockera/K8s?}
+
 
 \section{Instalacja Istio}\label{sec:istio-installation}
 
-Kroki konieczne do uruchomienia przykładów powiązanych z Istio
+Pierwszym krokiem przeprowadzenia laboratorium musi być pobranie oraz instalacja Istio,
+a wraz z nim zbioru przykładowych serwisów, w oparciu o które zostaną one przeprowadzone.
+Ogranicza się to to wykorzystania poniższych komend:
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=6cm]{assets/images/code/download_istio}
+    \caption{Skrypt pobierający Istio}
+    \label{fig:download-istio}
+\end{figure}
+
+Nazwa folderu \textit{istio-1.15.0} może się różnić w zależności od aktualnej wersji Istio.
+\bigskip
+
+Następnie w celu instalacji Istio konieczne będzie wykorzystanie przykładowo komendy:
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=6cm]{assets/images/code/install_istio}
+    \caption{Skrypt pozwalający na instalację Istio}
+    \label{fig:install-istio}
+\end{figure}
+\bigskip
+
+Aby móc w pełni skorzystać z możliwości oferowanych przez Istio, warto także uruchomić poniższe komendy
+(w oddzielnych konsolach):
+\begin{itemize}
+    \item Tunel minikube, pozwalający na dostęp do serwisów znajdujących się wewnątrz klastra
+    \begin{figure}[h!]
+        \centering
+        \includegraphics[width=6cm]{assets/images/code/minikube_tunnel}
+        \caption{Otwarcie tunelu minikube}
+        \label{fig:minukube-tunnel}
+    \end{figure}
+    \item Panel \textit{kiali}, w którym dostępne będą metryki / rozproszone ślady powiązane z uruchomionym system
+    \begin{figure}[h!]
+        \centering
+        \includegraphics[width=6cm]{assets/images/code/istio_kiali}
+        \caption{Uruchomienie dashboardu Kiali}
+        \label{fig:istio-kiali}
+    \end{figure}
+
+\end{itemize}
+
+\bigskip
+
 
 \section{Przykłady konfiguracji powiązanej z routingiem}\label{sec:lab-routing}
+
+Na potrzeby tego laboratorium, Istio powinno być zainstalowano z wykorzystaniem profilu \textit{demo}
+oraz uruchomienie przykładu demonstracyjnego \textit{BookInfo}:
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=8cm]{assets/images/code/run_bookinfo}
+    \caption{Uruchomienie serwisów demonstracyjnych Istio - BookInfo}
+    \label{fig:run-bookinfo}
+\end{figure}
+
 \subsection{Traffic Shift}\label{subsec:lab-routing-traffic-shift}
+
+Jak opisano w rozdziale~\ref{sec:routing}, \textit{Traffic Shift} jest procesem pozwalającym
+na rozdzielenie żądań pomiędzy różne wersje tego samego serwisu.
+Aby to osiągnąć w Istio, konieczne jest wykorzystanie odpowiedniej konfiguracji VirtualService.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=6cm]{assets/images/code/traffic_shift}
+    \caption{Konfiguracja rozdzielająca żądania pomiędzy różne wersje tego samego serwisu}
+    \label{fig:traffic-shift-config}
+\end{figure}
+
+Aby wgrać ją do uruchomionego systemu konieczne jest wykorzystanie komendy:
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=6cm]{assets/images/code/apply-traffic-shift}
+    \caption{Wgranie konfiguracji Traffic Shift do systemu}
+    \label{fig:apply-traffic-shift}
+\end{figure}
+
+\bigskip
+
+Wykorzystanie powyższej konfiguracji spowoduje rozłożenie żądań przychodzących do serwisu \textit{reviews}
+pomiędzy wersje v1 i v2 w proporcji 90:10.
+Żadne z nich nie będzie przekierowane do trzeciej wersji serwisu.
+Potwierdzić działanie tej funkcjonalności można obserwując metryki na uruchomionym wcześniej dashboardzie Kiali.
+
+\textcolor{red}{FIXME: wstawić zrzut z narzędzia}
+
 \subsection{Fault injection}\label{subsec:lab-routing-fault-injection}
+
+Mechanizm \textit{Fault injection} (dokładniej opisany w rozdziale~\ref{sec:routing}) pozwala na symulację występowania błędów
+w ruchu sieciowym, a dzięki temu umożliwia przetestowanie zachowania systemu w tej sytuacji.
+W Istio aby osiągnąć tą funkcjonalność wystarczy wgrać odpowiednio skonfigurowany VirtualService.
+Przykładowa konfiguracja została dołączona na rysunku~\ref{fig:fault-injection-config}.
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=6cm]{assets/images/code/fault_injection}
+    \caption{Przykładowa konfiguracja Fault Injection}
+    \label{fig:fault-injection-config}
+\end{figure}
+\bigskip
+
+Zgodnie z konfiguracją przedstawioną na rysunku~\ref{fig:fault-injection-config} 1 na 10 żądań wysyłanych
+przez użytkownika \textit{test} będzie zwracało kod 500 - oznaczający błąd po stronie serwisu.
+
 \subsection{Latency injection}\label{subsec:lab-routing-latency-injection}
+
+Mechanizm \textit{Latency Injection} (dokładniej opisany w rozdziale~\ref{sec:routing}) pozwala na symulację występowania
+opóźnień w sieci wewnątrz klastra.
+Jest to funkcjonalność unikalna dla Istio - żadna z analizowanych implementacji Service Mesh jej nie udostępnia.
+Analogicznie jak w przypadku \textit{fault injection}, \textit{latency injection} jest wgrywane poprzez konfigurację
+odpowiedniego VirtualService:
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=6cm]{assets/images/code/latency_injection}
+    \caption{Przykładowa konfiguracja Latency Injection}
+    \label{fig:latency-injection-config}
+\end{figure}
+
+Zgodnie z konfiguracją przedstawioną na rysunku~\ref{fig:latency-injection-config} 1 na 10 żądań wysyłanych
+przez użytkownika \textit{test} będzie wykonywanych z symulowanym opóźnieniem wynoszącym około 5 sekund.
+
 \subsection{Request timeouts}\label{subsec:lab-routing-request-timeouts}
 
+Mechanizm \textit{Request timeouts} pozwala na określenie czasu, po którym żądanie zostanie przerwane - co pozwala na
+odciążenie zasobów systemu w sytuacji, w której na przykład żądanie utknie w nieskończonej pętli na skutek błędnej implementacji
+kodu jednego z serwisów.
+Analogicznie jak w omawianych wcześniej przypadkach, skorzystanie z tej funkcjonalności wymaga jedynie wgrania odpowieniej
+konfiguracji VirtualService.
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=6cm]{assets/images/code/request_timeout}
+    \caption{Przykładowa konfiguracja Request Timeout}
+    \label{fig:request-timeout-config}
+\end{figure}
+
+Konfiguracja przedstawiona na rysunku~\ref{fig:request-timeout-config} jest rozwinięciem \textit{latency injection}.
+W tym przypadku 1 na 10 żądań od użytkownika \textit{test} będzie mieć opóźnienie wynoszące 15 sekund,
+jednak zostaną one przerwane po 2 sekundach, dzięki czemu skutecznie skrócą czas i zasoby wykorzystywane przez potencjalnie
+niedziałające żądanie.
+
 \section{Przykłady konfiguracji powiązanej z bezpieczeństwem}\label{sec:lab-security}
+
 \subsection{Wykorzystanie mTLS}\label{subsec:lab-security-mtls}
+
 \subsection{Uwierzytelnienie i autoryzacja oparta na tokenach JWT}\label{subsec:lab-security-jwt}
+
 \subsection{Przeprowadzanie audytów systemu}\label{subsec:lab-security-audit}
+
 
 \section{Podsumowanie przeprowadzonych przykładów laboratoryjnych}\label{sec:demo-summary}
 

@@ -211,7 +211,8 @@
 \RequirePackage{color}
 \RequirePackage{wrapfig}
 \RequirePackage{graphicx} 
-\usepackage{etoolbox}	
+\usepackage{etoolbox}
+\RequirePackage{listings}
 
 
 % Modyfikacja podpisu rysunk�w i tabel  (zmiana na Rys. X niepogrubione)
