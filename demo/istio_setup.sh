@@ -7,7 +7,7 @@ minikube start --driver=docker
 
 # Instalacja Istio
 curl -L https://istio.io/downloadIstio | sh -
-cd istio-$version # $version jest aktualną wersją Istio
+cd istio-1.15.0
 export PATH=$PWD/bin:$PATH
 istioctl install --set profile=demo -y
 kubectl label namespace default istio-injection=enabled

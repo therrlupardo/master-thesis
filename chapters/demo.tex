@@ -1,144 +1,188 @@
 \chapter{Przykłady wykorzystania Service Mesh w środowisku laboratoryjnym}\label{ch:demo}
 
-\textcolor{red}{FIXME: do ustalenia konkretna treść tego rozdziału podczas rozmowy z promotorem, na razie propozycja jak to mniej więcej może wyglądać.}
-\bigskip
-
 W poprzednich rozdziałach przeanalizowane zostały teoretyczne możliwości różnych implementacji Service Mesh.
-Pozwoliło to na wykazanie szeregu cech, które powinny spełniać najlepsze z rozwiązań oraz selekcję potencjalnie najlepszego z nich.
+Pozwoliło to na wykazanie szeregu cech, które powinny spełniać najlepsze z nich oraz selekcję jednego narzędzia,
+które wyróżnia się największą uniwersalnością - Istio.
 W tym rozdziale przedstawione zostaną przykłady, pozwalające na weryfikację możliwości udostępnianych operatorowi przez
-Istio, a więc implementację, która według analizy zapewnia największe możliwości.
+tą implementację Service Mesh.
 \bigskip
 
-\textcolor{red}{FIXME: czy dopisywać tu też coś o dostarczanych dashboardach i ogólnie o takiej wstępnej obserwowalności?}
+W ramach tego rozdziału przedstawione zostaną 3 typowe scenariusze, w których wykorzystany może zostać Service Mesh.
+Pierwszym z nich będzie zapewnienie funkcjonalności \textit{Traffic Shift}, czyli możliwości rozłożenia żądań pomiędzy różne
+wersje tego samego serwisu.
+Proces ten został opisany dokładniej w rozdziale~\ref{sec:routing}.
+Kolejnym scenariuszem może być weryfikacja odporności i zachowania systemu w przypadku wystąpienia różnych błędów.
+Laboratorium skupi się na zasymulowaniu opóźnień w sieci oraz serwisów zwracających kody błędów, a także możliwości ustawienia
+czasu, po którym obsługa takich żądań zostanie przerwana.
+Pojęcia te zostały dokładniej opisane w rozdziale~\ref{sec:routing}.
 \bigskip
 
-Rozdział składać się będzie z kilku części.
-Pierwszą z nich będzie określenie wymagań, które musi spełniać środowisko laboratoryjne, w którym przedstawione będą mogły być
-funkcjonalności dostarczane przez Istio.
-Kolejną będzie opis instalacji wspomnianego narzędzia.
-Finalnie przedstawiony zostanie zbiór konfiguracji, z wykorzystaniem której możliwa będzie weryfikacja sposobów, w jakich
-Istio spełnia wymagania wynikające z dwóch zasad ORASTAR - routingu oraz bezpieczeństwa.
-Zostały one wybrane ze względu na fakt, iż w obu z nich ta implementacja Service Mesh podczas analizy została oceniona
-lepiej od wszystkich pozostałych.
+Finalnie przeanalizowany zostanie przykład powiązany z bezpieczeństwem systemu uruchomionego w oparciu o Istio.
+Zweryfikowana zostanie domyślna konfiguracja tej implementacji Service Mesh, w ramach której powinno być automatycznie włączone mTLS.
+Mechanizm bezpieczeństwa zostanie także rozszerzony o autoryzację i uwierzytelnienie użytkownika za pomocą tokenów JWT
+oraz o zapisywanie logów dostępu do serwisów, co jest częścią zapewnienia audytowalności systemu.
+Pojęcia te zostały dokładniej opisane w rozdziale~\ref{sec:trust}.
 \bigskip
 
-W przypadku routingu przedstawione zostaną przykłady pozwalające na osiągnięcie poniższych funkcjonalności:
-\begin{itemize}
-    \item \textit{Traffic Shift}
-    \item \textit{Fault injection}
-    \item \textit{Latency injection}
-    \item \textit{Request timeouts}
-\end{itemize}
-\bigskip
-
-W przypadku bezpieczeństwa przeanalizowane zostaną przykłady pozwalające na konfigurację szyfrowania komunikacji za pośrednictwem
-mTLS, wykorzystanie tokenów JWT do uwierzytelnienia i autoryzacji użytkownika końcowego oraz metody umożliwiające przeprowadzenie audytu systemu.
-\bigskip
-
+Elementy przedstawione w ramach laboratorium zostały wybrane na podstawie przeprowadzonej wcześniej analizy.
+Wybrana implementacja Service Mesh - Istio - osiągnęła najwyższy wynik spośród wszystkich analizowanych rozwiązań
+w kontekście wypełniania zasad określanych akronimem ORASTAR.
+Natomiast \textit{routing} oraz bezpieczeństwo, na podstawie których przygotowane zostały opisane wyżej scenariusze,
+są zasadami, w których Istio wyróżnia się najbardziej ze wszystkich analizowanych narzędzi.
 
 \section{Wymagania początkowe}\label{sec:requirements}
 
-Laboratoria zostały przygotowane w oparciu o system operacyjny Ubuntu 20.04.
-Do przeprowadzenia eksperymentów konieczne będzie zainstalowanie Kubernetesa (zalecany \textit{minikube})
-oraz Dockera, którego kontenery będą wykorzystywane podczas budowania klastra.
-
-\textcolor{red}{FIXME: czy konieczne jest dostarczenie przykładowej instrukcji instalacji Dockera/K8s?}
-
+W celu odtworzenia badania zalecane jest skorzystanie z systemu operacyjnego Linux.
+Wymagane jest także posiadanie dowolnej wersji Kubernetesa - przykłady zostały przygotowane w oparciu o wersję
+\textit{minikube}~\cite{minikube} uruchomioną ze sterownikiem \textit{--driver=docker}.
 
 \section{Instalacja Istio}\label{sec:istio-installation}
 
-Pierwszym krokiem przeprowadzenia laboratorium musi być pobranie oraz instalacja Istio,
-a wraz z nim zbioru przykładowych serwisów, w oparciu o które zostaną one przeprowadzone.
-Ogranicza się to to wykorzystania poniższych komend:
+Pierwszym krokiem przeprowadzonego badania była instalacja Istio na przygotowanym środowisku oraz uruchomienie
+go wraz z przykładowymi serwisami, dostarczanymi przez jego twórców.
+Ogranicza się to do wykorzystania zestawu komend przedstawionego na rysunku~\ref{fig:download-istio}.
+
 \begin{figure}[h]
     \centering
     \includegraphics[width=6cm]{assets/images/code/download_istio}
-    \caption{Skrypt pobierający Istio}
+    \caption{Pobranie Istio}
     \label{fig:download-istio}
 \end{figure}
 
-Nazwa folderu \textit{istio-1.15.0} może się różnić w zależności od aktualnej wersji Istio.
+Wykorzystana została najnowsza, na czas przeprowadzenia eksperymentu, wersja Istio - 1.15.0.
+W nowszych wersjach różnić się może zarówno nazwa pobranego katalogu, jak i jego zawartość.
+Ostatnia linia skryptu odpowiada za instalację Istio z profilem demo.
+W produkcyjnych uruchomieniach zazwyczaj wykorzystany będzie profil default lub utworzony własny, skonfigurowany w zależności
+od potrzeb systemu.
+Profil demo będzie wykorzystywany w scenariuszach powiązanych z routingiem, natomiast w scenariuszu dotyczącym bezpieczeństwa
+wykorzystany będzie profil default.
 \bigskip
 
-Następnie w celu instalacji Istio konieczne będzie wykorzystanie przykładowo komendy:
-\begin{figure}[h]
+Aby w pełni móc skorzystać z prezentowanych funkcjonalności warto jest wywołać komendy zaprezentowane na rysunku~\ref{fig:minukube-tunnel-kiali}.
+Obie komendy powinny być uruchomione w tle - najlepiej w osobnych konsolach.
+\begin{figure}[h!]
     \centering
-    \includegraphics[width=6cm]{assets/images/code/install_istio}
-    \caption{Skrypt pozwalający na instalację Istio}
-    \label{fig:install-istio}
+    \includegraphics[width=6cm]{assets/images/code/kiali_minikube_tunnel}
+    \caption{Otwarcie tunelu minikube oraz uruchomienie dashboardu Kiali}
+    \label{fig:minukube-tunnel-kiali}
 \end{figure}
 \bigskip
 
-Aby móc w pełni skorzystać z możliwości oferowanych przez Istio, warto także uruchomić poniższe komendy
-(w oddzielnych konsolach):
-\begin{itemize}
-    \item Tunel minikube, pozwalający na dostęp do serwisów znajdujących się wewnątrz klastra
-    \begin{figure}[h!]
-        \centering
-        \includegraphics[width=6cm]{assets/images/code/minikube_tunnel}
-        \caption{Otwarcie tunelu minikube}
-        \label{fig:minukube-tunnel}
-    \end{figure}
-    \item Panel \textit{kiali}, w którym dostępne będą metryki / rozproszone ślady powiązane z uruchomionym system
-    \begin{figure}[h!]
-        \centering
-        \includegraphics[width=6cm]{assets/images/code/istio_kiali}
-        \caption{Uruchomienie dashboardu Kiali}
-        \label{fig:istio-kiali}
-    \end{figure}
+\subsection{Aplikacja demonstracyjna - BookInfo}\label{subsec:bookinfo}
+W scenariuszach powiązanych z routingiem wykorzystana zostania aplikacja BookInfo.
+Jest to przykładowa aplikacja przygotowana przez autorów Istio, składająca się z grupy komunikujących
+się ze sobą serwisów.
+Jeden z nich - review - jest uruchomiony w 3 różnych wersjach, co będzie szczególnie istotne w scenariuszu związanym
+z \textit{Traffic Shift}.
+Uruchomienie przykładu zostało zaprezentowane na rysunku~\ref{fig:run-bookinfo}.
 
-\end{itemize}
-
-\bigskip
-
-
-\section{Przykłady konfiguracji powiązanej z routingiem}\label{sec:lab-routing}
-
-Na potrzeby tego laboratorium, Istio powinno być zainstalowano z wykorzystaniem profilu \textit{demo}
-oraz uruchomienie przykładu demonstracyjnego \textit{BookInfo}:
 \begin{figure}[h!]
     \centering
     \includegraphics[width=8cm]{assets/images/code/run_bookinfo}
     \caption{Uruchomienie serwisów demonstracyjnych Istio - BookInfo}
     \label{fig:run-bookinfo}
 \end{figure}
+\bigskip
 
-\subsection{Traffic Shift}\label{subsec:lab-routing-traffic-shift}
+Pierwsza linia skryptu z rysunku~\ref{fig:run-bookinfo} odpowiada za uruchomienie Istio z profilem demonstracyjnym.
+Kolejna z nich wymusza na systemie automatyczne dołączanie sidecar proxy - Envoy - do każdego z uruchamianych serwisów.
+Następnie uruchamiany jest opisana wyżej aplikacja demonstracyjna - odpowiednio serwisy oraz brama wejściowa do systemu.
+Skrypt uruchamiany w ostatniej linii został zaprezentowany na rysunku~\ref{fig:init_dest_rules_review} i odpowiada za
+odpowiednie oznaczenie różnych wersji serwisu review.
+Dokładniej, konfiguracja z tego pliku nakazuje stworzenie CRD typu DestinationRule (opcja \textit{kind}),
+który przydzieli każdą z instancji serwisu reviews (opcja \textit{host}) do odpowiedniego podzbioru (\textit{subset: name}),
+w zależności od określonej dla niej wartości parametru \textit{label: version}.
 
-Jak opisano w rozdziale~\ref{sec:routing}, \textit{Traffic Shift} jest procesem pozwalającym
-na rozdzielenie żądań pomiędzy różne wersje tego samego serwisu.
-Aby to osiągnąć w Istio, konieczne jest wykorzystanie odpowiedniej konfiguracji VirtualService.
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=8cm]{assets/images/code/run_bookinfo}
+    \caption{Konfiguracja inicjująca DestinationRule rozróżniające wersje serwisu reviews}
+    \label{fig:init_dest_rules_review}
+\end{figure}
+\bigskip
+%
+%\subsubsection{Traffic Shift}\label{subsec:lab-routing-traffic-shift}
+%
+%Jak opisano w rozdziale~\ref{sec:routing}, \textit{Traffic Shift} jest procesem pozwalającym
+%na rozdzielenie żądań pomiędzy różne wersje tego samego serwisu.
+%Aby to osiągnąć w Istio, konieczne jest wykorzystanie odpowiedniej konfiguracji VirtualService.
+%
+%\begin{figure}[h!]
+%    \centering
+%    \includegraphics[width=6cm]{assets/images/code/traffic_shift}
+%    \caption{Konfiguracja rozdzielająca żądania pomiędzy różne wersje tego samego serwisu}
+%    \label{fig:traffic-shift-config}
+%\end{figure}
+%
+%Aby wgrać ją do uruchomionego systemu konieczne jest wykorzystanie komendy:
+%\begin{figure}[h!]
+%    \centering
+%    \includegraphics[width=6cm]{assets/images/code/apply-traffic-shift}
+%    \caption{Wgranie konfiguracji Traffic Shift do systemu}
+%    \label{fig:apply-traffic-shift}
+%\end{figure}
+%
+%\bigskip
+%
+%Wykorzystanie powyższej konfiguracji spowoduje rozłożenie żądań przychodzących do serwisu \textit{reviews}
+%pomiędzy wersje v1 i v2 w proporcji 90:10.
+%Żadne z nich nie będzie przekierowane do trzeciej wersji serwisu.
+%Potwierdzić działanie tej funkcjonalności można obserwując metryki na uruchomionym wcześniej dashboardzie Kiali.
+%
+%\textcolor{red}{FIXME: wstawić zrzut z narzędzia}
 
+\section{Scenariusz 1: Traffic Shift}\label{sec:lab-traffic-shift}
+
+Celem tego scenariusza jest demonstracja możliwości Istio związanych z rozdzieleniem żądań pomiędzy różne wersje tego
+samego serwisu.
+Progiem początkowym scenariusza jest Istio zainstalowane z profilem demo oraz aplikacja BookInfo, uruchomione zgodnie
+z opisem z sekcji~\ref{sec:istio-installation}.
+\bigskip
+
+Mechanizm \textit{traffic shift} (dokładniej opisany w rozdziale~\ref{sec:routing}) pozwala na rozdzielenie żądań pomiędzy różne
+instancje tego samego serwisu.
+W przypadku Istio w celu osiągnięcia tej funkcjonalności konieczne jest wykorzystanie odpowiednich konfiguracji dla prymitywów
+DestinationRule oraz Virtual Service.
+Pierwsza z nich została opisany w sekcji~\ref{sec:istio-installation}, natomiast druga została przedstawiona na rysunku~\ref{fig:traffic-shift-config}.
 \begin{figure}[h!]
     \centering
     \includegraphics[width=6cm]{assets/images/code/traffic_shift}
-    \caption{Konfiguracja rozdzielająca żądania pomiędzy różne wersje tego samego serwisu}
+    \caption{Konfiguracja \textit{traffic shift}}
     \label{fig:traffic-shift-config}
 \end{figure}
-
-Aby wgrać ją do uruchomionego systemu konieczne jest wykorzystanie komendy:
-\begin{figure}[h!]
-    \centering
-    \includegraphics[width=6cm]{assets/images/code/apply-traffic-shift}
-    \caption{Wgranie konfiguracji Traffic Shift do systemu}
-    \label{fig:apply-traffic-shift}
-\end{figure}
-
 \bigskip
 
-Wykorzystanie powyższej konfiguracji spowoduje rozłożenie żądań przychodzących do serwisu \textit{reviews}
-pomiędzy wersje v1 i v2 w proporcji 90:10.
-Żadne z nich nie będzie przekierowane do trzeciej wersji serwisu.
-Potwierdzić działanie tej funkcjonalności można obserwując metryki na uruchomionym wcześniej dashboardzie Kiali.
+Konfiguracja załączona na rysunku~\ref{fig:traffic-shift-config} definiuje, że 90\% żądań kierowanych do serwisu reviews
+zostanie obsłużonych przez wersję przypisaną do podzbioru v1, natomiast pozostałe 10\% przez tą przypisaną do podzbioru v2.
+Warto zauważyć, że spowoduje to także wykluczenie 3 wersji z obsługi żądań.
+Efekt wgrania tej konfiguracji do systemu oraz kilkukrotnego odświeżenia aplikacji BookInfo widoczny jest na rysunku~\ref{fig:traffic-shift-result}.
 
-\textcolor{red}{FIXME: wstawić zrzut z narzędzia}
+\textcolor{red}{FIXME: zrzut z kiali - traffic shift}
 
-\subsection{Fault injection}\label{subsec:lab-routing-fault-injection}
+\section{Scenariusz 2: Symulacja występowania błędów w systemie}\label{sec:lab-fault-latency-injection}
 
-Mechanizm \textit{Fault injection} (dokładniej opisany w rozdziale~\ref{sec:routing}) pozwala na symulację występowania błędów
-w ruchu sieciowym, a dzięki temu umożliwia przetestowanie zachowania systemu w tej sytuacji.
-W Istio aby osiągnąć tą funkcjonalność wystarczy wgrać odpowiednio skonfigurowany VirtualService.
-Przykładowa konfiguracja została dołączona na rysunku~\ref{fig:fault-injection-config}.
+Celem tego scenariusza jest demonstracja możliwości Istio powiązanych z symulacją występowania błędów w systemie na nim opartym.
+Progiem początkowym, podobnie jak dla scenariusza 1, jest zainstalowanie Istio z profilem demo oraz uruchomienie aplikacji BookInfo
+(tym razem nie jest konieczne ustawienie DestinationRule - żądania będą domyślnie rozkładane równomiernie pomiędzy wszystkie
+instancje serwisu reviews).
+Ponadto zmiany konfiguracyjne w tym przypadku dotyczyć będą serwisu details.
+\bigskip
+
+W tym scenariuszu poruszone zostaną 3 elementy związane z symulacją występowania błędów w systemie:
+\begin{itemize}
+    \item Fault injection - symulacja zwrócenie kodu błędu przez daną instancję serwisu
+    \item Latency injection - symulacja występowania opóźnienia podczas próby połączenia z danym serwisem
+    \item Request timeout - przerywanie żądań, których obsługa trwa dłużej niż czas określony w konfiguracji
+\end{itemize}
+
+Wszystkie wymienione elementy został dokładniej opisane w rozdziale~\ref{sec:routing}.
+\bigskip
+
+\subsection{Fault injection}\label{subsec:lab2-fault-injection}
+Jak wcześniej wspomniano, fault injection jest mechanizmem pozwalającym na symulację zwracania przez dany serwis
+konkretnego kodu błędu.
+Podobnie jak w przypadku \textit{traffic shift} omawianego w scenariuszu 1, aby osiągnąć tą funkcjonalność wystarczy
+wgrać odpowiednią konfigurację prymitywu Virtual Service - przykład takiej został przedstawiony na rysunku~\ref{fig:fault-injection-config}
 \begin{figure}[h!]
     \centering
     \includegraphics[width=6cm]{assets/images/code/fault_injection}
@@ -147,64 +191,342 @@ Przykładowa konfiguracja została dołączona na rysunku~\ref{fig:fault-injecti
 \end{figure}
 \bigskip
 
-Zgodnie z konfiguracją przedstawioną na rysunku~\ref{fig:fault-injection-config} 1 na 10 żądań wysyłanych
-przez użytkownika \textit{test} będzie zwracało kod 500 - oznaczający błąd po stronie serwisu.
+Aby nie utrudniać pracy innym użytkownikom systemu, ta konfiguracja została przypisana tylko do jednego z nich - \textit{test}.
+Zostało to określone w parametrze \textit{match}, którego wartością jest mapa wskazująca na pole \textit{end-user} z nagłówków
+przekazywanego żądania.
+Jeśli żądanie zostanie wywołane przez użytkownika pasującego do określonych filtrów, to zostanie dla niego wywołana logika
+opisana w dalszej części konfiguracji.
+W innym przypadku zostanie wywołana część, która nie zawiera wpisu \textit{match}.
+\bigskip
 
-\subsection{Latency injection}\label{subsec:lab-routing-latency-injection}
+Najważniejszym elementem konfiguracji z rysunku~\ref{fig:fault-injection-config} jest część rozpoczynająca się słowem kluczowym
+\textit{fault}.
+Definiuje ona, że 10\% żądań trafiających do serwisu details automatycznie zwróci kod 500 - co w HTTP oznacza błąd po stronie serwisu.
+\bigskip
 
-Mechanizm \textit{Latency Injection} (dokładniej opisany w rozdziale~\ref{sec:routing}) pozwala na symulację występowania
-opóźnień w sieci wewnątrz klastra.
-Jest to funkcjonalność unikalna dla Istio - żadna z analizowanych implementacji Service Mesh jej nie udostępnia.
-Analogicznie jak w przypadku \textit{fault injection}, \textit{latency injection} jest wgrywane poprzez konfigurację
-odpowiedniego VirtualService:
+Efekt tej konfiguracji może być zaobserwowany na rysunku~\ref{fault-injection-result}
+
+\textcolor{red}{FIXME: zrzut z dashboardu}
+
+\subsection{Latency injection}\label{subsec:lab2-latency-injection}
+
+Opóźnienia występujące podczas komunikacji z konkretnym serwisem można zasymulować w sposób bardzo podobny do tego poznanego
+w sekcji związanej z fault injection.
+W tym przypadku jednak w części konfiguracji odpowiedzialnej za definicję błędu, zamiast mapy \textit{abort} pojawia się
+\textit{delay}, a zamiast zwracanego kodu błędu definiowany jest czas, po upływie którego obsługa żądania będzie kierowana do serwisu.
+Przykład takiej konfiguracji został zaprezentowany na rysunku~\ref{fig:latency-injection-config}.
 \begin{figure}[h!]
     \centering
     \includegraphics[width=6cm]{assets/images/code/latency_injection}
     \caption{Przykładowa konfiguracja Latency Injection}
     \label{fig:latency-injection-config}
 \end{figure}
+\bigskip
 
-Zgodnie z konfiguracją przedstawioną na rysunku~\ref{fig:latency-injection-config} 1 na 10 żądań wysyłanych
-przez użytkownika \textit{test} będzie wykonywanych z symulowanym opóźnieniem wynoszącym około 5 sekund.
+Podobnie jak w przypadku \textit{fault injection}, ta konfiguracja dotyczy jedynie użytkownika \textit{test}.
+Tym razem jednak 10\% jego żądań będzie miało 5s opóźnienia (parametr \textit{fixedDelay}).
+Efekt wgrania tej konfiguracji jest widoczny na rysunku~\ref{fig:latency-injection-result}
 
-\subsection{Request timeouts}\label{subsec:lab-routing-request-timeouts}
+\textcolor{red}{FIXME: zrzut z kiali / narzędzi deweloperskich - latency injection}
 
-Mechanizm \textit{Request timeouts} pozwala na określenie czasu, po którym żądanie zostanie przerwane - co pozwala na
-odciążenie zasobów systemu w sytuacji, w której na przykład żądanie utknie w nieskończonej pętli na skutek błędnej implementacji
-kodu jednego z serwisów.
-Analogicznie jak w omawianych wcześniej przypadkach, skorzystanie z tej funkcjonalności wymaga jedynie wgrania odpowieniej
-konfiguracji VirtualService.
+\subsection{Request timeout}\label{subsec:lab2-request-timeout}
+
+\textit{Request timeout} jest funkcjonalnością, którą można przetestować poprzez rozszerzenie konfiguracji powiązanej
+z \textit{latency injection}.
+W tym przypadku, poza określeniem stałej wartości opóźnienia, w konfiguracji VirtualService znajduje się także wpis \textit{timeout},
+który określa po jakim czasie żądania kierowane do serwisu details powinny zostać przerwane.
+Przykład takiej konfiguracji został zaprezentowany na rysunku~\ref{fig:request-timeout-config}.
 \begin{figure}[h!]
     \centering
     \includegraphics[width=6cm]{assets/images/code/request_timeout}
     \caption{Przykładowa konfiguracja Request Timeout}
     \label{fig:request-timeout-config}
 \end{figure}
+\bigskip
 
-Konfiguracja przedstawiona na rysunku~\ref{fig:request-timeout-config} jest rozwinięciem \textit{latency injection}.
-W tym przypadku 1 na 10 żądań od użytkownika \textit{test} będzie mieć opóźnienie wynoszące 15 sekund,
-jednak zostaną one przerwane po 2 sekundach, dzięki czemu skutecznie skrócą czas i zasoby wykorzystywane przez potencjalnie
-niedziałające żądanie.
+Zgodnie z konfiguracją zaprezentowaną na rysunku~\ref{fig:request-timeout-config} 50\% żądań kierowanych przez użytkownika \textit{test}
+do serwisu details będzie się spotykać z 15 sekundowym opóźnieniem.
+Jednak użytkownik nie będzie musiał czekać na potencjalny błąd aż tyle czasu - żądanie zostanie przerwane po około 2 sekundach.
+Efekt tej konfiguracji jest widoczny na rysunku~\ref{fig:request-timeout-result}.
+\textcolor{red}{FIXME: zrzut z kiali / narzędzi deweloperskich}
 
-\section{Przykłady konfiguracji powiązanej z bezpieczeństwem}\label{sec:lab-security}
+\section{Scenariusz 3: Bezpieczeństwo}\label{sec:lab-security}
 
-\subsection{Wykorzystanie mTLS}\label{subsec:lab-security-mtls}
+Celem tego scenariusza jest demonstracja możliwości Istio związanych z zapewnieniem bezpieczeństwa systemu uruchomionego w oparciu o nie.
+Progiem początkowym scenariusza jest Istio zainstalowane z profilem default.
+Część z prezentowanych przykładów powinna działać poza Istio, a więc ważne jest, żeby nie ustawiać automatycznego wstrzykiwania
+Enovy (\textit{istio-injection} powinno zostać ustawione jako domyślnie zablokowane).
+\bigskip
 
-\subsection{Uwierzytelnienie i autoryzacja oparta na tokenach JWT}\label{subsec:lab-security-jwt}
+Ten scenariusz jest podzielony na 3 części, odpowiadające różnym funkcjonalnościom związanym z bezpieczeństwem:
+\begin{itemize}
+    \item Szyfrowanie komunikacji w oparciu o protokół mTLS
+    \item Uwierzytelnienie i autoryzacja oparta na tokenach JWT
+    \item Tworzenie logów dostępu do serwisów (jako wstępny krok audytu)
+\end{itemize}
+\bigskip
 
-\subsection{Przeprowadzanie audytów systemu}\label{subsec:lab-security-audit}
+\subsection{Szyfrowanie komunikacji w oparciu o protokół mTLS}\label{subsec:lab3-mtls}
 
+W tej części scenariusza zweryfikowane zostaną domyślne ustawienia Istio powiązane z mTLS oraz przedstawione
+zostaną różne możliwości dodatkowej konfiguracji takiego połączenia - ustawiając dokładniejsze restrykcje dotyczące
+całych przestrzeni nazw lub pojedynczych serwisów.
+\bigskip
+
+Pierwszym krokiem tego scenariusza będzie utworzenie przestrzeni nazw \textit{foo}, \textit{bar} oraz \textit{legacy},
+a także utworzeniu w nich instancji serwisów \textit{httpbin} oraz \textit{sleep}.
+Są to serwisy dostarczone przez twórców Istio, a jedynym znaczącym elementem ich funkcjonalności jest upublicznianie
+usługi \textit{/headers}, do której kierowane będą testowe żądania w tym scenariuszu.
+Opisane powyżej operacje mogą zostać wykonane w oparciu o skrypt załączony na rysunku~\ref{fig:init-mtls}
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=6cm]{assets/images/code/init-mtls}
+    \caption{Inicjalizacja serwisów wymaganych do zaprezentowania mTLS}
+    \label{fig:init-mtls}
+\end{figure}
+\bigskip
+
+Warto tu zwrócić uwagę na wykorzystanie komendy \textit{istioctl kube-inject (...)/sleep.yaml} - oznacza ona, że wraz
+z serwisem wstrzykiwany jest także sidecar proxy w postaci Envoy.
+Oznacza to, że serwisy uruchomione w przestrzeni nazw \textit{legacy} nie będą konfigurowane automatycznie wraz
+z tymi należącymi do przestrzeni \textit{foo} oraz \textit{bar}.
+\bigskip
+
+Jak wcześniej wspomniano, mTLS w Istio jest domyślnie włączony.
+Ze względu na to, że tylko serwisy umieszczone w przestrzeniach \textit{foo} i \textit{bar} posiadają sidecar proxy
+(a więc tylko one należą bezpośrednio do Service Mesh), tylko między nimi będzie domyślnie ustawiony mTLS.
+Można to zweryfikować korzystając z komend zaprezentowanych na rysunku~\ref{fig:mtls-verify}
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=6cm]{assets/images/code/mtls-verify}
+    \caption{Weryfikacja wykorzystania mTLS podczas komunikacji między serwisami}
+    \label{fig:mtls-verify}
+\end{figure}
+\bigskip
+
+Jeśli zapytanie będzie skierowane do serwisu pochodzącego z przestrzeni \textit{foo} lub \textit{bar}, to komenda z rysunku~\ref{fig:mtls-verify}
+zwróci odpowiedni nagłówek.
+W przypadku skierowania żądania do serwisu z przestrzeni \textit{legacy} - odpowiedź będzie pusta.
+Wskazuje to, że przy domyślnych ustawieniach Istio mTLS jest włączony.
+\bigskip
+
+Trzeba jednak zauważyć, że domyślna konfiguracja dostarcza obsługę mTLS, ale nie wymusza jej respektowania przez serwisy.
+W tym celu konieczne jest zastosowanie odpowiedniej konfiguracji PeerAuthentication, której przykład został zaprezentowany
+na rysunku~\ref{fig:mtls-strict}
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=6cm]{assets/images/code/mtls-strict}
+    \caption{Konfiguracja STRICT mTLS}
+    \label{fig:mtls-strict}
+\end{figure}
+\bigskip
+
+Wgranie tej konfiguracji wymusza korzystanie z mTLS podczas przesyłania żądań do serwisów podlegających pod Istio.
+Oznacza to, że wszystkie żądania kierowane z przestrzeni \textit{legacy} zostaną zablokowane.
+Efekt ten można zaobserwować poprzez uruchomienie skryptu z rysunku~\ref{fig:mtls-check}.
+Jest to skrypt wywołujący po kolei żądania między wszystkimi przestrzeniami nazw.
+Na rysunku~\ref{fig:mtls-strict-verify} zaprezentowano wyjście z uruchomienia tego skryptu - potwierdza ono brak połączenia
+serwisów z przestrzeni nazw \textit{legacy} z pozostałymi elementami systemu.
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=6cm]{assets/images/code/mtls-check}
+    \caption{Skrypt testujący połączenie miedzy serwisami z różnych przestrzeni nazw}
+    \label{fig:mtls-check}
+\end{figure}
+\bigskip
+
+\textcolor{red}{FIXME: wyjście ze skryptu testującego STRICT}
+
+Tego typu konfiguracja może być dopasowana także do konkretnych przestrzeni nazw lub pojedynczych serwisów.
+W celu osiągnięcia takiej funkcjonalności należy utworzyć rozszerzyć konfigurację PeerAuthentication o odpowiedni selector.
+Przykład takiej konfiguracji zawarty został na rysunku~\ref{fig:mtls-workload}.
+W tym przypadku tryb STRICT jest wymagany tylko dla serwisu httpbin należącego do przestrzeni nazw foo.
+Można do zweryfikować poprzez ponowne wywołanie skryptu z rysunku~\ref{fig:mtls-check}.
+Jego wyjście zostało zaprezentowane na rysunku~\ref{fig:mtls-workload-verify}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=6cm]{assets/images/code/mtls-workload}
+    \caption{Konfiguracja STRICT dla serwisu httpbin należącego do przestrzeni nazw foo}
+    \label{fig:mtls-workload}
+\end{figure}
+\bigskip
+
+\textcolor{red}{FIXME: wyjscie ze skryptu testującego STRICT dla workloadu}
+
+\subsection{Uwierzytelnienie i autoryzacja oparta na tokenach JWT}\label{subsec:lab3-jwt}
+
+W tej części scenariusza omówione zostanie uwierzytelnienie i autoryzacja oparte na tokenach JWT.
+Oba te pojęcia zostały dokładniej opisane w rozdziale~\ref{sec:trust}.
+Na potrzeby przeprowadzenia testów konieczne będzie udostępnienie serwisu httpbin.foo jako Ingress Gateway - co można
+osiągnąć uruchamiając konfigurację przedstawioną na rysunku~\ref{fig:jwt-ingress}.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=6cm]{assets/images/code/jwt-ingress}
+    \caption{Konfiguracja uruchamiająca serwis httpbin.foo jako Ingress Gateway}
+    \label{fig:jwt-ingress}
+\end{figure}
+\bigskip
+
+Następnie zalecane będzie utworzenie kilku zmiennych środowiskowych, dzięki którym ułatwione będzie późniejsze zademonstrowanie
+konkretnych funkcjonalności - zmienne te zostały zaprezentowane na rysunku~\ref{fig:jwt-env-variables}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=6cm]{assets/images/code/jwt-env-variables}
+    \caption{Zmienne środowiskowe zalecane do wykorzystania w tym scenariuszu}
+    \label{fig:jwt-env-variables}
+\end{figure}
+\bigskip
+
+Kolejnym krokiem scenariusza będzie skonfigurowanie serwisu odrywającego rolę Ingress Gateway, aby weryfikował poprawność
+tokenów przekazywanych w nagłówkach żądania.
+Wykorzystamy do tego JSON Web Key Set (JWKS) udostępniany przez Istio - a więc zbiór kluczy publicznych pasujących
+do klucza prywatnego, na podstawie którego wygenerowane zostały tokeny umieszczone wcześniej w zmiennych środowiskowych.
+Na podstawie tych kluczy JWKS będzie w stanie zweryfikować poprawność przesyłanego tokena.
+Wymagana konfiguracja została zaprezentowana na rysunku~\ref{fig:jwt-request-authentication}.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=6cm]{assets/images/code/jwt-request-authentication}
+    \caption{Konfiguracja Ingress Gateway do komunikacji z JWKS}
+    \label{fig:jwt-request-authentication}
+\end{figure}
+\bigskip
+
+Dzięki tej konfiguracji tokeny zawarte w nagłówkach żądań będą weryfikowane z JWKS i jeśli nie będą poprawne, zwrócony zostanie
+kod błędu 401 - Not Authorized.
+Efekt ustawionej konfiguracji można sprawdzić poprzez wykorzystanie komendy zaprezentowanej na rysunku~\ref{fig:jwt-example-curl}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=6cm]{assets/images/code/jwt-example-curl}
+    \caption{Przykład żądania pozwalającego na weryfikację konfiguracji opartej na JWT}
+    \label{fig:jwt-example-curl}
+\end{figure}
+\bigskip
+
+Jeśli pod zmienną \textit{TOKEN} zostanie podstawiony dowolny z tokenów zdefiniowanych wcześniej jako zmienne środowiskowe,
+żądanie zwróci kod 200.
+W przypadku ustawienia niepoprawnego tokenu, na przykład \textit{Authorization: Bearer invalid-token} - zostanie zwrócony kod 401.
+\bigskip
+
+Trzeba jednak zwrócić uwagę, że w tej konfiguracji weryfikowane są tokeny zawarte w nagłówkach żądań - jednak jeśli żądanie
+takich nie posiada, zostanie poprawnie przepuszczone (można to zweryfikować pomijając ustawienie nagłówka \textit{Authorization}
+w przykładzie z rysunku~\ref{fig:jwt-example-curl}).
+W celu wymuszenia posiadania tokena, można zastosować konfigurację zaprezentowaną na rysunku~\ref{fig:jwt-valid-token}.
+Blokuje ona wszystkie żądania, które pochodzą od podmiotów o niezdefiniowanej tożsamości (a więc nie zawierające tokena).
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=6cm]{assets/images/code/jwt-valid-token}
+    \caption{Konfiguracja blokująca połączenie, jeśli nie zdefiniowano tożsamości podmiotu wywołującego żądanie}
+    \label{fig:jwt-valid-token}
+\end{figure}
+\bigskip
+
+Kolejnym krokiem scenariusza będzie zapewnienie autoryzacji użytkownika do konkretnego zasobu.
+Typowym podejściem do takich problemów jest zastosowanie zbioru ról i grup, których posiadanie determinuje dostęp
+do danej usługi.
+Aby skonfigurować tego typu funkcjonalność, konieczne jest wykorzystanie odpowiednich prymitywów - RequestAuthentication
+oraz AuthorizationPolicy.
+Przykład takiej konfiguracji został zaprezentowany na rysunku~\ref{fig:jwt-roles}.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=6cm]{assets/images/code/jwt-roles}
+    \caption{Konfiguracja umożliwiająca dostęp do zasobów tylko, jeśli użytkownik należy do określonej grupy}
+    \label{fig:jwt-roles}
+\end{figure}
+\bigskip
+
+W tym przypadku w tokenie zaszyfrowana jest lista grup, do których przypisany jest dany użytkownik.
+Konfiguracja z rysunku~\ref{fig:jwt-roles} składa się z dwóch części.
+Pierwsza z nich definiuje prymityw RequestAuthentication określający JWKS, z którego ma korzystać serwis httpbin.foo
+w celu uwierzytelnienia tokena.
+Druga z nich określa, że dostęp do usług z tego serwisu będzie przyznany tylko wtedy, kiedy zgadzać się będzie
+podmiot składający żądanie (\textit{requestPrincipals}) oraz w jego rozszyfrowanym tokenie znajdzie się odpowiednia grupa.
+\bigskip
+
+Działanie tej konfiguracji można zweryfikować ponownie korzystając z komendy załączonej na rysunku~\ref{fig:jwt-example-curl},
+tym razem ustawiając odpowiednio wartość zmiennej \textit{TOKEN} na \textit{TOKEN\_WITH\_ROLES} (zwróci odpowiedź 200)
+lub na \textit{TOKEN\_WITHOUT\_ROELS} (zwróci 403 - Forbidden).
+
+\subsection{Tworzenie logów dostępu do serwisów}\label{subsec:lab3-access-logs}
+
+Ostatnią częścią scenariusza związanego z bezpieczeństwem systemu jest umożliwienie audytu systemu.
+W tym przypadku nacisk zostanie położony na zapis logów dostępu do serwisów.
+Oznacza to, że za każdym razem jak do serwisu trafi żądanie, to w jego logach będzie można znaleźć informację
+o jego pochodzeniu.
+\bigskip
+
+W tym przypadku ponownie skorzystamy z serwisów httpbin.foo oraz sleep.foo.
+Ważne jest, żeby oba zostały wstrzyknięte wraz z sidecar proxy w postaci Envoy, gdyż to właśnie on będzie zapisywać
+informację o przychodzącym połączeniu.
+\bigskip
+
+Aby umożliwić zapisywanie logów dostępu do serwisów należy odpowiednio skonfigurować prymityw Telemetry, na przykład
+w sposób zaprezentowany na rysunku~\ref{fig:access-logs-config}
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=6cm]{assets/images/code/access-logs-config}
+    \caption{Konfiguracja wymuszająca zapis logów dostępu do serwisów}
+    \label{fig:access-logs-config}
+\end{figure}
+\bigskip
+
+W tym momencie pozostaje jedynie wykonanie przykładowych żądań między serwisami httpbin.foo i sleep.foo
+oraz weryfikacja obecności odpowiednich logów.
+Można to osiągnąć korzystając z komend z rysunku~\ref{fig:access-logs-verify}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=6cm]{assets/images/code/access-logs-verify}
+    \caption{Komendy pozwalające na weryfikację działania logów dostępu}
+    \label{fig:access-logs-verify}
+\end{figure}
+\bigskip
+
+Warto zwrócić uwagę na fakt, iż logi dostępu są zapisane zarówno po stronie serwisu wywołującego żądanie, jak i tego będącego
+jego celem.
+Ponadto logi dostępu są zapisane w kontenerze zawierającym sidecar proxy, a nie bezpośrednio w logach serwisu.
+Może to być użyteczny element przy późniejszej analizie, gdyż logi dostępu nie będą się mieszać z tymi związanymi
+z działaniem serwisu.
+Przykład zapisanego logu został zaprezentowany na rysunku~\ref{access-logs-example}
+
+\textcolor{red}{FIXME: dodać zrzut z logów envoy z wpisem o logach dostępu}
 
 \section{Podsumowanie przeprowadzonych przykładów laboratoryjnych}\label{sec:demo-summary}
 
-Tu można będzie opisać, że na podstawie przeprowadzonych testów laboratoryjnych udało się potwierdzić, że elementy
-wskazane podczas analizy jako kluczowe dla zapewnienia funkcjonalności routingu oraz bezpieczeństwa faktycznie są możliwe
-do osiągnięcia z wykorzystaniem Istio.
-Do rozważenia pozostaje tutaj sposób dołączenia konfiguracji - czy umieścić ją w rozdziale jako listeningi,
-dołączyć do pracy w postaci instrukcji laboratoryjnych (a w rozdziale tylko opisać słownomuzycznie, ewentualnie opierając się na fragmentach konfiguracji),
-czy po prostu możliwe będzie dołączenie repozytorium z kodem źródłowym.
-\textcolor{red}{FIXME: Do ustalenia w jaki sposób demonstrować konfigurację}
+W ramach tego rozdziału zaprezentowane zostały scenariusze dla 3 typowych zastosowań Service Mesh.
+Wszystkie zostały przygotowane w oparciu o Istio.
+Wybór scenariuszy był bezpośrednio zależny od przeprowadzonej w poprzednich rozdziałach analizy.
+\bigskip
 
+Scenariusz 1 - traffic shift - pozwolił na pozytywną weryfikację możliwości Istio związanych z rozkładaniem żądań pomiędzy różne
+wersje tego samego serwisu.
+Jest to użyteczna praktyka, jeśli celem jest weryfikacja działania nowej wersji serwisu, zostawiając starą dla większości użytkowników
+(tak zwany Canary Deployment).
+\bigskip
 
+Scenariusz 2 - symulacja błędów systemu - pozwolił na pozytywną weryfikację możliwości Istio związanych z symulacją sytuacji
+niepożądanych.
+Dzięki temu Istio dostarcza cenne narzędzie pozwalające na rozwój odporności wspieranego systemu.
+Kluczowa jest tutaj pozytywna weryfikacja latency injection - jako iż jest to funkcjonalność, której nie wspiera żadna
+inna implementacja Service Mesh niż Istio.
+\bigskip
 
+Scenariusz 3 - bezpieczeństwo - pozwolił na pozytywną weryfikację możliwości Istio w tym właśnie zakresie.
+Jest to zdecydowanie najbardziej złożony scenariusz ze wszystkich prezentowanych w tym rozdziale, jednak z wykorzystaniem
+dokumentacji i przykładów dostarczanych przez Istio proces ten wciąż należy zaliczyć do prostych w realizacji.
+\bigskip
 
+Na koniec warto zauważyć, że różne źródła (na przykład~\cite{mastering-service-mesh}) wskazywały Istio jako narzędzie
+wymagające dużego nakładu pracy, nawet w celu uruchomienia jedynie domyślnych przykładów.
+Przedstawione scenariusze udowodniły, że nie jest to prawda - samo uruchomienie Istio jest kwestią wywołania pojedynczego
+skryptu z odpowiednio dobranym profilem.
+Ten fakt jest o tyle istotny, że podważa element wskazywany jako największa zaleta konkurencyjnego rozwiązania - Linkerd.
+Skoro Linkerd przekłada prostotę nad ilość domyślnych funkcjonalności, a Istio wciąż pozostaje bardzo proste do wdrożenia, oferując
+jednocześnie znacznie szerszy zbiór funkcjonalności, to tym bardziej należy wskazać właśnie tą drugą jako najbardziej uniwersalną
+implementację Service Mesh.
