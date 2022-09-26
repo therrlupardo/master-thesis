@@ -60,6 +60,10 @@ wykorzystany będzie profil default.
 
 Aby w pełni móc skorzystać z prezentowanych funkcjonalności warto jest wywołać komendy zaprezentowane na rysunku~\ref{fig:minukube-tunnel-kiali}.
 Obie komendy powinny być uruchomione w tle - najlepiej w osobnych konsolach.
+
+FIXME: tu trzeba jeszzce dołożyć:
+$ kubectl apply -f samples/addons
+$ kubectl rollout status deployment/kiali -n istio-system
 \begin{figure}[h!]
     \centering
     \includegraphics[width=6cm]{assets/images/code/kiali_minikube_tunnel}
@@ -100,36 +104,6 @@ w zależności od określonej dla niej wartości parametru \textit{label: versio
     \label{fig:init_dest_rules_review}
 \end{figure}
 \bigskip
-%
-%\subsubsection{Traffic Shift}\label{subsec:lab-routing-traffic-shift}
-%
-%Jak opisano w rozdziale~\ref{sec:routing}, \textit{Traffic Shift} jest procesem pozwalającym
-%na rozdzielenie żądań pomiędzy różne wersje tego samego serwisu.
-%Aby to osiągnąć w Istio, konieczne jest wykorzystanie odpowiedniej konfiguracji VirtualService.
-%
-%\begin{figure}[h!]
-%    \centering
-%    \includegraphics[width=6cm]{assets/images/code/traffic_shift}
-%    \caption{Konfiguracja rozdzielająca żądania pomiędzy różne wersje tego samego serwisu}
-%    \label{fig:traffic-shift-config}
-%\end{figure}
-%
-%Aby wgrać ją do uruchomionego systemu konieczne jest wykorzystanie komendy:
-%\begin{figure}[h!]
-%    \centering
-%    \includegraphics[width=6cm]{assets/images/code/apply-traffic-shift}
-%    \caption{Wgranie konfiguracji Traffic Shift do systemu}
-%    \label{fig:apply-traffic-shift}
-%\end{figure}
-%
-%\bigskip
-%
-%Wykorzystanie powyższej konfiguracji spowoduje rozłożenie żądań przychodzących do serwisu \textit{reviews}
-%pomiędzy wersje v1 i v2 w proporcji 90:10.
-%Żadne z nich nie będzie przekierowane do trzeciej wersji serwisu.
-%Potwierdzić działanie tej funkcjonalności można obserwując metryki na uruchomionym wcześniej dashboardzie Kiali.
-%
-%\textcolor{red}{FIXME: wstawić zrzut z narzędzia}
 
 \section{Scenariusz 1: Traffic Shift}\label{sec:lab-traffic-shift}
 
@@ -461,7 +435,8 @@ Oznacza to, że za każdym razem jak do serwisu trafi żądanie, to w jego logac
 o jego pochodzeniu.
 \bigskip
 
-W tym przypadku ponownie skorzystamy z serwisów httpbin.foo oraz sleep.foo.
+W tym przypadku ponownie skorzystamy z serwisów httpbin oraz sleep - tym razem jednak dla powinny być one uruchomione
+w przestrzeni nazw \textit{detault}.
 Ważne jest, żeby oba zostały wstrzyknięte wraz z sidecar proxy w postaci Envoy, gdyż to właśnie on będzie zapisywać
 informację o przychodzącym połączeniu.
 \bigskip
