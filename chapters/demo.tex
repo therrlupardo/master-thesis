@@ -1,8 +1,8 @@
 \chapter{Przykłady wykorzystania Service Mesh w środowisku laboratoryjnym}\label{ch:demo}
 
 W poprzednich rozdziałach przeanalizowane zostały teoretyczne możliwości różnych implementacji Service Mesh.
-Pozwoliło to na wykazanie szeregu cech, które powinny spełniać najlepsze z nich oraz selekcję jednego narzędzia,
-które wyróżnia się największą uniwersalnością - Istio.
+Przedstawiony został zbiór cech, które powinny być wspierane przez najlepsze spośród nich.
+Finalnie wybrana została jedna implementacja, która wyróżniła się największą uniwersalnością - Istio.
 W tym rozdziale przedstawione zostaną przykłady, pozwalające na weryfikację możliwości udostępnianych operatorowi przez
 tą implementację Service Mesh.
 \bigskip
@@ -30,11 +30,13 @@ w kontekście wypełniania zasad określanych akronimem ORASTAR.
 Natomiast \textit{routing} oraz bezpieczeństwo, na podstawie których przygotowane zostały opisane wyżej scenariusze,
 są zasadami, w których Istio wyróżnia się najbardziej ze wszystkich analizowanych narzędzi.
 
+
 \section{Wymagania początkowe}\label{sec:requirements}
 
 W celu odtworzenia badania zalecane jest skorzystanie z systemu operacyjnego Linux.
 Wymagane jest także posiadanie dowolnej wersji Kubernetesa - przykłady zostały przygotowane w oparciu o wersję
 \textit{minikube}~\cite{minikube} uruchomioną ze sterownikiem \textit{--driver=docker}.
+
 
 \section{Instalacja Istio}\label{sec:istio-installation}
 
@@ -44,7 +46,7 @@ Ogranicza się to do wykorzystania zestawu komend przedstawionego na rysunku~\re
 
 \begin{figure}[h]
     \centering
-    \includegraphics[width=6cm]{assets/images/code/download_istio}
+    \includegraphics[width=8cm]{assets/images/code/download_istio}
     \caption{Pobranie Istio}
     \label{fig:download-istio}
 \end{figure}
@@ -61,12 +63,9 @@ wykorzystany będzie profil default.
 Aby w pełni móc skorzystać z prezentowanych funkcjonalności warto jest wywołać komendy zaprezentowane na rysunku~\ref{fig:minukube-tunnel-kiali}.
 Obie komendy powinny być uruchomione w tle - najlepiej w osobnych konsolach.
 
-FIXME: tu trzeba jeszzce dołożyć:
-$ kubectl apply -f samples/addons
-$ kubectl rollout status deployment/kiali -n istio-system
 \begin{figure}[h!]
     \centering
-    \includegraphics[width=6cm]{assets/images/code/kiali_minikube_tunnel}
+    \includegraphics[width=8cm]{assets/images/code/kiali_minikube_tunnel}
     \caption{Otwarcie tunelu minikube oraz uruchomienie dashboardu Kiali}
     \label{fig:minukube-tunnel-kiali}
 \end{figure}
@@ -82,7 +81,7 @@ Uruchomienie przykładu zostało zaprezentowane na rysunku~\ref{fig:run-bookinfo
 
 \begin{figure}[h!]
     \centering
-    \includegraphics[width=8cm]{assets/images/code/run_bookinfo}
+    \includegraphics[width=10cm]{assets/images/code/run_bookinfo}
     \caption{Uruchomienie serwisów demonstracyjnych Istio - BookInfo}
     \label{fig:run-bookinfo}
 \end{figure}
@@ -90,7 +89,7 @@ Uruchomienie przykładu zostało zaprezentowane na rysunku~\ref{fig:run-bookinfo
 
 Pierwsza linia skryptu z rysunku~\ref{fig:run-bookinfo} odpowiada za uruchomienie Istio z profilem demonstracyjnym.
 Kolejna z nich wymusza na systemie automatyczne dołączanie sidecar proxy - Envoy - do każdego z uruchamianych serwisów.
-Następnie uruchamiany jest opisana wyżej aplikacja demonstracyjna - odpowiednio serwisy oraz brama wejściowa do systemu.
+Następnie uruchamiana jest opisana wyżej aplikacja demonstracyjna - odpowiednio serwisy oraz brama wejściowa do systemu.
 Skrypt uruchamiany w ostatniej linii został zaprezentowany na rysunku~\ref{fig:init_dest_rules_review} i odpowiada za
 odpowiednie oznaczenie różnych wersji serwisu review.
 Dokładniej, konfiguracja z tego pliku nakazuje stworzenie CRD typu DestinationRule (opcja \textit{kind}),
@@ -99,11 +98,12 @@ w zależności od określonej dla niej wartości parametru \textit{label: versio
 
 \begin{figure}[h!]
     \centering
-    \includegraphics[width=8cm]{assets/images/code/run_bookinfo}
+    \includegraphics[width=10cm]{assets/images/code/destination_rules}
     \caption{Konfiguracja inicjująca DestinationRule rozróżniające wersje serwisu reviews}
     \label{fig:init_dest_rules_review}
 \end{figure}
 \bigskip
+
 
 \section{Scenariusz 1: Traffic Shift}\label{sec:lab-traffic-shift}
 
@@ -131,7 +131,14 @@ zostanie obsłużonych przez wersję przypisaną do podzbioru v1, natomiast pozo
 Warto zauważyć, że spowoduje to także wykluczenie 3 wersji z obsługi żądań.
 Efekt wgrania tej konfiguracji do systemu oraz kilkukrotnego odświeżenia aplikacji BookInfo widoczny jest na rysunku~\ref{fig:traffic-shift-result}.
 
-\textcolor{red}{FIXME: zrzut z kiali - traffic shift}
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=10cm]{assets/images/screenshots/traffic-shift}
+    \caption{Zrzut z dashboardu Kiali prezentujący procentowe rozłożenie żądań między serwisy}
+    \label{fig:traffic-shift-result}
+\end{figure}
+\bigskip
+
 
 \section{Scenariusz 2: Symulacja występowania błędów w systemie}\label{sec:lab-fault-latency-injection}
 
@@ -178,9 +185,15 @@ Najważniejszym elementem konfiguracji z rysunku~\ref{fig:fault-injection-config
 Definiuje ona, że 10\% żądań trafiających do serwisu details automatycznie zwróci kod 500 - co w HTTP oznacza błąd po stronie serwisu.
 \bigskip
 
-Efekt tej konfiguracji może być zaobserwowany na rysunku~\ref{fault-injection-result}
+Efekt tej konfiguracji może być zaobserwowany na rysunku~\ref{fig:fault-injection-result}
 
-\textcolor{red}{FIXME: zrzut z dashboardu}
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=10cm]{assets/images/screenshots/fault-injection}
+    \caption{Zrzut z dashboradu Kiali prezentujący procent żądań, dla których serwis zwrócił kod błędu 500}
+    \label{fig:fault-injection-result}
+\end{figure}
+\bigskip
 
 \subsection{Latency injection}\label{subsec:lab2-latency-injection}
 
@@ -189,6 +202,8 @@ w sekcji związanej z fault injection.
 W tym przypadku jednak w części konfiguracji odpowiedzialnej za definicję błędu, zamiast mapy \textit{abort} pojawia się
 \textit{delay}, a zamiast zwracanego kodu błędu definiowany jest czas, po upływie którego obsługa żądania będzie kierowana do serwisu.
 Przykład takiej konfiguracji został zaprezentowany na rysunku~\ref{fig:latency-injection-config}.
+Należy zauważyć, że dashboard Kiali pokazuje symulowane serwisy z błędami jako osobne węzły w grafie.
+
 \begin{figure}[h!]
     \centering
     \includegraphics[width=6cm]{assets/images/code/latency_injection}
@@ -201,7 +216,13 @@ Podobnie jak w przypadku \textit{fault injection}, ta konfiguracja dotyczy jedyn
 Tym razem jednak 10\% jego żądań będzie miało 5s opóźnienia (parametr \textit{fixedDelay}).
 Efekt wgrania tej konfiguracji jest widoczny na rysunku~\ref{fig:latency-injection-result}
 
-\textcolor{red}{FIXME: zrzut z kiali / narzędzi deweloperskich - latency injection}
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=10cm]{assets/images/screenshots/latency-injection}
+    \caption{Zrzut z dashboradu Kiali prezentujący średnie opóźnienie dla danych żądań}
+    \label{fig:latency-injection-result}
+\end{figure}
+\bigskip
 
 \subsection{Request timeout}\label{subsec:lab2-request-timeout}
 
@@ -221,8 +242,7 @@ Przykład takiej konfiguracji został zaprezentowany na rysunku~\ref{fig:request
 Zgodnie z konfiguracją zaprezentowaną na rysunku~\ref{fig:request-timeout-config} 50\% żądań kierowanych przez użytkownika \textit{test}
 do serwisu details będzie się spotykać z 15 sekundowym opóźnieniem.
 Jednak użytkownik nie będzie musiał czekać na potencjalny błąd aż tyle czasu - żądanie zostanie przerwane po około 2 sekundach.
-Efekt tej konfiguracji jest widoczny na rysunku~\ref{fig:request-timeout-result}.
-\textcolor{red}{FIXME: zrzut z kiali / narzędzi deweloperskich}
+
 
 \section{Scenariusz 3: Bezpieczeństwo}\label{sec:lab-security}
 
@@ -254,7 +274,7 @@ usługi \textit{/headers}, do której kierowane będą testowe żądania w tym s
 Opisane powyżej operacje mogą zostać wykonane w oparciu o skrypt załączony na rysunku~\ref{fig:init-mtls}
 \begin{figure}[h!]
     \centering
-    \includegraphics[width=6cm]{assets/images/code/init-mtls}
+    \includegraphics[width=10cm]{assets/images/code/init-mtls}
     \caption{Inicjalizacja serwisów wymaganych do zaprezentowania mTLS}
     \label{fig:init-mtls}
 \end{figure}
@@ -272,7 +292,7 @@ Ze względu na to, że tylko serwisy umieszczone w przestrzeniach \textit{foo} i
 Można to zweryfikować korzystając z komend zaprezentowanych na rysunku~\ref{fig:mtls-verify}
 \begin{figure}[h!]
     \centering
-    \includegraphics[width=6cm]{assets/images/code/mtls-verify}
+    \includegraphics[width=10cm]{assets/images/code/mtls-verify}
     \caption{Weryfikacja wykorzystania mTLS podczas komunikacji między serwisami}
     \label{fig:mtls-verify}
 \end{figure}
@@ -303,19 +323,26 @@ Na rysunku~\ref{fig:mtls-strict-verify} zaprezentowano wyjście z uruchomienia t
 serwisów z przestrzeni nazw \textit{legacy} z pozostałymi elementami systemu.
 \begin{figure}[h!]
     \centering
-    \includegraphics[width=6cm]{assets/images/code/mtls-check}
+    \includegraphics[width=8cm]{assets/images/code/mtls-check}
     \caption{Skrypt testujący połączenie miedzy serwisami z różnych przestrzeni nazw}
     \label{fig:mtls-check}
 \end{figure}
 \bigskip
 
-\textcolor{red}{FIXME: wyjście ze skryptu testującego STRICT}
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=6cm]{assets/images/screenshots/mtls-strict}
+    \caption{Wyjście ze skryptu~\ref{fig:mtls-check} dla trybu STRICT ustawionego dla wszystkich serwisów należących do Istio}
+    \label{fig:mtls-strict-verify}
+\end{figure}
+\bigskip
+
 
 Tego typu konfiguracja może być dopasowana także do konkretnych przestrzeni nazw lub pojedynczych serwisów.
 W celu osiągnięcia takiej funkcjonalności należy utworzyć rozszerzyć konfigurację PeerAuthentication o odpowiedni selector.
 Przykład takiej konfiguracji zawarty został na rysunku~\ref{fig:mtls-workload}.
 W tym przypadku tryb STRICT jest wymagany tylko dla serwisu httpbin należącego do przestrzeni nazw foo.
-Można do zweryfikować poprzez ponowne wywołanie skryptu z rysunku~\ref{fig:mtls-check}.
+Można to zweryfikować poprzez ponowne wywołanie skryptu z rysunku~\ref{fig:mtls-check}.
 Jego wyjście zostało zaprezentowane na rysunku~\ref{fig:mtls-workload-verify}
 
 \begin{figure}[h!]
@@ -326,7 +353,13 @@ Jego wyjście zostało zaprezentowane na rysunku~\ref{fig:mtls-workload-verify}
 \end{figure}
 \bigskip
 
-\textcolor{red}{FIXME: wyjscie ze skryptu testującego STRICT dla workloadu}
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=6cm]{assets/images/screenshots/mtls-workload}
+    \caption{Wyjście ze skryptu~\ref{fig:mtls-check} dla trybu STRICT ustawionego jedynie dla httpbin.foo}
+    \label{fig:mtls-workload-verify}
+\end{figure}
+\bigskip
 
 \subsection{Uwierzytelnienie i autoryzacja oparta na tokenach JWT}\label{subsec:lab3-jwt}
 
@@ -348,7 +381,7 @@ konkretnych funkcjonalności - zmienne te zostały zaprezentowane na rysunku~\re
 
 \begin{figure}[h!]
     \centering
-    \includegraphics[width=6cm]{assets/images/code/jwt-env-variables}
+    \includegraphics[width=14cm]{assets/images/code/jwt-env-variables}
     \caption{Zmienne środowiskowe zalecane do wykorzystania w tym scenariuszu}
     \label{fig:jwt-env-variables}
 \end{figure}
@@ -363,7 +396,7 @@ Wymagana konfiguracja została zaprezentowana na rysunku~\ref{fig:jwt-request-au
 
 \begin{figure}[h!]
     \centering
-    \includegraphics[width=6cm]{assets/images/code/jwt-request-authentication}
+    \includegraphics[width=12cm]{assets/images/code/jwt-request-authentication}
     \caption{Konfiguracja Ingress Gateway do komunikacji z JWKS}
     \label{fig:jwt-request-authentication}
 \end{figure}
@@ -375,7 +408,7 @@ Efekt ustawionej konfiguracji można sprawdzić poprzez wykorzystanie komendy za
 
 \begin{figure}[h!]
     \centering
-    \includegraphics[width=6cm]{assets/images/code/jwt-example-curl}
+    \includegraphics[width=12cm]{assets/images/code/jwt-example-curl}
     \caption{Przykład żądania pozwalającego na weryfikację konfiguracji opartej na JWT}
     \label{fig:jwt-example-curl}
 \end{figure}
@@ -390,7 +423,7 @@ Trzeba jednak zwrócić uwagę, że w tej konfiguracji weryfikowane są tokeny z
 takich nie posiada, zostanie poprawnie przepuszczone (można to zweryfikować pomijając ustawienie nagłówka \textit{Authorization}
 w przykładzie z rysunku~\ref{fig:jwt-example-curl}).
 W celu wymuszenia posiadania tokena, można zastosować konfigurację zaprezentowaną na rysunku~\ref{fig:jwt-valid-token}.
-Blokuje ona wszystkie żądania, które pochodzą od podmiotów o niezdefiniowanej tożsamości (a więc nie zawierające tokena).
+Blokuje ona wszystkie żądania, które pochodzą od podmiotów o niezdefiniowanej tożsamości (a więc nie zawierających tokena).
 
 \begin{figure}[h!]
     \centering
@@ -409,7 +442,7 @@ Przykład takiej konfiguracji został zaprezentowany na rysunku~\ref{fig:jwt-rol
 
 \begin{figure}[h!]
     \centering
-    \includegraphics[width=6cm]{assets/images/code/jwt-roles}
+    \includegraphics[width=10cm]{assets/images/code/jwt-roles}
     \caption{Konfiguracja umożliwiająca dostęp do zasobów tylko, jeśli użytkownik należy do określonej grupy}
     \label{fig:jwt-roles}
 \end{figure}
@@ -425,13 +458,13 @@ podmiot składający żądanie (\textit{requestPrincipals}) oraz w jego rozszyfr
 
 Działanie tej konfiguracji można zweryfikować ponownie korzystając z komendy załączonej na rysunku~\ref{fig:jwt-example-curl},
 tym razem ustawiając odpowiednio wartość zmiennej \textit{TOKEN} na \textit{TOKEN\_WITH\_ROLES} (zwróci odpowiedź 200)
-lub na \textit{TOKEN\_WITHOUT\_ROELS} (zwróci 403 - Forbidden).
+lub na \textit{TOKEN\_WITHOUT\_ROLES} (zwróci 403 - Forbidden).
 
 \subsection{Tworzenie logów dostępu do serwisów}\label{subsec:lab3-access-logs}
 
 Ostatnią częścią scenariusza związanego z bezpieczeństwem systemu jest umożliwienie audytu systemu.
 W tym przypadku nacisk zostanie położony na zapis logów dostępu do serwisów.
-Oznacza to, że za każdym razem jak do serwisu trafi żądanie, to w jego logach będzie można znaleźć informację
+Oznacza to, że za każdym razem gdy do serwisu trafi żądanie, to w jego logach będzie można znaleźć informację
 o jego pochodzeniu.
 \bigskip
 
@@ -457,7 +490,7 @@ Można to osiągnąć korzystając z komend z rysunku~\ref{fig:access-logs-verif
 
 \begin{figure}[h!]
     \centering
-    \includegraphics[width=6cm]{assets/images/code/access-logs-verify}
+    \includegraphics[width=10cm]{assets/images/code/access-logs-verify}
     \caption{Komendy pozwalające na weryfikację działania logów dostępu}
     \label{fig:access-logs-verify}
 \end{figure}
@@ -468,9 +501,16 @@ jego celem.
 Ponadto logi dostępu są zapisane w kontenerze zawierającym sidecar proxy, a nie bezpośrednio w logach serwisu.
 Może to być użyteczny element przy późniejszej analizie, gdyż logi dostępu nie będą się mieszać z tymi związanymi
 z działaniem serwisu.
-Przykład zapisanego logu został zaprezentowany na rysunku~\ref{access-logs-example}
+Przykład zapisanego logu został zaprezentowany na rysunku~\ref{fig:access-logs-example}
 
-\textcolor{red}{FIXME: dodać zrzut z logów envoy z wpisem o logach dostępu}
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=12cm]{assets/images/screenshots/access-logs}
+    \caption{Logi proxy przypisanego do httpbin.foo, zawierające log dostępu do serwisu}
+    \label{fig:access-logs-example}
+\end{figure}
+\bigskip
+
 
 \section{Podsumowanie przeprowadzonych przykładów laboratoryjnych}\label{sec:demo-summary}
 
@@ -481,8 +521,8 @@ Wybór scenariuszy był bezpośrednio zależny od przeprowadzonej w poprzednich 
 
 Scenariusz 1 - traffic shift - pozwolił na pozytywną weryfikację możliwości Istio związanych z rozkładaniem żądań pomiędzy różne
 wersje tego samego serwisu.
-Jest to użyteczna praktyka, jeśli celem jest weryfikacja działania nowej wersji serwisu, zostawiając starą dla większości użytkowników
-(tak zwany Canary Deployment).
+Jest to użyteczna praktyka, jeśli celem jest weryfikacja działania nowej wersji serwisu, pozwalającą zachować
+poprzednią dla większości użytkowników (tak zwany Canary Deployment).
 \bigskip
 
 Scenariusz 2 - symulacja błędów systemu - pozwolił na pozytywną weryfikację możliwości Istio związanych z symulacją sytuacji
@@ -501,7 +541,7 @@ Na koniec warto zauważyć, że różne źródła (na przykład~\cite{mastering-
 wymagające dużego nakładu pracy, nawet w celu uruchomienia jedynie domyślnych przykładów.
 Przedstawione scenariusze udowodniły, że nie jest to prawda - samo uruchomienie Istio jest kwestią wywołania pojedynczego
 skryptu z odpowiednio dobranym profilem.
-Ten fakt jest o tyle istotny, że podważa element wskazywany jako największa zaleta konkurencyjnego rozwiązania - Linkerd.
+Warto ten fakt odnotować, ponieważ podważa element wskazywany jako największą zaletę konkurencyjnego rozwiązania - Linkerd.
 Skoro Linkerd przekłada prostotę nad ilość domyślnych funkcjonalności, a Istio wciąż pozostaje bardzo proste do wdrożenia, oferując
 jednocześnie znacznie szerszy zbiór funkcjonalności, to tym bardziej należy wskazać właśnie tą drugą jako najbardziej uniwersalną
 implementację Service Mesh.
